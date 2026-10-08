@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вход и регистрация — Сборник рецептов</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="#" class="active">Главная</a>
+        <a href="#">Каталог</a>
+        <a href="#">Категории</a>
+      </nav>
+      <div class="header__search">
+        <span>🔍</span>
+        <input type="text" placeholder="Найти рецепт..." />
+      </div>
+      <div class="header__actions">
+        <button class="header__btn">Войти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Логин -->
+  <main class="login">
+    <div class="login__overlay"></div>
+    <div class="login__card">
+
+      <div class="login__tabs">
+        <button class="login__tab login__tab--active">Вход</button>
+        <button class="login__tab">Регистрация</button>
+      </div>
+
+      <h1 class="login__title">С возвращением!</h1>
+      <p class="login__subtitle">
+        Войдите, чтобы сохранять любимые рецепты и учитывать свои ограничения.
+      </p>
+
+      <div class="login__error">
+        <span class="login__error-icon">!</span>
+        <div>
+          <strong>Не удалось войти</strong>
+          <p>Неверная почта или пароль. Проверьте данные или восстановите доступ</p>
+        </div>
+      </div>
+
+      <form class="login__form">
+        <div class="login__field">
+          <label for="email">Электронная почта</label>
+          <div class="login__input-wrap">
+            <input id="email" type="email" value="maria.smirnova@mail" />
+            <span class="login__input-icon">ℹ️</span>
+          </div>
+          <small class="login__hint">Укажите email в формате name@example.com</small>
+        </div>
+
+        <div class="login__field">
+          <label for="password">Пароль</label>
+          <div class="login__input-wrap">
+            <input id="password" type="password" value="password123" />
+            <span class="login__input-icon">👁️</span>
+          </div>
+          <a href="#" class="login__forgot">Забыли пароль?</a>
+        </div>
+
+        <button type="submit" class="login__submit">Войти в аккаунт</button>
+
+        <p class="login__register">
+          Нет аккаунта? <a href="#">Зарегистрироваться</a>
+        </p>
+        <p class="login__privacy">
+          Продолжая, вы соглашаетесь с условиями сервиса и обработкой персональных данных
+        </p>
+      </form>
+    </div>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <h3>Сборник рецептов</h3>
+        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+      </div>
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="#">Каталог рецептов</a></li>
+            <li><a href="#">Популярное</a></li>
+            <li><a href="#">Категории блюд</a></li>
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h4>Полезное</h4>
+          <ul>
+            <li><a href="#">Советы шеф-поваров</a></li>
+            <li><a href="#">Кулинарная таблица</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
