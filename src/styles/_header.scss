@@ -1,0 +1,79 @@
+.header {
+  background: $color-white;
+  border-bottom: 1px solid $color-border;
+  padding: $spacing-md 0;
+
+  &__inner {
+    @include flex-between;
+    gap: $spacing-xl;
+  }
+
+  &__logo {
+    @include flex-row($spacing-sm);
+    align-items: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: $color-text;
+    flex-shrink: 0;
+
+    &-icon {
+      @include flex-center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: $color-primary;
+      color: $color-white;
+      font-size: 18px;
+    }
+  }
+
+  &__nav {
+    @include flex-row($spacing-lg);
+    flex: 1;
+    justify-content: flex-start;
+
+    a {
+      color: $color-text-muted;
+      font-size: 15px;
+      transition: color 0.2s;
+
+      &:hover,
+      &.active {
+        color: $color-text;
+      }
+    }
+  }
+
+  &__search {
+    @include flex-row($spacing-sm);
+    align-items: center;
+    background: $color-bg;
+    border: 1px solid $color-border;
+    border-radius: $radius-pill;
+    padding: 8px 16px;
+    min-width: 240px;
+
+    span {
+      color: $color-text-muted;
+    }
+
+    input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      flex: 1;
+      color: $color-text;
+
+      &::placeholder {
+        color: $color-text-muted;
+      }
+    }
+  }
+
+  &__btn {
+    @include button-primary;
+    padding: 10px 24px;
+    font-size: 14px;
+  }
+}
