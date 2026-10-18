@@ -11,21 +11,21 @@
   <!-- Шапка -->
   <header class="header">
     <div class="container header__inner">
-      <a href="#" class="header__logo">
+      <a href="/pages/catalog/catalog.html" class="header__logo">
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
       <nav class="header__nav">
-        <a href="#" class="active">Главная</a>
-        <a href="#">Каталог</a>
-        <a href="#">Категории</a>
+        <a href="/pages/catalog/catalog.html">Главная</a>
+        <a href="/pages/catalog/catalog.html">Каталог</a>
+        <a href="/pages/categories/categories.html">Категории</a>
       </nav>
       <div class="header__search">
         <span>🔍</span>
         <input type="text" placeholder="Найти рецепт..." />
       </div>
       <div class="header__actions">
-        <button class="header__btn">Войти</button>
+        <a href="/pages/login/login.html" class="header__btn active" style="text-decoration: none;">Войти</a>
       </div>
     </div>
   </header>
@@ -81,7 +81,7 @@
           </div>
         </div>
 
-        <button type="submit" class="login__submit">Войти в аккаунт</button>
+        <a href="/pages/profile/profile.html" class="login__submit" style="display: block; text-align: center; text-decoration: none; line-height: 48px;">Войти в аккаунт</a>
 
         <p class="login__register">
           Нет аккаунта? <a href="#">Зарегистрироваться</a>
@@ -104,9 +104,9 @@
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
-            <li><a href="#">Каталог рецептов</a></li>
+            <li><a href="/pages/catalog/catalog.html">Каталог рецептов</a></li>
             <li><a href="#">Популярное</a></li>
-            <li><a href="#">Категории блюд</a></li>
+            <li><a href="/pages/categories/categories.html">Категории блюд</a></li>
           </ul>
         </div>
         <div class="footer__column">
