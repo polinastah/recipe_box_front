@@ -15,92 +15,165 @@
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
+
       <nav class="header__nav">
         <a href="/pages/catalog/catalog.html">Главная</a>
         <a href="/pages/catalog/catalog.html">Каталог</a>
         <a href="/pages/categories/categories.html">Категории</a>
       </nav>
+
       <div class="header__search">
         <span>🔍</span>
-        <input type="text" placeholder="Найти рецепт..." />
+        <input type="search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
+
       <div class="header__actions">
-        <a href="/pages/login/login.html" class="header__btn active" style="text-decoration: none;">Войти</a>
+        <a href="/pages/login/login.html"
+           class="header__btn active"
+           aria-current="page">
+          Войти
+        </a>
       </div>
     </div>
   </header>
 
-  <!-- Логин -->
+  <!-- Вход и регистрация -->
   <main class="login">
     <div class="login__overlay"></div>
-    <div class="login__card">
 
+    <section class="login__card" aria-labelledby="auth-title">
+
+      <!-- Переключение режимов -->
       <div class="login__tabs">
-        <button class="login__tab login__tab--active">Вход</button>
-        <button class="login__tab">Регистрация</button>
+        <button
+          type="button"
+          class="login__tab login__tab--active"
+          id="login-tab"
+          aria-selected="true">
+          Вход
+        </button>
+
+        <button
+          type="button"
+          class="login__tab"
+          id="register-tab"
+          aria-selected="false">
+          Регистрация
+        </button>
       </div>
 
-      <h1 class="login__title">С возвращением!</h1>
-      <p class="login__subtitle">
+      <h1 class="login__title" id="auth-title">
+        С возвращением!
+      </h1>
+
+      <p class="login__subtitle" id="auth-subtitle">
         Войдите, чтобы сохранять любимые рецепты и учитывать свои ограничения.
       </p>
 
-      <form class="login__form">
+      <!-- Сообщения об ошибках и результатах -->
+      <div
+        id="auth-message"
+        class="login__error login__error--compact"
+        role="status"
+        aria-live="polite"
+        hidden>
+        <span class="login__error-icon">!</span>
+        <div>
+          <strong id="auth-message-title"></strong>
+          <p id="auth-message-text"></p>
+        </div>
+      </div>
 
-        <!-- Email с ошибкой -->
+      <form class="login__form" id="auth-form">
+
+        <!-- Имя пользователя: показывается при регистрации -->
+        <div class="login__field" id="username-field" hidden>
+          <label for="username">Имя пользователя</label>
+
+          <div class="login__input-wrap">
+            <input
+              id="username"
+              name="username"
+              type="text"
+              autocomplete="username"
+              placeholder="Введите имя пользователя"
+              minlength="2"
+              maxlength="50"
+              disabled />
+          </div>
+        </div>
+
+        <!-- Электронная почта -->
         <div class="login__field">
           <label for="email">Электронная почта</label>
-          <div class="login__input-wrap login__input-wrap--error">
-            <input id="email" type="email" value="maria.smirnova@mail" />
-            <span class="login__input-icon">ℹ️</span>
+
+          <div class="login__input-wrap">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="Введите электронную почту"
+              required />
           </div>
-          <small class="login__field-error">
-            Пожалуйста, введите корректный адрес электронной почты
-          </small>
         </div>
 
-        <!-- Пароль с ошибкой -->
+        <!-- Пароль -->
         <div class="login__field">
           <label for="password">Пароль</label>
-          <div class="login__input-wrap login__input-wrap--error">
-            <input id="password" type="password" value="password123" />
-            <span class="login__input-icon">👁️</span>
+
+          <div class="login__input-wrap">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Введите пароль"
+              required />
           </div>
-          <small class="login__field-error">
-            Поле пароля обязательно для заполнения
-          </small>
-          <a href="#" class="login__forgot">Забыли пароль?</a>
+
+          <a href="#" class="login__forgot" id="forgot-password">
+            Забыли пароль?
+          </a>
         </div>
 
-        <!-- Баннер «Проверьте поля» -->
-        <div class="login__error login__error--compact">
-          <span class="login__error-icon">!</span>
-          <div>
-            <strong>Проверьте поля</strong>
-            <p>Исправьте выделенные поля, чтобы продолжить вход</p>
-          </div>
-        </div>
+        <!-- Кнопка отправки формы -->
+        <button
+          type="submit"
+          class="login__submit"
+          id="auth-submit">
+          Войти в аккаунт
+        </button>
 
-        <a href="/pages/profile/profile.html" class="login__submit" style="display: block; text-align: center; text-decoration: none; line-height: 48px;">Войти в аккаунт</a>
-
+        <!-- Альтернативное переключение режимов -->
         <p class="login__register">
-          Нет аккаунта? <a href="#">Зарегистрироваться</a>
+          Нет аккаунта?
+          <a href="#" id="auth-switch">Зарегистрироваться</a>
         </p>
+
         <p class="login__privacy">
-          Продолжая, вы соглашаетесь с условиями сервиса и обработкой персональных данных
+          Продолжая, вы соглашаетесь с условиями сервиса
+          и обработкой персональных данных.
         </p>
+
       </form>
-    </div>
+    </section>
   </main>
 
   <!-- Футер -->
   <footer class="footer">
     <div class="container footer__inner">
+
       <div class="footer__brand">
         <h3>Сборник рецептов</h3>
-        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+        <p>
+          Ваш надёжный кулинарный путеводитель. Тысячи проверенных
+          домашних и изысканных рецептов с подробными шагами.
+        </p>
       </div>
+
       <div class="footer__columns">
+
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
@@ -109,6 +182,7 @@
             <li><a href="/pages/categories/categories.html">Категории блюд</a></li>
           </ul>
         </div>
+
         <div class="footer__column">
           <h4>Полезное</h4>
           <ul>
@@ -117,13 +191,23 @@
             <li><a href="#">Контакты</a></li>
           </ul>
         </div>
+
       </div>
     </div>
+
     <div class="container footer__bottom">
-      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
-      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+      <span>© 2026 Сборник рецептов. Создано с любовью и теплом</span>
+
+      <span>
+        <a href="#">Политика конфиденциальности</a>
+        •
+        <a href="#">Пользовательское соглашение</a>
+      </span>
     </div>
   </footer>
+
+  <!-- Логика регистрации и входа -->
+  <script src="/scripts/auth.js" defer></script>
 
 </body>
 </html>
