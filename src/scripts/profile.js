@@ -37,7 +37,15 @@ if (avatarInput) {
             const data = await response.json();
 
             if (response.ok) {
-                userAvatarImg.src = `${API_URL}${data.avatar_url}`;
+                if (userAvatarImg) {
+                    userAvatarImg.src = `${API_URL}${data.avatar_url}`;
+                }
+                
+                const headerAvatar = document.getElementById('header-avatar-img');
+                if (headerAvatar) {
+                    headerAvatar.src = `${API_URL}${data.avatar_url}`;
+                }
+                
                 alert('Аватарка успешно обновлена!');
             } else {
                 alert(data.detail || 'Ошибка при загрузке аватарки');
@@ -115,6 +123,25 @@ async function loadUserProfile() {
                     userAvatarImg.src = `${API_URL}${userData.avatar_url}`;
                 }
                 
+                const nameInput = document.getElementById('name');
+                const emailInput = document.getElementById('email');
+                const emailDisplay = document.querySelector('.profile__email');
+                if (userData.username) {
+                    if (nameInput) nameInput.value = userData.username;
+                    const nameDisplay = document.querySelector('.profile__name');
+                    if (nameDisplay) nameDisplay.textContent = userData.username;
+
+                    const headerUserName = document.getElementById('header-user-name');
+                    if (headerUserName) {
+                        headerUserName.textContent = userData.username;
+                    }
+                }
+
+                if (userData.email) {
+                    if (emailInput) emailInput.value = userData.email;
+                    if (emailDisplay) emailDisplay.textContent = userData.email;
+                }
+
                 const headerAvatar = document.getElementById('header-avatar-img');
                 if (headerAvatar) {
                     headerAvatar.src = `${API_URL}${userData.avatar_url}`;
