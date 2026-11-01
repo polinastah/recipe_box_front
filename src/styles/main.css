@@ -376,6 +376,25 @@ input, select {
   line-height: 1.5;
 }
 
+.login__input-wrap--error {
+  border-color: #C0392B;
+  background: rgba(192, 57, 43, 0.03);
+}
+.login__input-wrap--error:focus-within {
+  border-color: #C0392B;
+}
+
+.login__field-error {
+  font-size: 12px;
+  color: #C0392B;
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.login__error--compact strong {
+  font-size: 13px;
+}
+
 .catalog {
   padding: 32px 0 48px;
 }
@@ -704,6 +723,42 @@ input, select {
   color: #2E5A34;
   line-height: 1.6;
   opacity: 0.9;
+}
+
+.catalog__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #FFF4E5;
+  border: 1px solid #F5C99A;
+  color: #B85C1A;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+.catalog__notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #E67E22;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+}
+.catalog__notice strong {
+  font-weight: 700;
+  margin-right: 4px;
+}
+.catalog__notice p {
+  margin-top: 4px;
+  opacity: 0.85;
+  font-size: 12px;
 }
 
 .profile {

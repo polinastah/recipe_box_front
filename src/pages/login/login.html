@@ -45,31 +45,40 @@
         Войдите, чтобы сохранять любимые рецепты и учитывать свои ограничения.
       </p>
 
-      <div class="login__error">
-        <span class="login__error-icon">!</span>
-        <div>
-          <strong>Не удалось войти</strong>
-          <p>Неверная почта или пароль. Проверьте данные или восстановите доступ</p>
-        </div>
-      </div>
-
       <form class="login__form">
+
+        <!-- Email с ошибкой -->
         <div class="login__field">
           <label for="email">Электронная почта</label>
-          <div class="login__input-wrap">
+          <div class="login__input-wrap login__input-wrap--error">
             <input id="email" type="email" value="maria.smirnova@mail" />
             <span class="login__input-icon">ℹ️</span>
           </div>
-          <small class="login__hint">Укажите email в формате name@example.com</small>
+          <small class="login__field-error">
+            Пожалуйста, введите корректный адрес электронной почты
+          </small>
         </div>
 
+        <!-- Пароль с ошибкой -->
         <div class="login__field">
           <label for="password">Пароль</label>
-          <div class="login__input-wrap">
+          <div class="login__input-wrap login__input-wrap--error">
             <input id="password" type="password" value="password123" />
             <span class="login__input-icon">👁️</span>
           </div>
+          <small class="login__field-error">
+            Поле пароля обязательно для заполнения
+          </small>
           <a href="#" class="login__forgot">Забыли пароль?</a>
+        </div>
+
+        <!-- Баннер «Проверьте поля» -->
+        <div class="login__error login__error--compact">
+          <span class="login__error-icon">!</span>
+          <div>
+            <strong>Проверьте поля</strong>
+            <p>Исправьте выделенные поля, чтобы продолжить вход</p>
+          </div>
         </div>
 
         <button type="submit" class="login__submit">Войти в аккаунт</button>
