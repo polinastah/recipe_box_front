@@ -1,0 +1,336 @@
+.catalog {
+  padding: $spacing-xl 0 $spacing-xxl;
+
+  &__head {
+    margin-bottom: $spacing-lg;
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: $spacing-xs;
+    }
+
+    p {
+      color: $color-text-muted;
+      font-size: 14px;
+    }
+  }
+
+  &__search {
+    @include flex-row($spacing-md);
+    align-items: flex-end;
+    background: $color-white;
+    border-radius: $radius-md;
+    padding: $spacing-md $spacing-lg;
+    margin-bottom: $spacing-lg;
+    box-shadow: $shadow-soft;
+
+    &-field {
+      flex: 1;
+      @include flex-column;
+      gap: $spacing-xs;
+
+      label {
+        font-size: 12px;
+        color: $color-text-muted;
+      }
+
+      input {
+        border: none;
+        outline: none;
+        font-size: 16px;
+        padding: 6px 0;
+        background: transparent;
+        color: $color-text;
+      }
+    }
+
+    &-btn {
+      @include button-primary;
+      flex-shrink: 0;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm;
+    margin-bottom: $spacing-xl;
+  }
+
+  &__body {
+    display: flex;
+    gap: $spacing-xl;
+    align-items: flex-start;
+
+    @media (max-width: 900px) {
+      flex-direction: column;
+    }
+  }
+}
+
+.chip {
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-pill;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: $color-text;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: $color-primary;
+    color: $color-primary;
+  }
+
+  &--active {
+    background: $color-primary;
+    border-color: $color-primary;
+    color: $color-white;
+
+    &:hover {
+      background: $color-primary-dark;
+      border-color: $color-primary-dark;
+      color: $color-white;
+    }
+  }
+}
+
+.filters {
+  @include card;
+  padding: $spacing-lg;
+  width: 260px;
+  flex-shrink: 0;
+  @include flex-column;
+  gap: $spacing-lg;
+
+  @media (max-width: 900px) {
+    width: 100%;
+  }
+
+  &__head {
+    @include flex-between;
+
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+
+  &__reset {
+    background: transparent;
+    border: none;
+    color: $color-primary;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__group {
+    @include flex-column;
+    gap: $spacing-sm;
+
+    h4 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: $spacing-xs;
+    }
+  }
+
+  &__select {
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: $color-text;
+    background: $color-white;
+    outline: none;
+    cursor: pointer;
+
+    &:focus {
+      border-color: $color-primary;
+    }
+  }
+
+  &__info {
+    font-size: 12px;
+    color: $color-text-muted;
+    line-height: 1.5;
+    padding-top: $spacing-md;
+    border-top: 1px solid $color-border;
+  }
+}
+
+.checkbox {
+  @include flex-row($spacing-sm);
+  align-items: center;
+  font-size: 14px;
+  cursor: pointer;
+  color: $color-text;
+
+  input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: $color-primary;
+    cursor: pointer;
+  }
+}
+
+.toggle {
+  @include flex-between;
+  align-items: center;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 0;
+
+  input[type="checkbox"] {
+    appearance: none;
+    width: 36px;
+    height: 20px;
+    background: #DDD2C8;
+    border-radius: $radius-pill;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+    outline: none;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: $color-white;
+      transition: transform 0.2s;
+    }
+
+    &:checked {
+      background: $color-primary;
+
+      &::before {
+        transform: translateX(16px);
+      }
+    }
+  }
+}
+
+.results {
+  flex: 1;
+  min-width: 0;
+
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__count {
+    font-size: 13px;
+    color: $color-text-muted;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__empty {
+    @include flex-column;
+    align-items: center;
+    text-align: center;
+    background: $color-white;
+    border-radius: $radius-md;
+    padding: $spacing-xxl $spacing-lg;
+    box-shadow: $shadow-soft;
+    margin-bottom: $spacing-lg;
+
+    &-icon {
+      @include flex-center;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: $color-error-bg;
+      color: $color-primary;
+      font-size: 28px;
+      margin-bottom: $spacing-md;
+    }
+
+    h3 {
+      font-size: 20px;
+      margin-bottom: $spacing-sm;
+    }
+
+    p {
+      font-size: 14px;
+      color: $color-text-muted;
+      max-width: 440px;
+      margin-bottom: $spacing-lg;
+      line-height: 1.6;
+    }
+
+    &-actions {
+      @include flex-row($spacing-md);
+      margin-bottom: $spacing-md;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    small {
+      font-size: 12px;
+      color: $color-text-muted;
+    }
+  }
+
+  &__btn {
+    background: $color-white;
+    border: 1px solid $color-border;
+    border-radius: $radius-pill;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    color: $color-text;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: $color-primary;
+      color: $color-primary;
+    }
+
+    &--primary {
+      background: $color-primary;
+      border-color: $color-primary;
+      color: $color-white;
+
+      &:hover {
+        background: $color-primary-dark;
+        border-color: $color-primary-dark;
+        color: $color-white;
+      }
+    }
+  }
+
+  &__tip {
+    background: $color-tip-bg;
+    border-radius: $radius-md;
+    padding: $spacing-lg;
+
+    strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: $spacing-xs;
+      color: $color-tip-text;
+    }
+
+    p {
+      font-size: 13px;
+      color: $color-tip-text;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+  }
+}

@@ -1,0 +1,188 @@
+.login {
+  position: relative;
+  min-height: 720px;
+  @include flex-center;
+  padding: $spacing-xxl $spacing-lg;
+  background-image: url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1600&q=80');
+  background-size: cover;
+  background-position: center;
+
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(43, 31, 26, 0.1);
+  }
+
+  &__card {
+    position: relative;
+    z-index: 2;
+    background: $color-white;
+    border-radius: $radius-lg;
+    padding: $spacing-xl $spacing-xl $spacing-lg;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: $shadow-card;
+    @include flex-column;
+  }
+
+  &__tabs {
+    @include flex-row;
+    border-bottom: 1px solid $color-border;
+    margin-bottom: $spacing-xl;
+
+    .login__tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 12px 0;
+      font-size: 15px;
+      color: $color-text-muted;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+
+      &--active {
+        color: $color-primary;
+        border-bottom-color: $color-primary;
+        font-weight: 600;
+      }
+    }
+  }
+
+  &__title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__subtitle {
+    color: $color-text-muted;
+    font-size: 14px;
+    margin-bottom: $spacing-lg;
+    line-height: 1.5;
+  }
+
+  &__error {
+    @include flex-row($spacing-md);
+    align-items: flex-start;
+    background: $color-error-bg;
+    color: $color-error-text;
+    border-radius: $radius-sm;
+    padding: $spacing-md;
+    margin-bottom: $spacing-lg;
+    font-size: 13px;
+
+    &-icon {
+      @include flex-center;
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: $color-error-text;
+      color: $color-white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    p {
+      opacity: 0.85;
+      line-height: 1.4;
+    }
+  }
+
+  &__form {
+    @include flex-column;
+    gap: $spacing-md;
+  }
+
+  &__field {
+    @include flex-column;
+    gap: $spacing-xs;
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+    }
+  }
+
+  &__input-wrap {
+    @include flex-between;
+    align-items: center;
+    border: 1px solid $color-border;
+    border-radius: $radius-sm;
+    padding: 10px 14px;
+    background: $color-white;
+    transition: border-color 0.2s;
+
+    &:focus-within {
+      border-color: $color-primary;
+    }
+
+    input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      background: transparent;
+      color: $color-text;
+    }
+  }
+
+  &__input-icon {
+    color: $color-text-muted;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  &__hint {
+    font-size: 12px;
+    color: $color-text-muted;
+  }
+
+  &__forgot {
+    align-self: flex-end;
+    font-size: 13px;
+    color: $color-primary;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__submit {
+    @include button-primary;
+    width: 100%;
+    margin-top: $spacing-sm;
+    padding: 14px;
+    font-size: 15px;
+  }
+
+  &__register {
+    text-align: center;
+    font-size: 14px;
+    color: $color-text-muted;
+
+    a {
+      color: $color-primary;
+      font-weight: 600;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__privacy {
+    text-align: center;
+    font-size: 12px;
+    color: $color-text-muted;
+    line-height: 1.5;
+  }
+}

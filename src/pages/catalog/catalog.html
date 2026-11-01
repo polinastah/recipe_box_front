@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог рецептов — Сборник рецептов</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+</head>
+<body>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="#">Главная</a>
+        <a href="#" class="active">Каталог</a>
+        <a href="#">Категории</a>
+      </nav>
+      <div class="header__search">
+        <span>🔍</span>
+        <input type="text" placeholder="Найти рецепт..." />
+      </div>
+      <div class="header__actions">
+        <button class="header__btn">Войти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Каталог -->
+  <main class="catalog">
+    <div class="container">
+
+      <div class="catalog__head">
+        <h1>Каталог рецептов</h1>
+        <p>Найдите блюдо по вкусу, времени и вашим ограничениям.</p>
+      </div>
+
+      <div class="catalog__search">
+        <div class="catalog__search-field">
+          <label>Название или ингредиент</label>
+          <input type="text" value="сырники" />
+        </div>
+        <button class="catalog__search-btn">Найти рецепты</button>
+      </div>
+
+      <div class="catalog__chips">
+        <button class="chip chip--active">Завтраки ✕</button>
+        <button class="chip chip--active">Обеды ✕</button>
+        <button class="chip chip--active">30-60 минут ✕</button>
+        <button class="chip">Без глютена ✕</button>
+        <button class="chip">Без лактозы ✕</button>
+        <button class="chip">Без орехов ✕</button>
+        <button class="chip">Без яиц ✕</button>
+      </div>
+
+      <div class="catalog__body">
+
+        <!-- Сайдбар -->
+        <aside class="filters">
+          <div class="filters__head">
+            <h3>Фильтры</h3>
+            <button class="filters__reset">Сбросить</button>
+          </div>
+
+          <div class="filters__group">
+            <h4>Категория</h4>
+            <label class="checkbox"><input type="checkbox" checked /> Завтраки</label>
+            <label class="checkbox"><input type="checkbox" checked /> Обеды</label>
+            <label class="checkbox"><input type="checkbox" /> Десерты</label>
+            <label class="checkbox"><input type="checkbox" /> Выпечка</label>
+            <label class="checkbox"><input type="checkbox" /> Салаты</label>
+            <label class="checkbox"><input type="checkbox" /> Супы</label>
+          </div>
+
+          <div class="filters__group">
+            <h4>Время приготовления</h4>
+            <label class="checkbox"><input type="checkbox" /> До 30 минут</label>
+            <label class="checkbox"><input type="checkbox" checked /> 30-60 минут</label>
+            <label class="checkbox"><input type="checkbox" /> Более 60 минут</label>
+          </div>
+
+          <div class="filters__group">
+            <h4>Исключить аллергены</h4>
+            <label class="toggle"><span>Глютен</span><input type="checkbox" checked /></label>
+            <label class="toggle"><span>Лактоза</span><input type="checkbox" checked /></label>
+            <label class="toggle"><span>Орехи</span><input type="checkbox" checked /></label>
+            <label class="toggle"><span>Яйца</span><input type="checkbox" /></label>
+          </div>
+
+          <div class="filters__group">
+            <h4>Сортировка</h4>
+            <select class="filters__select">
+              <option>По популярности</option>
+              <option>По времени</option>
+              <option>По новизне</option>
+            </select>
+          </div>
+
+          <p class="filters__info">Выбрано 7 фильтров. Попробуйте снять часть ограничений.</p>
+        </aside>
+
+        <!-- Результаты -->
+        <section class="results">
+          <h2>Найденные рецепты</h2>
+          <p class="results__count">По запросу «сырники» найдено 0 рецептов</p>
+
+          <div class="results__empty">
+            <div class="results__empty-icon">🔍</div>
+            <h3>Рецептов пока не нашлось</h3>
+            <p>Запрос и выбранные фильтры слишком строги. Измените название блюда или сбросьте фильтры, чтобы расширить поиск.</p>
+            <div class="results__empty-actions">
+              <button class="results__btn results__btn--primary">Сбросить фильтры</button>
+              <button class="results__btn">Изменить запрос</button>
+            </div>
+            <small>При сбросе фильтров запрос «сырники» останется.</small>
+          </div>
+
+          <div class="results__tip">
+            <strong>Как найти больше рецептов</strong>
+            <p>Попробуйте «творог» вместо «сырники» или уберите ограничение по времени. Важные для вас аллергены можно оставить изолированными.</p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <h3>Сборник рецептов</h3>
+        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+      </div>
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="#">Каталог рецептов</a></li>
+            <li><a href="#">Популярное</a></li>
+            <li><a href="#">Категории блюд</a></li>
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h4>Полезное</h4>
+          <ul>
+            <li><a href="#">Советы шеф-поваров</a></li>
+            <li><a href="#">Кулинарная таблица</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
