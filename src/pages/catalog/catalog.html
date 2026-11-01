@@ -22,7 +22,7 @@
       </nav>
       <div class="header__search">
         <span>🔍</span>
-        <input type="text" placeholder="Найти рецепт..." />
+        <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
       <div class="header__actions">
         <a href="/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
@@ -41,8 +41,8 @@
 
       <div class="catalog__search">
         <div class="catalog__search-field">
-          <label>Название или ингредиент</label>
-          <input type="text" value="сырники" />
+          <label for="catalog-search">Название или ингредиент</label>
+          <input type="text" id="catalog-search" value="сырники" />
         </div>
         <button class="catalog__search-btn">Найти рецепты</button>
       </div>
@@ -102,7 +102,7 @@
 
           <div class="filters__group">
             <h4>Сортировка</h4>
-            <select class="filters__select">
+            <select class="filters__select" id="sort-select" aria-label="Сортировка рецептов">
               <option>По популярности</option>
               <option>По времени</option>
               <option>По новизне</option>
