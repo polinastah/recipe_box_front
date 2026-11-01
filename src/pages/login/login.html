@@ -76,7 +76,7 @@
         class="login__error login__error--compact"
         role="status"
         aria-live="polite"
-        hidden>
+        style="display: none;">
         <span class="login__error-icon">!</span>
         <div>
           <strong id="auth-message-title"></strong>
@@ -86,8 +86,8 @@
 
       <form class="login__form" id="auth-form">
 
-        <!-- Имя пользователя: показывается при регистрации -->
-        <div class="login__field" id="username-field" hidden>
+        <!-- Имя пользователя, показывается при регистрации -->
+        <div class="login__field" id="username-field">
           <label for="username">Имя пользователя</label>
 
           <div class="login__input-wrap">
@@ -98,8 +98,7 @@
               autocomplete="username"
               placeholder="Введите имя пользователя"
               minlength="2"
-              maxlength="50"
-              disabled />
+              maxlength="50" />
           </div>
         </div>
 
@@ -147,7 +146,7 @@
 
         <!-- Альтернативное переключение режимов -->
         <p class="login__register">
-          Нет аккаунта?
+          <span id="auth-switch-text">Нет аккаунта?</span>
           <a href="#" id="auth-switch">Зарегистрироваться</a>
         </p>
 
