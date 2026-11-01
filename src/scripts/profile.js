@@ -1,0 +1,122 @@
+const API_URL = "http://127.0.0.1:8000"; // или Ngrok
+
+// Логика загрузки аватарки
+const avatarInput = document.getElementById('avatar-input');
+const uploadAvatarBtn = document.getElementById('upload-avatar-btn');
+const userAvatarImg = document.getElementById('user-avatar-img');
+
+if (uploadAvatarBtn) {
+    uploadAvatarBtn.addEventListener('click', () => {
+        avatarInput.click();
+    });
+}
+
+if (avatarInput) {
+    avatarInput.addEventListener('change', async (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            alert('Вы не авторизованы');
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/auth/me/avatar`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                userAvatarImg.src = `${API_URL}${data.avatar_url}`;
+                alert('Аватарка успешно обновлена!');
+            } else {
+                alert(data.detail || 'Ошибка при загрузке аватарки');
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Не удалось связаться с сервером');
+        }
+    });
+}
+
+// Логика смены Email
+const changeEmailBtn = document.getElementById('change-email-btn');
+const newEmailInput = document.getElementById('new-email');
+const emailStatus = document.getElementById('email-change-status');
+
+if (changeEmailBtn) {
+    changeEmailBtn.addEventListener('click', async () => {
+        const newEmail = newEmailInput.value.trim();
+        if (!newEmail) {
+            emailStatus.textContent = "Введите новый email.";
+            emailStatus.style.color = "red";
+            return;
+        }
+
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            alert('Вы не авторизованы');
+            return;
+        }
+
+        emailStatus.textContent = "Отправка запроса...";
+        emailStatus.style.color = "#8A7B72";
+
+        try {
+            const response = await fetch(`${API_URL}/auth/me/email`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ new_email: newEmail })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                emailStatus.textContent = "Email изменен! Проверьте консоль сервера для получения ссылки подтверждения.";
+                emailStatus.style.color = "green";
+            } else {
+                emailStatus.textContent = data.detail || "Ошибка смены email.";
+                emailStatus.style.color = "red";
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            emailStatus.textContent = "Не удалось связаться с сервером.";
+            emailStatus.style.color = "red";
+        }
+    });
+}
+
+async function loadUserProfile() {
+    const token = localStorage.getItem('access_token');
+    if (!token) return;
+
+    try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+            const userData = await response.json();
+            if (userData.avatar_url) {
+                userAvatarImg.src = `${API_URL}${userData.avatar_url}`;
+            }
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки профиля:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadUserProfile);
