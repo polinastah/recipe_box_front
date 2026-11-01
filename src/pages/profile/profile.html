@@ -130,7 +130,7 @@
 
           <h2 style="font-size:18px; font-weight:700; margin-bottom:16px;">Любимые рецепты Марии</h2>
 
-          <!-- Сетка карточек -->
+          <!-- Сетка кратких карточек -->
           <div class="profile__recipes">
 
             <!-- Карточка 1 -->
@@ -138,15 +138,39 @@
               <div class="recipe-card__image">
                 <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600" alt="Запеченный лосось" />
                 <span class="recipe-card__image-check">✓</span>
-                <button class="recipe-card__image-favorite">❤️</button>
+                <button class="recipe-card__image-favorite" type="button" aria-label="В избранном">❤️</button>
               </div>
               <div class="recipe-card__body">
                 <span class="recipe-card__category">Ужин</span>
-                <h3 class="recipe-card__title">Запеченный лосось в травах</h3>
-                <div class="recipe-card__meta">
-                  <span>25 мин</span>
-                  <span>450 ккал</span>
+
+                <div class="recipe-card__author">
+                  <img src="https://i.pravatar.cc/32?img=12" alt="Алексей К." class="recipe-card__author-avatar" />
+                  <span class="recipe-card__author-name">Алексей К.</span>
+                  <span>•</span>
+                  <span>⏱️ 25 мин</span>
                 </div>
+
+                <h3 class="recipe-card__title">
+                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Запеченный лосось в травах</a>
+                </h3>
+
+                <p class="recipe-card__desc">
+                  Нежное филе с хрустящей корочкой, ароматом тимьяна, розмарина и свежего лимона.
+                </p>
+
+                <details class="recipe-card__ingredients">
+                  <summary class="recipe-card__ingredients-toggle">
+                    <span>Ингредиенты (5)</span>
+                    <span class="recipe-card__ingredients-icon">▼</span>
+                  </summary>
+                  <ul class="recipe-card__ingredients-list">
+                    <li>Филе лосося — 400 г</li>
+                    <li>Свежий розмарин — 2 веточки</li>
+                    <li>Оливковое масло — 2 ст. л.</li>
+                    <li>Лимон — 1/2 шт.</li>
+                    <li>Морская соль и перец — по вкусу</li>
+                  </ul>
+                </details>
               </div>
             </article>
 
@@ -155,15 +179,40 @@
               <div class="recipe-card__image">
                 <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600" alt="Борщ" />
                 <span class="recipe-card__image-check">✓</span>
-                <button class="recipe-card__image-favorite">❤️</button>
+                <button class="recipe-card__image-favorite" type="button" aria-label="В избранном">❤️</button>
               </div>
               <div class="recipe-card__body">
                 <span class="recipe-card__category">Обед</span>
-                <h3 class="recipe-card__title">Классический русский борщ</h3>
-                <div class="recipe-card__meta">
-                  <span>1 ч 15 мин</span>
-                  <span>320 ккал</span>
+
+                <div class="recipe-card__author">
+                  <img src="https://i.pravatar.cc/32?img=33" alt="Елена В." class="recipe-card__author-avatar" />
+                  <span class="recipe-card__author-name">Елена В.</span>
+                  <span>•</span>
+                  <span>⏱️ 1 ч 15 мин</span>
                 </div>
+
+                <h3 class="recipe-card__title">
+                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Классический русский борщ</a>
+                </h3>
+
+                <p class="recipe-card__desc">
+                  Наваристый традиционный борщ на говяжьем бульоне со сладкой свеклой и чесноком.
+                </p>
+
+                <details class="recipe-card__ingredients">
+                  <summary class="recipe-card__ingredients-toggle">
+                    <span>Ингредиенты (6)</span>
+                    <span class="recipe-card__ingredients-icon">▼</span>
+                  </summary>
+                  <ul class="recipe-card__ingredients-list">
+                    <li>Говядина на кости — 500 г</li>
+                    <li>Свекла — 2 шт.</li>
+                    <li>Капуста белокочанная — 300 г</li>
+                    <li>Картофель — 3 шт.</li>
+                    <li>Морковь и лук — по 1 шт.</li>
+                    <li>Томатная паста — 2 ст. л.</li>
+                  </ul>
+                </details>
               </div>
             </article>
 
@@ -171,15 +220,39 @@
             <article class="recipe-card">
               <div class="recipe-card__image">
                 <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600" alt="Медовик" />
-                <button class="recipe-card__image-favorite">🤍</button>
+                <button class="recipe-card__image-favorite" type="button" aria-label="В избранном">❤️</button>
               </div>
               <div class="recipe-card__body">
                 <span class="recipe-card__category">Десерт</span>
-                <h3 class="recipe-card__title">Медовик по бабушкиному рецепту</h3>
-                <div class="recipe-card__meta">
-                  <span>2 часа</span>
-                  <span>480 ккал</span>
+
+                <div class="recipe-card__author">
+                  <img src="https://i.pravatar.cc/32?img=47" alt="Мария С." class="recipe-card__author-avatar" />
+                  <span class="recipe-card__author-name">Мария С.</span>
+                  <span>•</span>
+                  <span>⏱️ 2 часа</span>
                 </div>
+
+                <h3 class="recipe-card__title">
+                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Медовик по бабушкиному рецепту</a>
+                </h3>
+
+                <p class="recipe-card__desc">
+                  Тающие во рту тонкие медовые коржи с нежнейшим кремом из домашней сметаны.
+                </p>
+
+                <details class="recipe-card__ingredients">
+                  <summary class="recipe-card__ingredients-toggle">
+                    <span>Ингредиенты (5)</span>
+                    <span class="recipe-card__ingredients-icon">▼</span>
+                  </summary>
+                  <ul class="recipe-card__ingredients-list">
+                    <li>Натуральный мед — 3 ст. л.</li>
+                    <li>Мука пшеничная — 400 г</li>
+                    <li>Сливочное масло — 100 г</li>
+                    <li>Яйца — 2 шт.</li>
+                    <li>Сметана 25% — 500 г</li>
+                  </ul>
+                </details>
               </div>
             </article>
 
@@ -201,7 +274,7 @@
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
-            <li><a href="#">Каталог рецептов</a></li>
+            <li><a href="../catalog/catalog.html">Каталог рецептов</a></li>
             <li><a href="#">Популярное</a></li>
             <li><a href="#">Категории блюд</a></li>
           </ul>
