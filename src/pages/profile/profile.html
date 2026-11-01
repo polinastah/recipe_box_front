@@ -8,33 +8,34 @@
 </head>
 <body>
 
-  <!-- Шапка (с авторизованным пользователем) -->
+ <!-- Шапка (с авторизованным пользователем) -->
   <header class="header">
     <div class="container header__inner">
-      <a href="#" class="header__logo">
+      <a href="/pages/catalog/catalog.html" class="header__logo">
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
       <nav class="header__nav">
-        <a href="#">Главная</a>
-        <a href="../catalog/catalog.html">Каталог</a>
-        <a href="#">Категории</a>
+        <a href="/pages/catalog/catalog.html">Главная</a>
+        <a href="/pages/catalog/catalog.html">Каталог</a>
+        <a href="/pages/categories/categories.html">Категории</a>
       </nav>
       <div class="header__search">
         <span>🔍</span>
         <input type="text" placeholder="Найти рецепт..." />
       </div>
       <div class="header__actions">
-        <div class="header__user">
+        <!-- Клик по аватарке или имени ведет в сам профиль -->
+        <a href="/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit;">
           <div class="header__user-avatar">
             <img src="https://i.pravatar.cc/64?img=47" alt="Мария С." />
           </div>
           <span class="header__user-name">Мария С.</span>
-        </div>
+        </a>
       </div>
     </div>
   </header>
-
+  
   <!-- Профиль -->
   <main class="profile">
     <div class="container">
