@@ -1,0 +1,36 @@
+// Цвета
+$color-primary: #E8613C;
+$color-primary-dark: #D14E2A;
+$color-bg: #FDF8F3;
+$color-white: #FFFFFF;
+$color-text: #2B1F1A;
+$color-text-muted: #8A7B72;
+$color-border: #E8DED5;
+$color-error-bg: #FCEAE5;
+$color-error-text: #C0392B;
+$color-footer-bg: #2B1F1A;
+$color-footer-text: #C9BFB6;
+$color-tip-bg: #EAF4EC;
+$color-tip-text: #2E5A34;
+
+// Шрифты
+$font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-heading: 'Georgia', serif;
+
+// Отступы
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-xxl: 48px;
+
+// Скругления
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 20px;
+$radius-pill: 999px;
+
+// Тени
+$shadow-card: 0 10px 40px rgba(43, 31, 26, 0.15);
+$shadow-soft: 0 2px 8px rgba(43, 31, 26, 0.06);

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный профиль — Сборник рецептов</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+</head>
+<body>
+
+  <!-- Шапка (с авторизованным пользователем) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="#">Главная</a>
+        <a href="../catalog/catalog.html">Каталог</a>
+        <a href="#">Категории</a>
+      </nav>
+      <div class="header__search">
+        <span>🔍</span>
+        <input type="text" placeholder="Найти рецепт..." />
+      </div>
+      <div class="header__actions">
+        <div class="header__user">
+          <div class="header__user-avatar">
+            <img src="https://i.pravatar.cc/64?img=47" alt="Мария С." />
+          </div>
+          <span class="header__user-name">Мария С.</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Профиль -->
+  <main class="profile">
+    <div class="container">
+      <h1 class="profile__title">Личный профиль</h1>
+
+      <div class="profile__body">
+
+        <!-- Левая колонка -->
+        <aside class="profile__sidebar">
+          <div class="profile__avatar">
+            <img src="https://i.pravatar.cc/200?img=47" alt="Мария Смирнова" />
+          </div>
+          <div class="profile__name">Мария Смирнова</div>
+          <div class="profile__email">maria.smirnova@mail.ru</div>
+
+          <div class="profile__limits">
+            <h4>Мои ограничения</h4>
+            <div class="profile__badges">
+              <span class="badge badge--orange">Без глютена</span>
+              <span class="badge badge--orange">Меньше сахара</span>
+            </div>
+            <p class="profile__limits-note">
+              Здесь показаны сохранённые данные. Изменить правила поиска можно в профиле.
+            </p>
+          </div>
+        </aside>
+
+        <!-- Правая колонка -->
+        <div class="profile__content">
+
+          <!-- Форма редактирования -->
+          <div class="profile__form-card">
+            <h3>Редактировать профиль</h3>
+            <p class="profile__form-card-subtitle">
+              Обновите личные данные и пищевые ограничения.
+            </p>
+
+            <form class="profile__form">
+
+              <!-- Ошибка -->
+              <div class="profile__error">
+                <span class="profile__error-icon">!</span>
+                <div>
+                  <strong>Изменения не сохранены</strong>
+                  <p>Исправьте электронную почту и попробуйте ещё раз. Введённые данные сохранены в форме.</p>
+                </div>
+              </div>
+
+              <!-- Имя и почта -->
+              <div class="profile__row">
+                <div class="profile__field">
+                  <label for="name">Имя и фамилия <span>*</span></label>
+                  <input id="name" type="text" value="Мария Смирнова" />
+                </div>
+                <div class="profile__field">
+                  <label for="email">Электронная почта <span>*</span></label>
+                  <input id="email" type="email" value="maria.smirnova@mail" />
+                  <small>Укажите email в формате name@example.com</small>
+                </div>
+              </div>
+
+              <!-- Аллергены -->
+              <div class="profile__allergens">
+                <h4>Исключить аллергены</h4>
+                <p class="profile__allergens-note">Эти продукты будут исключены при поиске рецептов.</p>
+
+                <label class="toggle"><span>Глютен</span><input type="checkbox" checked /></label>
+                <label class="toggle"><span>Лактоза</span><input type="checkbox" /></label>
+                <label class="toggle"><span>Орехи</span><input type="checkbox" /></label>
+                <label class="toggle"><span>Яйца</span><input type="checkbox" /></label>
+                <label class="toggle"><span>Меньше сахара</span><input type="checkbox" checked /></label>
+              </div>
+
+              <!-- Кнопки -->
+              <div class="profile__actions">
+                <button type="submit" class="profile__submit">Сохранить изменения</button>
+                <button type="button" class="profile__cancel">Отмена</button>
+              </div>
+
+              <p class="profile__required">* Обязательные поля. Новые ограничения ещё не применены.</p>
+            </form>
+          </div>
+
+          <!-- Избранное / Мои рецепты -->
+          <div class="profile__tabs">
+            <div class="profile__tabs-list">
+              <button class="profile__tab profile__tab--active">Избранное <span>3</span></button>
+              <button class="profile__tab">Мои рецепты <span>0</span></button>
+            </div>
+            <button class="profile__add-btn">+ Добавить рецепт</button>
+          </div>
+
+          <h2 style="font-size:18px; font-weight:700; margin-bottom:16px;">Любимые рецепты Марии</h2>
+
+          <!-- Сетка карточек -->
+          <div class="profile__recipes">
+
+            <!-- Карточка 1 -->
+            <article class="recipe-card">
+              <div class="recipe-card__image">
+                <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600" alt="Запеченный лосось" />
+                <span class="recipe-card__image-check">✓</span>
+                <button class="recipe-card__image-favorite">❤️</button>
+              </div>
+              <div class="recipe-card__body">
+                <span class="recipe-card__category">Ужин</span>
+                <h3 class="recipe-card__title">Запеченный лосось в травах</h3>
+                <div class="recipe-card__meta">
+                  <span>25 мин</span>
+                  <span>450 ккал</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Карточка 2 -->
+            <article class="recipe-card">
+              <div class="recipe-card__image">
+                <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=600" alt="Борщ" />
+                <span class="recipe-card__image-check">✓</span>
+                <button class="recipe-card__image-favorite">❤️</button>
+              </div>
+              <div class="recipe-card__body">
+                <span class="recipe-card__category">Обед</span>
+                <h3 class="recipe-card__title">Классический русский борщ</h3>
+                <div class="recipe-card__meta">
+                  <span>1 ч 15 мин</span>
+                  <span>320 ккал</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Карточка 3 -->
+            <article class="recipe-card">
+              <div class="recipe-card__image">
+                <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600" alt="Медовик" />
+                <button class="recipe-card__image-favorite">🤍</button>
+              </div>
+              <div class="recipe-card__body">
+                <span class="recipe-card__category">Десерт</span>
+                <h3 class="recipe-card__title">Медовик по бабушкиному рецепту</h3>
+                <div class="recipe-card__meta">
+                  <span>2 часа</span>
+                  <span>480 ккал</span>
+                </div>
+              </div>
+            </article>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <h3>Сборник рецептов</h3>
+        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+      </div>
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="#">Каталог рецептов</a></li>
+            <li><a href="#">Популярное</a></li>
+            <li><a href="#">Категории блюд</a></li>
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h4>Полезное</h4>
+          <ul>
+            <li><a href="#">Советы шеф-поваров</a></li>
+            <li><a href="#">Кулинарная таблица</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
