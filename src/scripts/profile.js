@@ -98,3 +98,25 @@ if (changeEmailBtn) {
         }
     });
 }
+
+async function loadUserProfile() {
+    const token = localStorage.getItem('access_token');
+    if (!token) return;
+
+    try {
+        const response = await fetch(`${API_URL}/auth/me`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (response.ok) {
+            const userData = await response.json();
+            if (userData.avatar_url) {
+                userAvatarImg.src = `${API_URL}${userData.avatar_url}`;
+            }
+        }
+    } catch (error) {
+        console.error('Ошибка загрузки профиля:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadUserProfile);

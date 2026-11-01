@@ -216,7 +216,7 @@ form.addEventListener("submit", async (event) => {
                 result.access_token
             );
 
-            window.location.href = "/pages/profile/profile.html";
+            window.location.href = "/src/pages/profile/profile.html";
         }
     } catch (error) {
         console.error("Ошибка авторизации:", error);
