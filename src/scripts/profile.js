@@ -111,7 +111,14 @@ async function loadUserProfile() {
         if (response.ok) {
             const userData = await response.json();
             if (userData.avatar_url) {
-                userAvatarImg.src = `${API_URL}${userData.avatar_url}`;
+                if (userAvatarImg) {
+                    userAvatarImg.src = `${API_URL}${userData.avatar_url}`;
+                }
+                
+                const headerAvatar = document.getElementById('header-avatar-img');
+                if (headerAvatar) {
+                    headerAvatar.src = `${API_URL}${userData.avatar_url}`;
+                }
             }
         }
     } catch (error) {
