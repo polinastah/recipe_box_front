@@ -1,5 +1,5 @@
 const API_URL = "http://127.0.0.1:8000";
-
+//const API_URL ="https://overarch-dividable-multitude.ngrok-free.dev";
 const loginTab = document.querySelector("#login-tab");
 const registerTab = document.querySelector("#register-tab");
 
@@ -8,6 +8,7 @@ const subtitle = document.querySelector("#auth-subtitle");
 const form = document.querySelector("#auth-form");
 const submitButton = document.querySelector("#auth-submit");
 
+const switchText = document.querySelector("#auth-switch-text");
 const switchLink = document.querySelector("#auth-switch");
 const forgotPasswordLink = document.querySelector("#forgot-password");
 
@@ -23,6 +24,7 @@ const messageText = document.querySelector("#auth-message-text");
 let isRegisterMode = false;
 
 function showMessage(text, isError = false) {
+    message.style.display = "flex";
     message.hidden = false;
 
     messageTitle.textContent = isError ? "Ошибка" : "Сообщение";
@@ -32,6 +34,7 @@ function showMessage(text, isError = false) {
 }
 
 function hideMessage() {
+    message.style.display = "none";
     message.hidden = true;
     messageTitle.textContent = "";
     messageText.textContent = "";
@@ -65,12 +68,16 @@ function setMode(registerMode) {
         ? "Зарегистрироваться"
         : "Войти в аккаунт";
 
+    switchText.textContent = registerMode 
+        ? "Есть аккаунт? " 
+        : "Нет аккаунта? ";
+
     switchLink.textContent = registerMode
         ? "Войти"
         : "Зарегистрироваться";
 
-    usernameField.hidden = !registerMode;
-    usernameInput.disabled = !registerMode;
+    usernameField.style.display = "flex";
+    usernameInput.disabled = false;
     usernameInput.required = registerMode;
 
     passwordInput.autocomplete = registerMode
@@ -136,7 +143,8 @@ form.addEventListener("submit", async (event) => {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Accept": "application/json"
+                    "Accept": "application/json",
+                    "ngrok-skip-browser-warning": "true" // <--- ДОБАВЛЕНО
                 },
                 body: JSON.stringify({
                     email: email,
@@ -155,7 +163,8 @@ form.addEventListener("submit", async (event) => {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",
-                    "Accept": "application/json"
+                    "Accept": "application/json",
+                    "ngrok-skip-browser-warning": "true" // <--- ДОБАВЛЕНО
                 },
                 body: body
             });
