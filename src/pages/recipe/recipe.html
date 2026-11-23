@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Боул с киноа, авокадо и яйцом пашот — Сборник рецептов</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+</head>
+<body>
+
+  <!-- Шапка (в вашем фирменном стиле) -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="#">Главная</a>
+        <a href="catalog.html">Каталог</a>
+        <a href="#">Категории</a>
+      </nav>
+      <div class="header__search">
+        <span>🔍</span>
+        <input type="text" placeholder="Найти рецепт..." />
+      </div>
+      <div class="header__actions">
+        <button class="header__btn">Войти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Полная страница рецепта -->
+  <main class="recipe-detail">
+    <div class="container">
+
+      <!-- Хлебные крошки -->
+      <nav class="breadcrumbs">
+        <a href="catalog.html">Каталог</a>
+        <span>/</span>
+        <a href="#">Завтраки</a>
+        <span>/</span>
+        <span>Боул с киноа и яйцом пашот</span>
+      </nav>
+
+      <div class="recipe-detail__layout">
+
+        <!-- Основная колонка (фото, шаги приготовления) -->
+        <article class="recipe-detail__main">
+          
+          <span class="badge badge--orange">Завтраки</span>
+
+          <h1 class="recipe-detail__title">Боул с киноа, авокадо и яйцом пашот</h1>
+
+          <div class="recipe-detail__meta-bar">
+            <!-- Автор -->
+            <div class="recipe-detail__author">
+              <img src="https://i.pravatar.cc/64?img=47" alt="Мария Смирнова" class="recipe-detail__author-avatar" />
+              <div>
+                <span class="recipe-detail__author-label">Автор рецепта</span>
+                <div class="recipe-detail__author-name">Мария Смирнова</div>
+              </div>
+            </div>
+
+            <!-- Время и параметры -->
+            <div class="recipe-detail__tags">
+              <span class="badge badge--grey">⏱️ 25 минут</span>
+              <span class="badge badge--grey">🔥 380 ккал</span>
+              <span class="badge badge--green">Без глютена</span>
+            </div>
+          </div>
+
+          <!-- Главное фото блюда -->
+          <div class="recipe-detail__cover">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&auto=format&fit=crop" alt="Боул с киноа и авокадо" />
+          </div>
+
+          <!-- Короткое описание -->
+          <p class="recipe-detail__lead">
+            Сытный и сбалансированный завтрак, богатый белком и полезными жирами. Готовится быстро, не перегружает желудок и заряжает бодростью на весь день.
+          </p>
+
+          <!-- Пошаговые стадии приготовления -->
+          <section class="recipe-steps">
+            <h2 class="recipe-steps__heading">Приготовление по шагам</h2>
+
+            <!-- Стадия 1 (С ФОТО) -->
+            <div class="recipe-step">
+              <div class="recipe-step__number">1</div>
+              <div class="recipe-step__content">
+                <h3 class="recipe-step__title">Отваривание киноа</h3>
+                <p class="recipe-step__text">
+                  Тщательно промойте киноа холодной проточной водой в мелком сите. Залейте в сотейнике водой в пропорции 1:2, слегка посолите, доведите до кипения и варите на медленном огне 15 минут под крышкой.
+                </p>
+                <div class="recipe-step__photo">
+                  <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?w=600&auto=format&fit=crop" alt="Шаг 1: варка крупы" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Стадия 2 (С ФОТО) -->
+            <div class="recipe-step">
+              <div class="recipe-step__number">2</div>
+              <div class="recipe-step__content">
+                <h3 class="recipe-step__title">Подготовка авокадо и зелени</h3>
+                <p class="recipe-step__text">
+                  Авокадо очистите от кожуры и нарежьте аккуратными тонкими слайсами. Сбрызните лимонным соком, чтобы мякоть сохранила яркий цвет. Листья шпината промойте и просушите салфеткой.
+                </p>
+                <div class="recipe-step__photo">
+                  <img src="https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=600&auto=format&fit=crop" alt="Шаг 2: нарезка авокадо" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Стадия 3 (БЕЗ ФОТО — если автор не добавил) -->
+            <div class="recipe-step">
+              <div class="recipe-step__number">3</div>
+              <div class="recipe-step__content">
+                <h3 class="recipe-step__title">Варка яйца пашот</h3>
+                <p class="recipe-step__text">
+                  В сотейнике со слабо кипящей водой сделайте воронку ложкой и аккуратно выпустите сырое яйцо. Варите ровно 3 минуты на слабом огне, затем достаньте шумовкой и положите на салфетку.
+                </p>
+              </div>
+            </div>
+
+            <!-- Стадия 4 (С ФОТО) -->
+            <div class="recipe-step">
+              <div class="recipe-step__number">4</div>
+              <div class="recipe-step__content">
+                <h3 class="recipe-step__title">Сборка и подача</h3>
+                <p class="recipe-step__text">
+                  Выложите в глубокую тарелку теплую киноа, рядом разложите шпинат и ломтики авокадо. В центр поместите пашот, полейте ложкой оливкового масла, посыпьте солью и свежемолотым перцем.
+                </p>
+                <div class="recipe-step__photo">
+                  <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&auto=format&fit=crop" alt="Шаг 4: сервировка" />
+                </div>
+              </div>
+            </div>
+
+          </section>
+
+        </article>
+
+        <!-- Сайдбар с ингредиентами -->
+        <aside class="recipe-detail__sidebar">
+          <div class="recipe-ingredients-card">
+            <h3>Ингредиенты</h3>
+
+            <ul class="recipe-ingredients-card__list">
+              <li class="recipe-ingredients-card__item">
+                <label class="checkbox">
+                  <input type="checkbox" />
+                  <span>Киноа</span>
+                </label>
+                <span class="recipe-ingredients-card__qty">100 г</span>
+              </li>
+              <li class="recipe-ingredients-card__item">
+                <label class="checkbox">
+                  <input type="checkbox" />
+                  <span>Спелый авокадо</span>
+                </label>
+                <span class="recipe-ingredients-card__qty">1/2 шт.</span>
+              </li>
+              <li class="recipe-ingredients-card__item">
+                <label class="checkbox">
+                  <input type="checkbox" />
+                  <span>Яйцо куриное</span>
+                </label>
+                <span class="recipe-ingredients-card__qty">1 шт.</span>
+              </li>
+              <li class="recipe-ingredients-card__item">
+                <label class="checkbox">
+                  <input type="checkbox" />
+                  <span>Свежий шпинат</span>
+                </label>
+                <span class="recipe-ingredients-card__qty">30 г</span>
+              </li>
+              <li class="recipe-ingredients-card__item">
+                <label class="checkbox">
+                  <input type="checkbox" />
+                  <span>Оливковое масло</span>
+                </label>
+                <span class="recipe-ingredients-card__qty">1 ч. л.</span>
+              </li>
+              <li class="recipe-ingredients-card__item">
+                <label class="checkbox">
+                  <input type="checkbox" />
+                  <span>Лимонный сок</span>
+                </label>
+                <span class="recipe-ingredients-card__qty">1 ч. л.</span>
+              </li>
+            </ul>
+
+            <button class="header__btn" style="width:100%; margin-top:8px;">❤️ Добавить в избранное</button>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Футер (из вашего main.css) -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <h3>Сборник рецептов</h3>
+        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+      </div>
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="catalog.html">Каталог рецептов</a></li>
+            <li><a href="#">Популярное</a></li>
+            <li><a href="#">Категории блюд</a></li>
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h4>Полезное</h4>
+          <ul>
+            <li><a href="#">Советы шеф-поваров</a></li>
+            <li><a href="#">Кулинарная таблица</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
