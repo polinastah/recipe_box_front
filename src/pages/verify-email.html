@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подтверждение Email — Сборник рецептов</title>
+  <link rel="stylesheet" href="../../styles/main.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/pages/catalog/catalog.html" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="/pages/catalog/catalog.html">Главная</a>
+        <a href="/pages/catalog/catalog.html">Каталог</a>
+      </nav>
+    </div>
+  </header>
+
+  <main style="padding: 100px 0; text-align: center;">
+    <div class="container">
+      <span style="font-size: 64px;">📧</span>
+      <h1 style="margin-top: 20px;">Подтверждение Email</h1>
+      <p id="status-message" style="color: #666; margin-top: 10px;">Проверяем токен...</p>
+      <a href="/pages/catalog/catalog.html" class="header__btn" style="display: inline-block; margin-top: 20px; text-decoration: none;">На главную</a>
+    </div>
+  </main>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const statusMessage = document.getElementById('status-message');
+    const API_URL = "http://127.0.0.1:8000";
+
+    if (!token) {
+        statusMessage.textContent = 'Ошибка: токен не найден в ссылке.';
+        statusMessage.style.color = 'red';
+    } else {
+        fetch(`${API_URL}/auth/verify-email?token=${token}`)
+            .then(response => response.json().then(data => ({ status: response.status, body: data })))
+            .then(res => {
+                if (res.status === 200) {
+                    statusMessage.textContent = 'Email успешно подтвержден! Теперь вы можете войти.';
+                    statusMessage.style.color = 'green';
+                } else {
+                    statusMessage.textContent = res.body.detail || 'Ошибка подтверждения.';
+                    statusMessage.style.color = 'red';
+                }
+            })
+            .catch(() => {
+                statusMessage.textContent = 'Не удалось связаться с сервером.';
+                statusMessage.style.color = 'red';
+            });
+    }
+  </script>
+</body>
+</html>

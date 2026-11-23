@@ -48,16 +48,14 @@
         <button
           type="button"
           class="login__tab login__tab--active"
-          id="login-tab"
-          aria-selected="true">
+          id="login-tab">
           Вход
         </button>
 
         <button
           type="button"
           class="login__tab"
-          id="register-tab"
-          aria-selected="false">
+          id="register-tab">
           Регистрация
         </button>
       </div>
@@ -71,10 +69,9 @@
       </p>
 
       <!-- Сообщения об ошибках и результатах -->
-      <div
+      <output
         id="auth-message"
         class="login__error login__error--compact"
-        role="status"
         aria-live="polite"
         style="display: none;">
         <span class="login__error-icon">!</span>
@@ -82,7 +79,7 @@
           <strong id="auth-message-title"></strong>
           <p id="auth-message-text"></p>
         </div>
-      </div>
+      </output>
 
       <form class="login__form" id="auth-form">
 
@@ -206,7 +203,7 @@
   </footer>
 
   <!-- Логика регистрации и входа -->
-  <script src="/scripts/auth.js" defer></script>
+  <script src="../../scripts/auth.js" defer></script>
 
 </body>
 </html>
