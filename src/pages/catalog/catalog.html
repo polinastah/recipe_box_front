@@ -11,21 +11,21 @@
   <!-- Шапка -->
   <header class="header">
     <div class="container header__inner">
-      <a href="#" class="header__logo">
+      <a href="/pages/catalog/catalog.html" class="header__logo">
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
       <nav class="header__nav">
-        <a href="#">Главная</a>
-        <a href="#" class="active">Каталог</a>
-        <a href="#">Категории</a>
+        <a href="/pages/catalog/catalog.html">Главная</a>
+        <a href="/pages/catalog/catalog.html" class="active">Каталог</a>
+        <a href="/pages/categories/categories.html">Категории</a>
       </nav>
       <div class="header__search">
         <span>🔍</span>
         <input type="text" placeholder="Найти рецепт..." />
       </div>
       <div class="header__actions">
-        <button class="header__btn">Войти</button>
+        <a href="/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
       </div>
     </div>
   </header>
@@ -55,6 +55,15 @@
         <button class="chip">Без лактозы ✕</button>
         <button class="chip">Без орехов ✕</button>
         <button class="chip">Без яиц ✕</button>
+      </div>
+
+      <!-- Информационный баннер -->
+      <div class="catalog__notice">
+        <span class="catalog__notice-icon">ℹ</span>
+        <div>
+          <strong>Введите хотя бы один символ в поисковое поле.</strong>
+          <p>Пока показаны результаты предыдущего поиска. Исправьте запрос, чтобы увидеть новые совпадения.</p>
+        </div>
       </div>
 
       <div class="catalog__body">
@@ -257,9 +266,9 @@
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
-            <li><a href="catalog.html">Каталог рецептов</a></li>
+            <li><a href="/pages/catalog/catalog.html">Каталог рецептов</a></li>
             <li><a href="#">Популярное</a></li>
-            <li><a href="#">Категории блюд</a></li>
+            <li><a href="/pages/categories/categories.html">Категории блюд</a></li>
           </ul>
         </div>
         <div class="footer__column">
