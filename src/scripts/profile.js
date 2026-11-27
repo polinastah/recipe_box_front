@@ -1,3 +1,5 @@
+import { clientLogger, initGlobalErrorLogging } from "./logger.js";
+
 const API_URL = "http://127.0.0.1:8000"; // или Ngrok
 
 // Логика загрузки аватарки
@@ -21,6 +23,7 @@ if (avatarInput) {
 
         const token = localStorage.getItem('access_token');
         if (!token) {
+            clientLogger.warn('Попытка загрузки аватарки без авторизации');
             alert('Вы не авторизованы');
             return;
         }
@@ -34,24 +37,32 @@ if (avatarInput) {
                 body: formData
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (response.ok) {
                 if (userAvatarImg) {
                     userAvatarImg.src = `${API_URL}${data.avatar_url}`;
                 }
-                
+
                 const headerAvatar = document.getElementById('header-avatar-img');
                 if (headerAvatar) {
                     headerAvatar.src = `${API_URL}${data.avatar_url}`;
                 }
-                
+
+                clientLogger.info('Аватарка пользователя успешно обновлена', {
+                    avatar_url: data.avatar_url
+                });
                 alert('Аватарка успешно обновлена!');
             } else {
+                clientLogger.warn('Ошибка сервера при загрузке аватарки', {
+                    status: response.status,
+                    detail: data.detail
+                });
                 alert(data.detail || 'Ошибка при загрузке аватарки');
             }
         } catch (error) {
             console.error('Ошибка:', error);
+            clientLogger.error('Сетевая ошибка при загрузке аватарки', error);
             alert('Не удалось связаться с сервером');
         }
     });
@@ -66,6 +77,7 @@ if (changeEmailBtn) {
     changeEmailBtn.addEventListener('click', async () => {
         const newEmail = newEmailInput.value.trim();
         if (!newEmail) {
+            clientLogger.warn('Попытка смены email с пустым полем');
             emailStatus.textContent = "Введите новый email.";
             emailStatus.style.color = "red";
             return;
@@ -73,6 +85,7 @@ if (changeEmailBtn) {
 
         const token = localStorage.getItem('access_token');
         if (!token) {
+            clientLogger.warn('Попытка смены email без авторизации');
             alert('Вы не авторизованы');
             return;
         }
@@ -90,17 +103,25 @@ if (changeEmailBtn) {
                 body: JSON.stringify({ new_email: newEmail })
             });
 
-            const data = await response.json();
+            const data = await response.json().catch(() => ({}));
 
             if (response.ok) {
+                clientLogger.info('Запрос на смену email выполнен успешно', {
+                    new_email: newEmail
+                });
                 emailStatus.textContent = "Email изменен! Проверьте консоль сервера для получения ссылки подтверждения.";
                 emailStatus.style.color = "green";
             } else {
+                clientLogger.warn('Ошибка сервера при смене email', {
+                    status: response.status,
+                    detail: data.detail
+                });
                 emailStatus.textContent = data.detail || "Ошибка смены email.";
                 emailStatus.style.color = "red";
             }
         } catch (error) {
             console.error('Ошибка:', error);
+            clientLogger.error('Сетевая ошибка при смене email', error);
             emailStatus.textContent = "Не удалось связаться с сервером.";
             emailStatus.style.color = "red";
         }
@@ -109,7 +130,10 @@ if (changeEmailBtn) {
 
 async function loadUserProfile() {
     const token = localStorage.getItem('access_token');
-    if (!token) return;
+    if (!token) {
+        clientLogger.warn('Открытие страницы профиля без access_token');
+        return;
+    }
 
     try {
         const response = await fetch(`${API_URL}/auth/me`, {
@@ -118,11 +142,15 @@ async function loadUserProfile() {
 
         if (response.ok) {
             const userData = await response.json();
+            clientLogger.info('Профиль пользователя загружен', {
+                username: userData.username
+            });
+
             if (userData.avatar_url) {
                 if (userAvatarImg) {
                     userAvatarImg.src = `${API_URL}${userData.avatar_url}`;
                 }
-                
+
                 const nameInput = document.getElementById('name');
                 const emailInput = document.getElementById('email');
                 const emailDisplay = document.querySelector('.profile__email');
@@ -147,10 +175,18 @@ async function loadUserProfile() {
                     headerAvatar.src = `${API_URL}${userData.avatar_url}`;
                 }
             }
+        } else {
+            clientLogger.warn('Не удалось загрузить профиль пользователя', {
+                status: response.status
+            });
         }
     } catch (error) {
         console.error('Ошибка загрузки профиля:', error);
+        clientLogger.error('Ошибка загрузки профиля', error);
     }
 }
 
-document.addEventListener('DOMContentLoaded', loadUserProfile);
+document.addEventListener('DOMContentLoaded', () => {
+    initGlobalErrorLogging();
+    loadUserProfile();
+});
