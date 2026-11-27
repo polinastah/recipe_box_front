@@ -1,26 +1,28 @@
 export const DEFAULT_API_URL = "http://127.0.0.1:8000";
 
-export function buildLogPayload(level, message, context = {}, error = null) {
+export function buildLogPayload(level, message, context, error) {
+    context = context || {};
     return {
-        level,
+        level: level,
         message: String(message),
         url: typeof window !== "undefined" ? window.location.href : "",
         user_agent: typeof navigator !== "undefined" ? navigator.userAgent : "",
-        stack: error?.stack || null,
-        context,
+        stack: error && error.stack ? error.stack : null,
+        context: context,
         timestamp: new Date().toISOString(),
     };
 }
 
-export async function sendLog(level, message, context = {}, error = null, apiUrl = DEFAULT_API_URL) {
+export async function sendLog(level, message, context, error, apiUrl) {
+    apiUrl = apiUrl || DEFAULT_API_URL;
     const payload = buildLogPayload(level, message, context, error);
 
     try {
-        await fetch(`${apiUrl}/logs/client`, {
+        await fetch(apiUrl + "/logs/client", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Accept": "application/json",
+                Accept: "application/json",
                 "ngrok-skip-browser-warning": "true",
             },
             body: JSON.stringify(payload),
@@ -34,9 +36,9 @@ export async function sendLog(level, message, context = {}, error = null, apiUrl
 }
 
 export const clientLogger = {
-    info: (message, context) => sendLog("info", message, context),
-    warn: (message, context) => sendLog("warn", message, context),
-    error: (message, error = null, context = {}) => sendLog("error", message, context, error),
+    info: (message, context) => sendLog("info", message, context, null),
+    warn: (message, context) => sendLog("warn", message, context, null),
+    error: (message, error, context) => sendLog("error", message, context, error || null),
 };
 
 export function initGlobalErrorLogging() {
@@ -57,7 +59,9 @@ export function initGlobalErrorLogging() {
     window.addEventListener("unhandledrejection", (event) => {
         const reason = event.reason instanceof Error ? event.reason : null;
         clientLogger.error(
-            reason?.message || String(event.reason || "Unhandled Promise Rejection"),
+            reason && reason.message
+                ? reason.message
+                : String(event.reason || "Unhandled Promise Rejection"),
             reason,
             { type: "unhandledrejection" }
         );
