@@ -3,7 +3,7 @@ import { validateAuthFields } from "./authValidation.js";
 
 const API_URL = "http://127.0.0.1:8000";
 
-export function initAuth() {
+export function initAuth(navigate = (url) => { window.location.href = url; }) {
     const loginTab = document.querySelector("#login-tab");
     const registerTab = document.querySelector("#register-tab");
 
@@ -32,10 +32,8 @@ export function initAuth() {
     function showMessage(text, isError = false) {
         message.style.display = "flex";
         message.hidden = false;
-
         messageTitle.textContent = isError ? "Ошибка" : "Сообщение";
         messageText.textContent = text;
-
         message.classList.toggle("login__error", isError);
     }
 
@@ -177,7 +175,7 @@ export function initAuth() {
 
                 localStorage.setItem("access_token", result.access_token);
                 await clientLogger.info("Успешный вход пользователя", { email });
-                window.location.href = "/src/pages/profile/profile.html";
+                navigate("/src/pages/profile/profile.html");
             }
         } catch (error) {
             console.error("Ошибка авторизации:", error);
@@ -198,7 +196,6 @@ export function initAuth() {
     setMode(false);
 }
 
-//автозапуск в браузере
 if (typeof document !== "undefined" && document.querySelector("#auth-form")) {
     initGlobalErrorLogging();
     initAuth();

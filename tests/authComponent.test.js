@@ -1,7 +1,10 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, waitFor } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { initAuth } from "../src/scripts/auth.js";
+
+let navigateMock;
 
 function renderAuthComponent() {
     document.body.innerHTML = `
@@ -25,17 +28,23 @@ function renderAuthComponent() {
             <span id="auth-message-text"></span>
         </div>
     `;
-    initAuth();
+    navigateMock = vi.fn();
+    initAuth(navigateMock);
 }
 
 describe("Тестирование компонента авторизации", () => {
     beforeEach(() => {
+        vi.unstubAllGlobals();
         vi.restoreAllMocks();
-        localStorage.clear();
-        Object.defineProperty(window, "location", {
-            value: { href: "http://localhost/login.html" },
-            writable: true,
+
+        const storage = {};
+        vi.stubGlobal("localStorage", {
+            getItem: (key) => (key in storage ? storage[key] : null),
+            setItem: (key, value) => { storage[key] = String(value); },
+            removeItem: (key) => { delete storage[key]; },
+            clear: () => { Object.keys(storage).forEach((k) => delete storage[k]); },
         });
+
         vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
         renderAuthComponent();
     });
@@ -84,8 +93,8 @@ describe("Тестирование компонента авторизации",
 
         await waitFor(() => {
             expect(localStorage.getItem("access_token")).toBe("mock-jwt-token");
+            expect(navigateMock).toHaveBeenCalledWith("/src/pages/profile/profile.html");
         });
-        expect(window.location.href).toBe("/src/pages/profile/profile.html");
     });
 
     it("отображает ошибку при ответе 401 от сервера", async () => {
