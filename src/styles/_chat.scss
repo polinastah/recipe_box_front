@@ -1,0 +1,269 @@
+
+.chat-fab {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: $color-primary;
+  color: $color-white;
+  font-size: 28px;
+  border: none;
+  box-shadow: $shadow-card;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+  &__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 50%;
+    background: #d9534f;
+    color: $color-white;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+
+.chat-widget {
+  position: fixed;
+  bottom: 100px;
+  right: 30px;
+  width: 400px;
+  height: 600px;
+  background: $color-white;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  display: none; // Скрыто по умолчанию
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 10000;
+
+  &--active {
+    display: flex; // Показывается при клике
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+    height: 100%;
+    bottom: 0;
+    right: 0;
+    border-radius: 0;
+  }
+
+  // Шапка чата
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-md $spacing-lg;
+    border-bottom: 1px solid $color-border;
+    background: $color-white;
+  }
+
+  &__header-left {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+  }
+
+  &__back {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: $color-text;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  &__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: $color-text;
+    margin: 0;
+  }
+
+  &__status {
+    font-size: 12px;
+    color: #5C7B67;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      background: #5C7B67;
+      border-radius: 50%;
+    }
+    &--connecting {
+      color: #c28e0e;
+      &::before { background: #c28e0e; }
+    }
+
+    &--offline {
+      color: #c94a4a;
+      &::before { background: #c94a4a; }
+    }
+  }
+
+  &__subheader {
+    padding: $spacing-sm $spacing-lg;
+    font-size: 11px;
+    color: $color-text-muted;
+    text-align: center;
+    background: $color-bg;
+    border-bottom: 1px solid $color-border;
+  }
+
+  // Лента сообщений
+  &__body {
+    flex: 1;
+    background: $color-bg;
+    padding: $spacing-lg;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-md;
+  }
+
+  &__date {
+    align-self: center;
+    background: rgba($color-primary, 0.1);
+    color: $color-text-muted;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: $radius-pill;
+    margin-bottom: $spacing-xs;
+  }
+
+  // Поле ввода
+  &__footer {
+    padding: $spacing-md;
+    background: $color-white;
+    border-top: 1px solid $color-border;
+  }
+
+  &__input-group {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  &__input {
+    flex: 1;
+    height: 48px;
+    background: $color-bg;
+    border: none;
+    border-radius: $radius-md;
+    padding: 0 $spacing-md;
+    font-size: 14px;
+    color: $color-text;
+    outline: none;
+
+    &::placeholder {
+      color: $color-text-muted;
+    }
+  }
+
+  &__send {
+    width: 44px;
+    height: 44px;
+    border-radius: $radius-md;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    font-size: 18px;
+    background: $color-primary;
+    color: $color-white;
+    transition: background 0.2s;
+
+    &:hover {
+      background: $color-primary-dark;
+    }
+  }
+}
+
+// ==========================================
+// 3. Сообщения (бабблы)
+// ==========================================
+.chat-message {
+  max-width: 85%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+
+  &__author {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    margin-top: 4px;
+    align-self: flex-end;
+  }
+
+  &--mine {
+    align-self: flex-end;
+    background: $color-primary;
+    color: $color-white;
+    border-bottom-right-radius: 4px;
+
+    .chat-message__meta {
+      color: rgba($color-white, 0.8);
+    }
+  }
+
+  &--support {
+    align-self: flex-start;
+    background: $color-border;
+    color: $color-text;
+    border-bottom-left-radius: 4px;
+
+    .chat-message__meta {
+      color: $color-text-muted;
+    }
+  }
+}
