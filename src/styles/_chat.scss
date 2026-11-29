@@ -95,7 +95,12 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    object-fit: cover;
+    background: $color-primary;
+    color: $color-white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   &__info {

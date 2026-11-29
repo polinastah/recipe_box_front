@@ -83,14 +83,13 @@ function loadHistory() {
 function saveMessageToHistory(msg) {
   const history = loadHistory();
   history.push(msg);
-  // Храним последние 100 сообщений в рамках вкладки
   if (history.length > 100) {
     history.shift();
   }
   sessionStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(history));
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
+async function initChatWidget() {
   // Защита от повторной инициализации
   if (document.getElementById("chat-widget")) return;
 
@@ -108,7 +107,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="chat-widget__header">
         <div class="chat-widget__header-left">
           <button class="chat-widget__back" id="chat-close" aria-label="Закрыть чат">←</button>
-          <img src="https://i.pravatar.cc/150?img=47" alt="Поддержка" class="chat-widget__avatar">
+          <div class="chat-widget__avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+              <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+            </svg>
+          </div>
           <div class="chat-widget__info">
             <h3 class="chat-widget__title">Служба поддержки</h3>
             <span class="chat-widget__status chat-widget__status--connecting" id="chat-status">Подключение...</span>
@@ -147,7 +151,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   let socket = null;
   let reconnectTimer = null;
 
-  // Безопасный рендер сообщения (без XSS через innerHTML)
   function renderMessage({ type, author, text, time }, shouldSave = true) {
     const msgEl = document.createElement("div");
     msgEl.className = `chat-message ${
@@ -187,11 +190,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // Восстанавливаем историю при переходе между страницами
   const savedHistory = loadHistory();
   savedHistory.forEach((msg) => renderMessage(msg, false));
 
-  // Открытие / закрытие виджета
   function openChat() {
     widget.classList.add("chat-widget--active");
     fab.style.display = "none";
@@ -246,7 +247,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       let author = "Служба поддержки";
       let displayText = rawText;
 
-      // Если сообщение пришло админу/модератору от пользователя в техподдержку
       if (rawText.startsWith("[Техподдержка] ")) {
         const parts = rawText.replace("[Техподдержка] ", "").split(": ");
         author = parts[0] || "Пользователь";
@@ -300,7 +300,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    // Бэкенд ждёт "!support <текст>", чтобы переслать сообщение в техподдержку
     const payload = text.startsWith("!") ? text : `!support ${text}`;
     socket.send(payload);
 
@@ -318,4 +317,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   chatInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") sendMessage();
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initChatWidget);
+} else {
+  initChatWidget();
+}

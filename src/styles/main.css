@@ -1306,8 +1306,12 @@ input, select {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  background: #E8613C;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 .chat-widget__info {
   display: flex;
