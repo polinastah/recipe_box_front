@@ -22,10 +22,10 @@
       </nav>
       <div class="header__search">
         <span>🔍</span>
-        <input type="text" placeholder="Найти рецепт..." />
+        <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
       <div class="header__actions">
-        <a href="/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+        <a href="../login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
       </div>
     </div>
   </header>
@@ -41,8 +41,8 @@
 
       <div class="catalog__search">
         <div class="catalog__search-field">
-          <label>Название или ингредиент</label>
-          <input type="text" value="сырники" />
+          <label for="catalog-search">Название или ингредиент</label>
+          <input type="text" id="catalog-search" value="сырники" />
         </div>
         <button class="catalog__search-btn">Найти рецепты</button>
       </div>
@@ -68,7 +68,7 @@
 
       <div class="catalog__body">
 
-        <!-- Сайдбар -->
+        <!-- Сайдбар с фильтрами -->
         <aside class="filters">
           <div class="filters__head">
             <h3>Фильтры</h3>
@@ -102,35 +102,152 @@
 
           <div class="filters__group">
             <h4>Сортировка</h4>
-            <select class="filters__select">
+            <select class="filters__select" id="sort-select" aria-label="Сортировка рецептов">
               <option>По популярности</option>
               <option>По времени</option>
               <option>По новизне</option>
             </select>
           </div>
 
-          <p class="filters__info">Выбрано 7 фильтров. Попробуйте снять часть ограничений.</p>
+          <p class="filters__info">Выбрано 7 фильтров.</p>
         </aside>
 
-        <!-- Результаты -->
+        <!-- Результаты каталога -->
         <section class="results">
           <h2>Найденные рецепты</h2>
-          <p class="results__count">По запросу «сырники» найдено 0 рецептов</p>
+          <p class="results__count">По запросу «сырники» найдено 3 рецепта</p>
 
-          <div class="results__empty">
-            <div class="results__empty-icon">🔍</div>
-            <h3>Рецептов пока не нашлось</h3>
-            <p>Запрос и выбранные фильтры слишком строги. Измените название блюда или сбросьте фильтры, чтобы расширить поиск.</p>
-            <div class="results__empty-actions">
-              <button class="results__btn results__btn--primary">Сбросить фильтры</button>
-              <button class="results__btn">Изменить запрос</button>
-            </div>
-            <small>При сбросе фильтров запрос «сырники» останется.</small>
+          <!-- Сетка кратких карточек рецептов -->
+          <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 32px;">
+
+            <!-- Карточка 1 -->
+            <article class="recipe-card">
+              <div class="recipe-card__image">
+                <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600&auto=format&fit=crop" alt="Классические пышные сырники" />
+                <span class="recipe-card__image-check">✓</span>
+                <button class="recipe-card__image-favorite" type="button" aria-label="Добавить в избранное">❤️</button>
+              </div>
+              <div class="recipe-card__body">
+                <span class="recipe-card__category">Завтраки</span>
+
+                <div class="recipe-card__author">
+                  <img src="https://i.pravatar.cc/32?img=47" alt="Мария С." class="recipe-card__author-avatar" />
+                  <span class="recipe-card__author-name">Мария С.</span>
+                  <span>•</span>
+                  <span>⏱️ 30 мин</span>
+                </div>
+
+                <h3 class="recipe-card__title">
+                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Классические пышные сырники</a>
+                </h3>
+
+                <p class="recipe-card__desc">
+                  Идеальные сырники с хрустящей корочкой и кремовой серединкой. Минимум муки и максимум творога.
+                </p>
+
+                <details class="recipe-card__ingredients">
+                  <summary class="recipe-card__ingredients-toggle">
+                    <span>Ингредиенты (5)</span>
+                    <span class="recipe-card__ingredients-icon">▼</span>
+                  </summary>
+                  <ul class="recipe-card__ingredients-list">
+                    <li>Сухой творог 5-9% — 400 г</li>
+                    <li>Яичный желток — 1 шт.</li>
+                    <li>Рисовая или пшеничная мука — 2 ст. л.</li>
+                    <li>Сахар или подсластитель — 1 ст. л.</li>
+                    <li>Ванильный сахар — 1/2 ч. л.</li>
+                  </ul>
+                </details>
+              </div>
+            </article>
+
+            <!-- Карточка 2 -->
+            <article class="recipe-card">
+              <div class="recipe-card__image">
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop" alt="Сырники без глютена с ягодами" />
+                <button class="recipe-card__image-favorite" type="button" aria-label="Добавить в избранное">🤍</button>
+              </div>
+              <div class="recipe-card__body">
+                <span class="recipe-card__category">Завтраки</span>
+
+                <div class="recipe-card__author">
+                  <img src="https://i.pravatar.cc/32?img=12" alt="Алексей К." class="recipe-card__author-avatar" />
+                  <span class="recipe-card__author-name">Алексей К.</span>
+                  <span>•</span>
+                  <span>⏱️ 25 мин</span>
+                </div>
+
+                <h3 class="recipe-card__title">
+                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Сырники без глютена с черникой</a>
+                </h3>
+
+                <p class="recipe-card__desc">
+                  Нежный диетический рецепт на миндальной и рисовой муке со спелыми лесными ягодами.
+                </p>
+
+                <details class="recipe-card__ingredients">
+                  <summary class="recipe-card__ingredients-toggle">
+                    <span>Ингредиенты (6)</span>
+                    <span class="recipe-card__ingredients-icon">▼</span>
+                  </summary>
+                  <ul class="recipe-card__ingredients-list">
+                    <li>Творог обезжиренный — 350 г</li>
+                    <li>Мука рисовая — 2 ст. л.</li>
+                    <li>Мука миндальная — 1 ст. л.</li>
+                    <li>Свежая черника — 50 г</li>
+                    <li>Яйцо куриное — 1 шт.</li>
+                    <li>Мед — 1 ч. л.</li>
+                  </ul>
+                </details>
+              </div>
+            </article>
+
+            <!-- Карточка 3 -->
+            <article class="recipe-card">
+              <div class="recipe-card__image">
+                <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&auto=format&fit=crop" alt="Запеченные сырники в духовке" />
+                <button class="recipe-card__image-favorite" type="button" aria-label="Добавить в избранное">🤍</button>
+              </div>
+              <div class="recipe-card__body">
+                <span class="recipe-card__category">Выпечка</span>
+
+                <div class="recipe-card__author">
+                  <img src="https://i.pravatar.cc/32?img=33" alt="Елена В." class="recipe-card__author-avatar" />
+                  <span class="recipe-card__author-name">Елена В.</span>
+                  <span>•</span>
+                  <span>⏱️ 40 мин</span>
+                </div>
+
+                <h3 class="recipe-card__title">
+                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Запеченные сырники в духовке</a>
+                </h3>
+
+                <p class="recipe-card__desc">
+                  Готовятся без лишнего масла на пергаменте: получаются воздушными, как творожное суфле.
+                </p>
+
+                <details class="recipe-card__ingredients">
+                  <summary class="recipe-card__ingredients-toggle">
+                    <span>Ингредиенты (5)</span>
+                    <span class="recipe-card__ingredients-icon">▼</span>
+                  </summary>
+                  <ul class="recipe-card__ingredients-list">
+                    <li>Творог 9% — 500 г</li>
+                    <li>Манная крупа — 2 ст. л.</li>
+                    <li>Яйцо — 2 шт.</li>
+                    <li>Изюм светлый — 40 г</li>
+                    <li>Сметана для смазывания — 1 ст. л.</li>
+                  </ul>
+                </details>
+              </div>
+            </article>
+
           </div>
 
+          <!-- Полезная подсказка снизу -->
           <div class="results__tip">
-            <strong>Как найти больше рецептов</strong>
-            <p>Попробуйте «творог» вместо «сырники» или уберите ограничение по времени. Важные для вас аллергены можно оставить изолированными.</p>
+            <strong>💡 Совет по поиску</strong>
+            <p>Вы можете сохранять понравившиеся блюда в избранное нажатием на сердечко или комбинировать фильтры для точного подбора меню.</p>
           </div>
         </section>
 
