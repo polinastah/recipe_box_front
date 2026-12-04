@@ -1,14 +1,102 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Сборник рецептов</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Сборник рецептов — Главная</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 <body>
-    <p>Загрузка... <a href="/src/pages/catalog/catalog.html">Перейти в каталог</a></p>
-    <script>
-        // Перенаправляем пользователя в каталог
-        window.location.href = "/src/pages/catalog/catalog.html";
-    </script>
+
+  <!-- Шапка -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/index.html" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="/index.html" class="active">Главная</a>
+        <a href="/src/pages/catalog/catalog.html">Каталог</a>
+        <a href="/src/pages/categories/categories.html">Категории</a>
+      </nav>
+      <div class="header__search">
+        <span>🔍</span>
+        <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
+      </div>
+      <div class="header__actions">
+        <a href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Главный баннер -->
+  <main>
+    <section class="hero" style="padding: 80px 0; background: #FDF8F3; text-align: center;">
+      <div class="container">
+        <h1 style="font-size: 48px; font-weight: 700; color: #2B1F1A; margin-bottom: 16px;">Готовьте с удовольствием</h1>
+        <p style="font-size: 18px; color: #8A7B72; max-width: 600px; margin: 0 auto 32px;">Тысячи проверенных рецептов с учётом ваших пищевых ограничений. Найдите идеальное блюдо за пару минут.</p>
+        <a href="/src/pages/catalog/catalog.html" class="header__btn" style="text-decoration: none; font-size: 16px; padding: 14px 32px;">Перейти в каталог</a>
+      </div>
+    </section>
+
+    <!-- Популярные категории -->
+    <section style="padding: 60px 0;">
+      <div class="container">
+        <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 32px;">Популярные категории</h2>
+        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
+            <span style="font-size: 48px;">🍳</span>
+            <h3 style="margin-top: 16px; font-size: 18px;">Завтраки</h3>
+          </a>
+          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
+            <span style="font-size: 48px;">🍲</span>
+            <h3 style="margin-top: 16px; font-size: 18px;">Обеды</h3>
+          </a>
+          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
+            <span style="font-size: 48px;">🥗</span>
+            <h3 style="margin-top: 16px; font-size: 18px;">Салаты</h3>
+          </a>
+          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
+            <span style="font-size: 48px;">🍰</span>
+            <h3 style="margin-top: 16px; font-size: 18px;">Десерты</h3>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <h3>Сборник рецептов</h3>
+        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+      </div>
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
+            <li><a href="#">Популярное</a></li>
+            <li><a href="/src/pages/categories/categories.html">Категории блюд</a></li>
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h4>Полезное</h4>
+          <ul>
+            <li><a href="#">Советы шеф-поваров</a></li>
+            <li><a href="#">Кулинарная таблица</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+    </div>
+  </footer>
+
 </body>
 </html>
