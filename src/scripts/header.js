@@ -44,3 +44,12 @@ async function loadHeaderUserInfo() {
 }
 
 document.addEventListener('DOMContentLoaded', loadHeaderUserInfo);
+
+// Логика выхода из аккаунта
+const logoutBtn = document.getElementById('logout-btn');
+if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('access_token');
+        window.location.href = '/index.html';
+    });
+}
