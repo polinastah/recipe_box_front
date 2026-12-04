@@ -4,28 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Каталог рецептов — Сборник рецептов</title>
-  <link rel="stylesheet" href="../../styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 <body>
 
   <!-- Шапка -->
   <header class="header">
     <div class="container header__inner">
-      <a href="/pages/catalog/catalog.html" class="header__logo">
+      <a href="/index.html" class="header__logo">
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
       <nav class="header__nav">
-        <a href="/pages/catalog/catalog.html">Главная</a>
-        <a href="/pages/catalog/catalog.html" class="active">Каталог</a>
-        <a href="/pages/categories/categories.html">Категории</a>
+        <a href="/index.html">Главная</a>
+        <a href="/src/pages/catalog/catalog.html" class="active">Каталог</a>
+        <a href="/src/pages/categories/categories.html">Категории</a>
       </nav>
       <div class="header__search">
         <span>🔍</span>
         <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
       <div class="header__actions">
-        <a href="../login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+        <a href="/src/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
       </div>
     </div>
   </header>
@@ -138,7 +138,7 @@
                 </div>
 
                 <h3 class="recipe-card__title">
-                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Классические пышные сырники</a>
+                  <a href="/src/recipe/recipe.html" class="recipe-card__title-link">Классические пышные сырники</a>
                 </h3>
 
                 <p class="recipe-card__desc">
@@ -178,7 +178,7 @@
                 </div>
 
                 <h3 class="recipe-card__title">
-                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Сырники без глютена с черникой</a>
+                  <a href="/src/recipe/recipe.html" class="recipe-card__title-link">Сырники без глютена с черникой</a>
                 </h3>
 
                 <p class="recipe-card__desc">
@@ -219,7 +219,7 @@
                 </div>
 
                 <h3 class="recipe-card__title">
-                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Запеченные сырники в духовке</a>
+                  <a href="/src/recipe/recipe.html" class="recipe-card__title-link">Запеченные сырники в духовке</a>
                 </h3>
 
                 <p class="recipe-card__desc">
@@ -266,9 +266,9 @@
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
-            <li><a href="/pages/catalog/catalog.html">Каталог рецептов</a></li>
+            <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
             <li><a href="#">Популярное</a></li>
-            <li><a href="/pages/categories/categories.html">Категории блюд</a></li>
+            <li><a href="/src/pages/categories/categories.html">Категории блюд</a></li>
           </ul>
         </div>
         <div class="footer__column">
@@ -286,6 +286,6 @@
       <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
     </div>
   </footer>
-  <script type="module" src="../../scripts/chat.js"></script>
+  <script type="module" src="/src/scripts/chat.js"></script>
 </body>
 </html>
