@@ -21,7 +21,16 @@
         <a href="/src/pages/categories/categories.html">Категории</a>
       </nav>
       <div class="header__actions">
-        <a href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+          <!-- Кнопка Войти (показывается, если не авторизован) -->
+          <a id="login-btn" href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+          
+          <!-- Блок пользователя (скрыт по умолчанию) -->
+          <a id="user-profile-link" href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit; display: none;">
+              <div class="header__user-avatar">
+                  <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Аватар" />
+              </div>
+              <span id="header-user-name" class="header__user-name">Пользователь</span>
+          </a>
       </div>
     </div>
   </header>
@@ -96,5 +105,6 @@
             });
     }
   </script>
+  <script src="/src/scripts/header.js" defer></script>
 </body>
 </html>
