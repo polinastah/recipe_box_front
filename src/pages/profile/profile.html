@@ -4,21 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Личный профиль — Сборник рецептов</title>
-  <link rel="stylesheet" href="../../styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 <body>
 
- <!-- Шапка (с авторизованным пользователем) -->
+  <!-- Шапка (с авторизованным пользователем) -->
   <header class="header">
     <div class="container header__inner">
-      <a href="/pages/catalog/catalog.html" class="header__logo">
+      <a href="/index.html" class="header__logo">
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
       <nav class="header__nav">
-        <a href="/pages/catalog/catalog.html">Главная</a>
-        <a href="/pages/catalog/catalog.html">Каталог</a>
-        <a href="/pages/categories/categories.html">Категории</a>
+        <a href="/index.html">Главная</a>
+        <a href="/src/pages/catalog/catalog.html">Каталог</a>
+        <a href="/src/pages/categories/categories.html">Категории</a>
       </nav>
       <div class="header__search">
         <span>🔍</span>
@@ -26,7 +26,7 @@
       </div>
       <div class="header__actions">
         <!-- Клик по аватарке или имени ведет в сам профиль -->
-        <a href="/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit;">
+        <a href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit;">
           <div class="header__user-avatar">
             <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Мария С." />
           </div>
@@ -141,7 +141,7 @@
               <button class="profile__tab profile__tab--active">Избранное <span>3</span></button>
               <button class="profile__tab">Мои рецепты <span>0</span></button>
             </div>
-            <button class="profile__add-btn">+ Добавить рецепт</button>
+            <a href="/src/pages/recipe/add-recipe.html" class="profile__add-btn" style="text-decoration: none;">+ Добавить рецепт</a>
           </div>
 
           <h2 style="font-size:18px; font-weight:700; margin-bottom:16px;">Любимые рецепты Марии</h2>
@@ -167,7 +167,7 @@
                 </div>
 
                 <h3 class="recipe-card__title">
-                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Запеченный лосось в травах</a>
+                  <a href="/src/pages/recipe/recipe.html" class="recipe-card__title-link">Запеченный лосось в травах</a>
                 </h3>
 
                 <p class="recipe-card__desc">
@@ -208,7 +208,7 @@
                 </div>
 
                 <h3 class="recipe-card__title">
-                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Классический русский борщ</a>
+                  <a href="/src/pages/recipe/recipe.html" class="recipe-card__title-link">Классический русский борщ</a>
                 </h3>
 
                 <p class="recipe-card__desc">
@@ -249,7 +249,7 @@
                 </div>
 
                 <h3 class="recipe-card__title">
-                  <a href="../recipe/recipe.html" class="recipe-card__title-link">Медовик по бабушкиному рецепту</a>
+                  <a href="/src/pages/recipe/recipe.html" class="recipe-card__title-link">Медовик по бабушкиному рецепту</a>
                 </h3>
 
                 <p class="recipe-card__desc">
@@ -290,7 +290,7 @@
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
-            <li><a href="../catalog/catalog.html">Каталог рецептов</a></li>
+            <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
             <li><a href="#">Популярное</a></li>
             <li><a href="#">Категории блюд</a></li>
           </ul>
@@ -310,8 +310,8 @@
       <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
     </div>
   </footer>
-  <script type="module" src="../../scripts/chat.js"></script>
-<script type="module" src="../../scripts/profile.js"></script>
+  <script type="module" src="/src/scripts/chat.js"></script>
+<script type="module" src="/src/scripts/profile.js"></script>
 
 </body>
 </html>
