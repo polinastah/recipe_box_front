@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Вход и регистрация — Сборник рецептов</title>
-  <link rel="stylesheet" href="../../styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
 </head>
 <body>
 
   <!-- Шапка -->
   <header class="header">
     <div class="container header__inner">
-      <a href="/pages/catalog/catalog.html" class="header__logo">
+      <a href="/index.html" class="header__logo">
         <span class="header__logo-icon">🍳</span>
         Сборник рецептов
       </a>
 
       <nav class="header__nav">
-        <a href="/pages/catalog/catalog.html">Главная</a>
-        <a href="/pages/catalog/catalog.html">Каталог</a>
-        <a href="/pages/categories/categories.html">Категории</a>
+        <a href="/index.html">Главная</a>
+        <a href="/src/pages/catalog/catalog.html">Каталог</a>
+        <a href="/src/pages/categories/categories.html">Категории</a>
       </nav>
 
       <div class="header__search">
@@ -28,9 +28,9 @@
       </div>
 
       <div class="header__actions">
-        <a href="/pages/login/login.html"
-           class="header__btn active"
-           aria-current="page">
+        <a href="/src/pages/login/login.html"
+            class="header__btn active"
+            aria-current="page">
           Войти
         </a>
       </div>
@@ -173,9 +173,9 @@
         <div class="footer__column">
           <h4>Разделы</h4>
           <ul>
-            <li><a href="/pages/catalog/catalog.html">Каталог рецептов</a></li>
+            <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
             <li><a href="#">Популярное</a></li>
-            <li><a href="/pages/categories/categories.html">Категории блюд</a></li>
+            <li><a href="/src/pages/categories/categories.html">Категории блюд</a></li>
           </ul>
         </div>
 
@@ -203,6 +203,6 @@
   </footer>
 
   <!-- Логика регистрации и входа -->
-  <script type="module" src="../../scripts/auth.js"></script>
+  <script type="module" src="/src/scripts/auth.js"></script>
 </body>
 </html>

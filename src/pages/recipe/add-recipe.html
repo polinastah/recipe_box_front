@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Добавить рецепт — Сборник рецептов</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/index.html" class="header__logo">
+        <span class="header__logo-icon">🍳</span>
+        Сборник рецептов
+      </a>
+      <nav class="header__nav">
+        <a href="/index.html">Главная</a>
+        <a href="/src/pages/catalog/catalog.html">Каталог</a>
+        <a href="/src/pages/categories/categories.html">Категории</a>
+      </nav>
+      <div class="header__actions">
+        <a href="/src/pages/profile/profile.html" class="header__user">
+          <div class="header__user-avatar">
+            <img src="https://i.pravatar.cc/64?img=47" alt="Мария С." />
+          </div>
+          <span class="header__user-name">Мария С.</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main style="padding: 48px 0; background: #FDF8F3; min-height: 70vh;">
+    <div class="container" style="max-width: 800px;">
+      <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 32px;">Добавление рецепта</h1>
+      
+      <div style="background: #FFF; padding: 32px; border-radius: 16px; box-shadow: 0 2px 8px rgba(43,31,26,0.06);">
+        <form style="display: flex; flex-direction: column; gap: 20px;">
+          
+          <div>
+            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Название рецепта *</label>
+            <input type="text" placeholder="Например: Борщ классический" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+          </div>
+
+          <div>
+            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Краткое описание</label>
+            <textarea placeholder="Расскажите о вашем блюде..." rows="3" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 16px;">
+            <div style="flex: 1;">
+              <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Время (мин) *</label>
+              <input type="number" placeholder="60" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+            </div>
+            <div style="flex: 1;">
+              <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Порции</label>
+              <input type="number" placeholder="4" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+            </div>
+          </div>
+
+          <div>
+            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Категория</label>
+            <select style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;">
+              <option>Завтраки</option>
+              <option>Обеды</option>
+              <option>Салаты</option>
+              <option>Десерты</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Фото блюда</label>
+            <input type="file" accept="image/*" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+          </div>
+
+          <div>
+            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Ингредиенты</label>
+            <textarea placeholder="Картофель — 3 шт.&#10;Морковь — 1 шт.&#10;Свекла — 2 шт." rows="5" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+          </div>
+
+          <div>
+            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Шаги приготовления</label>
+            <textarea placeholder="1. Почистите овощи...&#10;2. Сварите бульон..." rows="6" style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+          </div>
+
+          <div style="display: flex; gap: 16px; margin-top: 16px;">
+            <button type="submit" class="profile__submit" style="flex: 1; padding: 14px;">Опубликовать рецепт</button>
+            <a href="/src/pages/profile/profile.html" class="profile__cancel" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">Отмена</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <h3>Сборник рецептов</h3>
+        <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+      </div>
+      <div class="footer__columns">
+        <div class="footer__column">
+          <h4>Разделы</h4>
+          <ul>
+            <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
+            <li><a href="#">Популярное</a></li>
+            <li><a href="/src/pages/categories/categories.html">Категории блюд</a></li>
+          </ul>
+        </div>
+        <div class="footer__column">
+          <h4>Полезное</h4>
+          <ul>
+            <li><a href="#">Советы шеф-поваров</a></li>
+            <li><a href="#">Кулинарная таблица</a></li>
+            <li><a href="#">Контакты</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+      <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
