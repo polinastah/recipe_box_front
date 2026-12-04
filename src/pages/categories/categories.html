@@ -8,7 +8,6 @@
 </head>
 <body>
 
-  <!-- Шапка -->
   <header class="header">
     <div class="container header__inner">
       <a href="/index.html" class="header__logo">
@@ -18,7 +17,7 @@
       <nav class="header__nav">
         <a href="/index.html">Главная</a>
         <a href="/src/pages/catalog/catalog.html">Каталог</a>
-        <a href="/src/pages/categories/categories.html" class="active">Категории</a>
+        <a href="categories.html" class="active">Категории</a>
       </nav>
       <div class="header__actions">
         <a href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
@@ -26,13 +25,44 @@
     </div>
   </header>
 
-  <!-- Заглушка по центру -->
-  <main style="padding: 100px 0; text-align: center;">
+  <main class="catalog" style="padding: 48px 0;">
     <div class="container">
-      <span style="font-size: 64px;">📂</span>
-      <h1 style="margin-top: 20px;">Категории блюд</h1>
-      <p style="color: #666; margin-top: 10px;">Этот раздел находится в разработке. Скоро здесь появятся подборки рецептов!</p>
-      <a href="/src/pages/catalog/catalog.html" style="display: inline-block; margin-top: 20px; color: #e05638;">Вернуться в каталог</a>
+      <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 32px;">Категории блюд</h1>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px;">
+        <!-- Карточка категории -->
+        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
+          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🍳</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Завтраки</h3>
+            <p style="color: #8A7B72; font-size: 14px;">Быстрые и сытные блюда для начала дня</p>
+          </div>
+        </a>
+
+        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
+          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🍲</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Обеды</h3>
+            <p style="color: #8A7B72; font-size: 14px;">Сытные супы и горячие блюда</p>
+          </div>
+        </a>
+
+        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
+          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🥗</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Салаты</h3>
+            <p style="color: #8A7B72; font-size: 14px;">Легкие и полезные закуски</p>
+          </div>
+        </a>
+
+        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
+          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🍰</div>
+          <div style="padding: 20px;">
+            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Десерты</h3>
+            <p style="color: #8A7B72; font-size: 14px;">Сладкие шедевры для любого случая</p>
+          </div>
+        </a>
+      </div>
     </div>
   </main>
 
@@ -67,6 +97,6 @@
       <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
     </div>
   </footer>
-  <script type="module" src="/src/scripts/chat.js"></script>
+
 </body>
 </html>
