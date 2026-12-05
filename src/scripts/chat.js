@@ -15,6 +15,21 @@ function getOrCreateGuestId() {
   return Number(guestId);
 }
 
+function normalizeRole(userData) {
+  let rawRole = "user";
+
+  if (typeof userData.role === "string" && userData.role.trim()) {
+    rawRole = userData.role.trim().toLowerCase();
+  } else if (userData.role && typeof userData.role.name === "string") {
+    rawRole = userData.role.name.trim().toLowerCase();
+  } else if (userData.role_id === 3 || userData.is_admin === true) {
+    rawRole = "admin";
+  }
+
+  if (rawRole === "guest") return "user";
+  return rawRole;
+}
+
 async function getCurrentChatUser() {
   const token = localStorage.getItem("access_token");
   if (!token) {
@@ -46,7 +61,7 @@ async function getCurrentChatUser() {
     const userData = await response.json();
     return {
       id: Number(userData.id) || getOrCreateGuestId(),
-      role: userData.role || "user",
+      role: normalizeRole(userData),
       username: userData.username || "Вы",
       isAuthenticated: true,
     };
@@ -90,8 +105,10 @@ function saveMessageToHistory(msg) {
 }
 
 async function initChatWidget() {
-  // Защита от повторной инициализации
   if (document.getElementById("chat-widget")) return;
+
+  const currentUser = await getCurrentChatUser();
+  const isStaff = currentUser.role === "admin" || currentUser.role === "moderator";
 
   // 1. Вставляем кнопку (FAB) и окно чата на страницу
   const fabHTML = `
@@ -101,6 +118,19 @@ async function initChatWidget() {
     </button>
   `;
   document.body.insertAdjacentHTML("beforeend", fabHTML);
+
+  const tabsHTML = isStaff
+    ? `
+      <div class="chat-widget__tabs" id="chat-tabs">
+        <button type="button" class="chat-widget__tab chat-widget__tab--active" data-mode="support">
+          💬 Поддержка
+        </button>
+        <button type="button" class="chat-widget__tab" data-mode="broadcast">
+          📢 Рассылка всем
+        </button>
+      </div>
+    `
+    : `<div class="chat-widget__subheader">Чат со службой поддержки</div>`;
 
   const chatHTML = `
     <div class="chat-widget" id="chat-widget">
@@ -119,12 +149,12 @@ async function initChatWidget() {
           </div>
         </div>
       </div>
-      <div class="chat-widget__subheader">Чат со службой поддержки</div>
+      ${tabsHTML}
       <div class="chat-widget__body" id="chat-body">
         <div class="chat-widget__date">Сегодня</div>
         <div class="chat-message chat-message--support">
           <div class="chat-message__author">Служба поддержки</div>
-          <div class="chat-message__text">Здравствуйте! Чем мы можем вам помочь?</div>
+          <div class="chat-message__text">Здравствуйте! Здесь вы можете написать в поддержку или получить важные объявления.</div>
           <div class="chat-message__meta"><span>Сейчас</span></div>
         </div>
       </div>
@@ -146,16 +176,41 @@ async function initChatWidget() {
   const chatInput = document.getElementById("chat-input");
   const chatSend = document.getElementById("chat-send");
   const chatBody = document.getElementById("chat-body");
+  const chatTabs = document.getElementById("chat-tabs");
 
+  let sendMode = isStaff ? "broadcast" : "support";
   let unreadCount = 0;
   let socket = null;
   let reconnectTimer = null;
 
+  // Для админа по умолчанию можно оставить "support", переключатель меняет placeholder
+  if (chatTabs) {
+    sendMode = "support";
+    chatTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chat-widget__tab");
+      if (!btn) return;
+
+      sendMode = btn.dataset.mode;
+      chatTabs.querySelectorAll(".chat-widget__tab").forEach((el) => {
+        el.classList.toggle("chat-widget__tab--active", el === btn);
+      });
+
+      chatInput.placeholder =
+        sendMode === "broadcast"
+          ? "Текст рассылки всем онлайн-пользователям..."
+          : "Напишите сообщение в поддержку...";
+      chatInput.focus();
+    });
+  }
+
   function renderMessage({ type, author, text, time }, shouldSave = true) {
     const msgEl = document.createElement("div");
-    msgEl.className = `chat-message ${
-      type === "mine" ? "chat-message--mine" : "chat-message--support"
-    }`;
+
+    let modifier = "chat-message--support";
+    if (type === "mine") modifier = "chat-message--mine";
+    if (type === "announcement") modifier = "chat-message--announcement";
+
+    msgEl.className = `chat-message ${modifier}`;
 
     const authorEl = document.createElement("div");
     authorEl.className = "chat-message__author";
@@ -223,15 +278,18 @@ async function initChatWidget() {
   }
 
   // 2. Подключаемся к WebSocket
-  const currentUser = await getCurrentChatUser();
-
   function connectWebSocket() {
-    if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
+    if (
+      socket &&
+      (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)
+    ) {
       return;
     }
 
     setStatus("connecting", "Подключение...");
-    const wsEndpoint = `${WS_URL}/ws/chat/${currentUser.id}?role=${encodeURIComponent(currentUser.role)}`;
+    const wsEndpoint = `${WS_URL}/ws/chat/${currentUser.id}?role=${encodeURIComponent(
+      currentUser.role
+    )}`;
     socket = new WebSocket(wsEndpoint);
 
     socket.addEventListener("open", () => {
@@ -244,21 +302,34 @@ async function initChatWidget() {
 
     socket.addEventListener("message", (event) => {
       const rawText = event.data;
-      let author = "Служба поддержки";
-      let displayText = rawText;
 
-      if (rawText.startsWith("[Техподдержка] ")) {
+      // Групповая рассылка всем онлайн-пользователям от админа/модератора
+      if (rawText.startsWith("[РАССЫЛКА ОТ АДМИНА]: ")) {
+        const announcementText = rawText.replace("[РАССЫЛКА ОТ АДМИНА]: ", "");
+        renderMessage({
+          type: "announcement",
+          author: "📢 Объявление от администратора",
+          text: announcementText,
+          time: formatTime(),
+        });
+      } else if (rawText.startsWith("[Техподдержка] ")) {
         const parts = rawText.replace("[Техподдержка] ", "").split(": ");
-        author = parts[0] || "Пользователь";
-        displayText = parts.slice(1).join(": ") || rawText;
+        const author = parts[0] || "Пользователь";
+        const displayText = parts.slice(1).join(": ") || rawText;
+        renderMessage({
+          type: "support",
+          author,
+          text: displayText,
+          time: formatTime(),
+        });
+      } else {
+        renderMessage({
+          type: "support",
+          author: "Служба поддержки",
+          text: rawText,
+          time: formatTime(),
+        });
       }
-
-      renderMessage({
-        type: "support",
-        author,
-        text: displayText,
-        time: formatTime(),
-      });
 
       if (!widget.classList.contains("chat-widget--active")) {
         unreadCount += 1;
@@ -300,15 +371,29 @@ async function initChatWidget() {
       return;
     }
 
-    const payload = text.startsWith("!") ? text : `!support ${text}`;
-    socket.send(payload);
-
-    renderMessage({
-      type: "mine",
-      author: currentUser.username,
-      text,
-      time: formatTime(),
-    });
+    // Если пользователь вручную ввёл команду (!broadcast / !support), отправляем как есть
+    if (text.startsWith("!")) {
+      socket.send(text);
+      if (!text.startsWith("!broadcast ")) {
+        renderMessage({
+          type: "mine",
+          author: currentUser.username,
+          text,
+          time: formatTime(),
+        });
+      }
+    } else if (sendMode === "broadcast" && isStaff) {
+      // Бэкенд вернёт "[РАССЫЛКА ОТ АДМИНА]: ..." всем онлайн-пользователям, включая отправителя
+      socket.send(`!broadcast ${text}`);
+    } else {
+      socket.send(`!support ${text}`);
+      renderMessage({
+        type: "mine",
+        author: currentUser.username,
+        text,
+        time: formatTime(),
+      });
+    }
 
     chatInput.value = "";
   }
