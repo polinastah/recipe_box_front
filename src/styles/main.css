@@ -100,6 +100,9 @@ input, select {
   flex: 1;
   color: #2B1F1A;
 }
+.header__search input::-moz-placeholder {
+  color: #8A7B72;
+}
 .header__search input::placeholder {
   color: #8A7B72;
 }
@@ -592,7 +595,9 @@ input, select {
   padding: 4px 0;
 }
 .toggle input[type=checkbox] {
-  appearance: none;
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
   width: 36px;
   height: 20px;
   background: #DDD2C8;
@@ -806,7 +811,8 @@ input, select {
 .profile__avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
 }
 .profile__name {
   font-size: 18px;
@@ -1114,7 +1120,8 @@ input, select {
 .recipe-card__image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
 }
 .recipe-card__image-favorite {
   position: absolute;
@@ -1200,7 +1207,8 @@ input, select {
 .header__user-avatar img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
 }
 .header__user-name {
   font-size: 14px;
@@ -1412,6 +1420,9 @@ input, select {
   color: #2B1F1A;
   outline: none;
 }
+.chat-widget__input::-moz-placeholder {
+  color: #8A7B72;
+}
 .chat-widget__input::placeholder {
   color: #8A7B72;
 }
@@ -1474,6 +1485,4 @@ input, select {
 }
 .chat-message--support .chat-message__meta {
   color: #8A7B72;
-}
-
-/*# sourceMappingURL=main.css.map */
+}/*# sourceMappingURL=main.css.map */
