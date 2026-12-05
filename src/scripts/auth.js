@@ -175,7 +175,7 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
 
                 localStorage.setItem("access_token", result.access_token);
                 await clientLogger.info("Успешный вход пользователя", { email });
-                navigate("../profile/profile.html");
+                navigate("/src/pages/profile/profile.html");
             }
         } catch (error) {
             console.error("Ошибка авторизации:", error);
