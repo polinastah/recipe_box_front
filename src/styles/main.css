@@ -765,6 +765,10 @@ input, select {
   font-size: 12px;
 }
 
+.recipe-card {
+  cursor: pointer;
+}
+
 .profile {
   padding: 32px 0 48px;
 }
@@ -1526,4 +1530,196 @@ input, select {
 }
 .chat-message--announcement .chat-message__meta {
   color: #8A7B72;
+}
+
+.recipe-chat {
+  margin-top: 40px;
+  background: #FFFFFF;
+  border: 1px solid #E8DED5;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(43, 31, 26, 0.15);
+  overflow: hidden;
+}
+.recipe-chat__header {
+  padding: 24px 28px 18px;
+  border-bottom: 1px solid #E8DED5;
+}
+.recipe-chat__title {
+  margin: 0 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.recipe-chat__subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #8A7B72;
+}
+.recipe-chat__messages {
+  padding: 24px 28px;
+  max-height: 440px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #FDF8F3;
+}
+.recipe-chat__empty {
+  text-align: center;
+  padding: 24px 12px;
+  font-size: 14px;
+  color: #8A7B72;
+}
+.recipe-chat__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 78%;
+}
+.recipe-chat__item--other {
+  align-self: flex-start;
+}
+.recipe-chat__item--mine {
+  align-self: flex-end;
+  text-align: right;
+}
+.recipe-chat__item--mine .recipe-chat__meta {
+  justify-content: flex-end;
+}
+.recipe-chat__item--mine .recipe-chat__author {
+  color: #E8613C;
+}
+@media (max-width: 600px) {
+  .recipe-chat__item {
+    max-width: 95%;
+  }
+}
+.recipe-chat__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #E8DED5;
+  color: #2B1F1A;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.recipe-chat__avatar img {
+  width: 100%;
+  height: 100%;
+  -o-object-fit: cover;
+     object-fit: cover;
+}
+.recipe-chat__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recipe-chat__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.recipe-chat__author {
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.recipe-chat__time {
+  font-size: 12px;
+  color: #8A7B72;
+}
+.recipe-chat__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #2B1F1A;
+  background: #FFFFFF;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid #E8DED5;
+  word-break: break-word;
+}
+.recipe-chat__item--mine .recipe-chat__text {
+  background: rgba(232, 97, 60, 0.08);
+  border-color: rgba(232, 97, 60, 0.25);
+}
+.recipe-chat__footer {
+  padding: 16px 28px;
+  background: #FFFFFF;
+  border-top: 1px solid #E8DED5;
+}
+.recipe-chat__form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.recipe-chat__input {
+  flex: 1;
+  height: 44px;
+  background: #FDF8F3;
+  border: 1px solid #E8DED5;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #2B1F1A;
+  outline: none;
+}
+.recipe-chat__input:focus {
+  border-color: #E8613C;
+}
+.recipe-chat__input::-moz-placeholder {
+  color: #8A7B72;
+}
+.recipe-chat__input::placeholder {
+  color: #8A7B72;
+}
+.recipe-chat__submit {
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  background: #E8613C;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.recipe-chat__submit:hover {
+  background: #D14E2A;
+}
+.recipe-chat__guest-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #8A7B72;
+}
+@media (max-width: 600px) {
+  .recipe-chat__guest-notice {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.recipe-chat__login-link {
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: #E8613C;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+}
+.recipe-chat__login-link:hover {
+  background: #D14E2A;
+}
+
+.recipe-card {
+  cursor: pointer;
 }/*# sourceMappingURL=main.css.map */
