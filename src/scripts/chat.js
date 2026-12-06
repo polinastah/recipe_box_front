@@ -409,3 +409,18 @@ if (document.readyState === "loading") {
 } else {
   initChatWidget();
 }
+// Переход на страницу рецепта при клике на любое место карточки .recipe-card
+document.addEventListener("click", (event) => {
+  const card = event.target.closest(".recipe-card");
+  if (!card) return;
+
+  // Не переходим, если кликнули по кнопке избранного, списку ингредиентов или уже по самой ссылке
+  if (event.target.closest("a, button, summary, details, input, label")) {
+    return;
+  }
+
+  const link = card.querySelector(".recipe-card__title-link");
+  if (link && link.href) {
+    window.location.href = link.href;
+  }
+});

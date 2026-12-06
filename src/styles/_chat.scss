@@ -326,3 +326,217 @@
     }
   }
 }
+
+
+.recipe-chat {
+  margin-top: 40px;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+
+  &__header {
+    padding: 24px 28px 18px;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__subtitle {
+    margin: 0;
+    font-size: 14px;
+    color: $color-text-muted;
+  }
+
+  &__messages {
+    padding: 24px 28px;
+    max-height: 440px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: $color-bg;
+  }
+
+  &__empty {
+    text-align: center;
+    padding: 24px 12px;
+    font-size: 14px;
+    color: $color-text-muted;
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: 78%;
+
+    &--other {
+      align-self: flex-start;
+    }
+
+    &--mine {
+      align-self: flex-end;
+      text-align: right;
+
+      .recipe-chat__meta {
+        justify-content: flex-end;
+      }
+
+      .recipe-chat__author {
+        color: $color-primary;
+      }
+    }
+
+    @media (max-width: 600px) {
+      max-width: 95%;
+    }
+  }
+
+  &__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $color-border;
+    color: $color-text;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  &__author {
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__time {
+    font-size: 12px;
+    color: $color-text-muted;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $color-text;
+    background: $color-white;
+    padding: 10px 14px;
+    border-radius: $radius-md;
+    border: 1px solid $color-border;
+    word-break: break-word;
+  }
+
+  &__item--mine &__text {
+    background: rgba($color-primary, 0.08);
+    border-color: rgba($color-primary, 0.25);
+  }
+
+  &__footer {
+    padding: 16px 28px;
+    background: $color-white;
+    border-top: 1px solid $color-border;
+  }
+
+  &__form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__input {
+    flex: 1;
+    height: 44px;
+    background: $color-bg;
+    border: 1px solid $color-border;
+    border-radius: $radius-md;
+    padding: 0 16px;
+    font-size: 14px;
+    color: $color-text;
+    outline: none;
+
+    &:focus {
+      border-color: $color-primary;
+    }
+
+    &::placeholder {
+      color: $color-text-muted;
+    }
+  }
+
+  &__submit {
+    height: 44px;
+    padding: 0 22px;
+    border: none;
+    border-radius: $radius-md;
+    background: $color-primary;
+    color: $color-white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &:hover {
+      background: $color-primary-dark;
+    }
+  }
+
+  &__guest-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    color: $color-text-muted;
+
+    @media (max-width: 600px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  &__login-link {
+    padding: 8px 18px;
+    border-radius: $radius-md;
+    background: $color-primary;
+    color: $color-white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+
+    &:hover {
+      background: $color-primary-dark;
+    }
+  }
+}
+.recipe-card {
+  cursor: pointer;
+}
