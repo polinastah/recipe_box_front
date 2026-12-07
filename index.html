@@ -25,42 +25,213 @@
         <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
       <div class="header__actions">
-        <a href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+          <!-- Кнопка Войти (показывается, если не авторизован) -->
+          <a id="login-btn" href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+          
+          <!-- Блок пользователя (скрыт по умолчанию) -->
+          <a id="user-profile-link" href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit; display: none;">
+              <div class="header__user-avatar">
+                  <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Аватар" />
+              </div>
+              <span id="header-user-name" class="header__user-name">Пользователь</span>
+          </a>
       </div>
     </div>
   </header>
 
-  <!-- Главный баннер -->
+  <!-- Главный баннер с фоном и поиском -->
   <main>
-    <section class="hero" style="padding: 80px 0; background: #FDF8F3; text-align: center;">
-      <div class="container">
-        <h1 style="font-size: 48px; font-weight: 700; color: #2B1F1A; margin-bottom: 16px;">Готовьте с удовольствием</h1>
-        <p style="font-size: 18px; color: #8A7B72; max-width: 600px; margin: 0 auto 32px;">Тысячи проверенных рецептов с учётом ваших пищевых ограничений. Найдите идеальное блюдо за пару минут.</p>
-        <a href="/src/pages/catalog/catalog.html" class="header__btn" style="text-decoration: none; font-size: 16px; padding: 14px 32px;">Перейти в каталог</a>
+    <section class="hero" style="position: relative; padding: 120px 0; text-align: center; background-image: url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1600&q=80'); background-size: cover; background-position: center;">
+      <!-- Оверлей для затемнения фона -->
+      <div style="position: absolute; inset: 0; background: rgba(253, 248, 243, 0.7); backdrop-filter: blur(3px);"></div>
+      
+      <div class="container" style="position: relative; z-index: 2;">
+        <span style="display: inline-block; background: rgba(232, 97, 60, 0.1); color: #E8613C; padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-bottom: 16px;">Кулинарное вдохновение каждый день</span>
+        <h1 style="font-size: 48px; font-weight: 700; color: #2B1F1A; margin-bottom: 16px; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.2;">Найдите идеальный рецепт для любого повода</h1>
+        <p style="font-size: 18px; color: #5C4E46; max-width: 600px; margin: 0 auto 32px;">Тысячи домашних рецептов с подробными пошаговыми инструкциями, советами шеф-поваров и расчетом калорийности.</p>
+        
+        <!-- Поиск на главной -->
+        <div style="max-width: 600px; margin: 0 auto; display: flex; gap: 12px; background: #FFF; padding: 8px; border-radius: 999px; box-shadow: 0 4px 20px rgba(43,31,26,0.1);">
+          <input type="text" placeholder="Введите блюдо, которое хотите приготовить (например, борщ)" style="flex: 1; border: none; outline: none; padding: 12px 24px; font-size: 16px; background: transparent;" />
+          <button class="header__btn" style="padding: 12px 32px;">Найти</button>
+        </div>
+        
+        <div style="margin-top: 24px;">
+          <span style="font-size: 14px; color: #8A7B72; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <span>💡</span> Популярные запросы: 
+            <a href="#" style="color: #E8613C; font-weight: 600;">Сырники</a>, 
+            <a href="#" style="color: #E8613C; font-weight: 600;">Борщ</a>, 
+            <a href="#" style="color: #E8613C; font-weight: 600;">Паста</a>
+          </span>
+        </div>
       </div>
     </section>
 
     <!-- Популярные категории -->
     <section style="padding: 60px 0;">
       <div class="container">
-        <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 32px;">Популярные категории</h2>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+          <div>
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Популярные категории</h2>
+            <p style="color: #8A7B72; font-size: 14px;">Выбирайте блюда по настроению и времени суток</p>
+          </div>
+          <a href="/src/pages/categories/categories.html" style="color: #E8613C; font-weight: 600; font-size: 14px;">Все категории →</a>
+        </div>
+        
         <div style="display: flex; gap: 24px; flex-wrap: wrap;">
-          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
-            <span style="font-size: 48px;">🍳</span>
-            <h3 style="margin-top: 16px; font-size: 18px;">Завтраки</h3>
+          <!-- Категория 1 -->
+          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
+            <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400" alt="Завтраки" style="width: 100%; height: 120px; object-fit: cover;" />
+            <div style="padding: 16px; text-align: center; background: #FFF;">
+              <h3 style="font-size: 16px; font-weight: 600;">Завтраки</h3>
+            </div>
           </a>
-          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
-            <span style="font-size: 48px;">🍲</span>
-            <h3 style="margin-top: 16px; font-size: 18px;">Обеды</h3>
+          <!-- Категория 2 -->
+          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
+            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=400" alt="Обеды" style="width: 100%; height: 120px; object-fit: cover;" />
+            <div style="padding: 16px; text-align: center; background: #FFF;">
+              <h3 style="font-size: 16px; font-weight: 600;">Обеды</h3>
+            </div>
           </a>
-          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
-            <span style="font-size: 48px;">🥗</span>
-            <h3 style="margin-top: 16px; font-size: 18px;">Салаты</h3>
+          <!-- Категория 3 -->
+          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="Салаты" style="width: 100%; height: 120px; object-fit: cover;" />
+            <div style="padding: 16px; text-align: center; background: #FFF;">
+              <h3 style="font-size: 16px; font-weight: 600;">Салаты</h3>
+            </div>
           </a>
-          <a href="#" style="text-decoration: none; color: inherit; background: #FFF; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(43,31,26,0.06); width: 200px; text-align: center;">
-            <span style="font-size: 48px;">🍰</span>
-            <h3 style="margin-top: 16px; font-size: 18px;">Десерты</h3>
+          <!-- Категория 4 -->
+          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
+            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" alt="Десерты" style="width: 100%; height: 120px; object-fit: cover;" />
+            <div style="padding: 16px; text-align: center; background: #FFF;">
+              <h3 style="font-size: 16px; font-weight: 600;">Десерты</h3>
+            </div>
           </a>
+          <!-- Категория 5 -->
+          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
+            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400" alt="Выпечка" style="width: 100%; height: 120px; object-fit: cover;" />
+            <div style="padding: 16px; text-align: center; background: #FFF;">
+              <h3 style="font-size: 16px; font-weight: 600;">Выпечка</h3>
+            </div>
+          </a>
+          <!-- Категория 6 -->
+          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
+            <img src="https://varnapizza.com/wp-content/uploads/2021/02/1-4.jpg" alt="Супы" style="width: 100%; height: 120px; object-fit: cover;" />
+            <div style="padding: 16px; text-align: center; background: #FFF;">
+              <h3 style="font-size: 16px; font-weight: 600;">Супы</h3>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Рецепты недели -->
+    <section style="padding: 60px 0; background: #FFF;">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+          <div>
+            <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Рецепты недели</h2>
+            <p style="color: #8A7B72; font-size: 14px;">Популярные и проверенные рецепты, которые чаще всего готовят наши пользователи</p>
+          </div>
+          <a href="/src/pages/catalog/catalog.html" style="color: #E8613C; font-weight: 600; font-size: 14px;">Все рецепты →</a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 24px;">
+          <!-- Карточка 1 -->
+          <article class="recipe-card" style="width: calc((100% - 24px * 2) / 3);">
+            <div class="recipe-card__image">
+              <img src="https://cdn.lifehacker.ru/wp-content/uploads/2019/09/Kak_prigotovit_borshh_po_klassicheskomu_receptu_1758180874.jpeg" alt="Борщ" />
+              <button class="recipe-card__image-favorite" type="button">🤍</button>
+            </div>
+            <div class="recipe-card__body">
+              <span class="recipe-card__category">Обед</span>
+              <h3 class="recipe-card__title"><a href="/src/pages/recipe/recipe.html?id=1" class="recipe-card__title-link">Классический русский борщ</a></h3>
+              <div class="recipe-card__meta">
+                <span>⏱️ 1 ч 15 мин</span>
+                <span>🔥 320 ккал</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 2 -->
+          <article class="recipe-card" style="width: calc((100% - 24px * 2) / 3);">
+            <div class="recipe-card__image">
+              <img src="https://gipfel.ru/upload/iblock/901/rp3p2vtfpglaiewv5urerg14rorgwqv6.jpg" alt="Блины" />
+              <button class="recipe-card__image-favorite" type="button">🤍</button>
+            </div>
+            <div class="recipe-card__body">
+              <span class="recipe-card__category">Выпечка</span>
+              <h3 class="recipe-card__title"><a href="/src/pages/recipe/recipe.html?id=2" class="recipe-card__title-link">Тонкие кружевные блины</a></h3>
+              <div class="recipe-card__meta">
+                <span>⏱️ 30 мин</span>
+                <span>🔥 190 ккал</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 3 -->
+          <article class="recipe-card" style="width: calc((100% - 24px * 2) / 3);">
+            <div class="recipe-card__image">
+              <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600" alt="Лосось" />
+              <button class="recipe-card__image-favorite" type="button">🤍</button>
+            </div>
+            <div class="recipe-card__body">
+              <span class="recipe-card__category">Завтрак</span>
+              <h3 class="recipe-card__title"><a href="/src/pages/recipe/recipe.html?id=3" class="recipe-card__title-link">Запеченный лосось в травах</a></h3>
+              <div class="recipe-card__meta">
+                <span>⏱️ 25 мин</span>
+                <span>🔥 450 ккал</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 4 -->
+          <article class="recipe-card" style="width: calc((100% - 24px * 2) / 3);">
+            <div class="recipe-card__image">
+              <img src="https://static.tildacdn.com/tild6233-6661-4137-b137-386139626132/____2.png" alt="Сырники" />
+              <button class="recipe-card__image-favorite" type="button">🤍</button>
+            </div>
+            <div class="recipe-card__body">
+              <span class="recipe-card__category">Завтрак</span>
+              <h3 class="recipe-card__title"><a href="/src/pages/recipe/recipe.html?id=4" class="recipe-card__title-link">Нежнейшие домашние сырники</a></h3>
+              <div class="recipe-card__meta">
+                <span>⏱️ 20 мин</span>
+                <span>🔥 280 ккал</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 5 -->
+          <article class="recipe-card" style="width: calc((100% - 24px * 2) / 3);">
+            <div class="recipe-card__image">
+              <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600" alt="Салат" />
+              <button class="recipe-card__image-favorite" type="button">🤍</button>
+            </div>
+            <div class="recipe-card__body">
+              <span class="recipe-card__category">Салат</span>
+              <h3 class="recipe-card__title"><a href="/src/pages/recipe/recipe.html?id=5" class="recipe-card__title-link">Салат с курицей и баклажанами</a></h3>
+              <div class="recipe-card__meta">
+                <span>⏱️ 15 мин</span>
+                <span>🔥 310 ккал</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Карточка 6 -->
+          <article class="recipe-card" style="width: calc((100% - 24px * 2) / 3);">
+            <div class="recipe-card__image">
+              <img src="https://s3.ecom.garlyn.ru/uploads/01a14043-2a98-7dfa-a67c-a70a31a98829/variants/full.webp" alt="Медовик" />
+              <button class="recipe-card__image-favorite" type="button">🤍</button>
+            </div>
+            <div class="recipe-card__body">
+              <span class="recipe-card__category">Десерт</span>
+              <h3 class="recipe-card__title"><a href="/src/pages/recipe/recipe.html?id=6" class="recipe-card__title-link">Медовик по бабушкиному рецепту</a></h3>
+              <div class="recipe-card__meta">
+                <span>⏱️ 2 часа</span>
+                <span>🔥 480 ккал</span>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -97,6 +268,7 @@
       <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
     </div>
   </footer>
-
+  <script type="module" src="/src/scripts/chat.js"></script>
+  <script src="/src/scripts/header.js" defer></script>
 </body>
 </html>
