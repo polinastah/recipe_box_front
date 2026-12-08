@@ -5,7 +5,10 @@ async function loadRecipeDetail() {
     const recipeId = urlParams.get('id') || '1';
 
     try {
-        const response = await fetch(`${API_URL}/recipes/${recipeId}`);
+        const token = localStorage.getItem('access_token');
+        const response = await fetch(`${API_URL}/recipes/${recipeId}`, {
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
         if (!response.ok) throw new Error('Рецепт не найден');
         
         const recipe = await response.json();
