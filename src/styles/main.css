@@ -100,9 +100,6 @@ input, select {
   flex: 1;
   color: #2B1F1A;
 }
-.header__search input::-moz-placeholder {
-  color: #8A7B72;
-}
 .header__search input::placeholder {
   color: #8A7B72;
 }
@@ -595,9 +592,7 @@ input, select {
   padding: 4px 0;
 }
 .toggle input[type=checkbox] {
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   width: 36px;
   height: 20px;
   background: #DDD2C8;
@@ -769,6 +764,29 @@ input, select {
   cursor: pointer;
 }
 
+.recipe-detail__cover {
+  width: 100%;
+  height: 500px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #E8DED5;
+  margin-bottom: 24px;
+}
+.recipe-detail__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recipe-detail__author-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #E8DED5;
+  flex-shrink: 0;
+}
+
 .profile {
   padding: 32px 0 48px;
 }
@@ -815,8 +833,7 @@ input, select {
 .profile__avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .profile__name {
   font-size: 18px;
@@ -1124,8 +1141,7 @@ input, select {
 .recipe-card__image img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .recipe-card__image-favorite {
   position: absolute;
@@ -1211,8 +1227,7 @@ input, select {
 .header__user-avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .header__user-name {
   font-size: 14px;
@@ -1451,9 +1466,6 @@ input, select {
   color: #2B1F1A;
   outline: none;
 }
-.chat-widget__input::-moz-placeholder {
-  color: #8A7B72;
-}
 .chat-widget__input::placeholder {
   color: #8A7B72;
 }
@@ -1611,8 +1623,7 @@ input, select {
 .recipe-chat__avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .recipe-chat__content {
   display: flex;
@@ -1672,9 +1683,6 @@ input, select {
 .recipe-chat__input:focus {
   border-color: #E8613C;
 }
-.recipe-chat__input::-moz-placeholder {
-  color: #8A7B72;
-}
 .recipe-chat__input::placeholder {
   color: #8A7B72;
 }
@@ -1722,4 +1730,6 @@ input, select {
 
 .recipe-card {
   cursor: pointer;
-}/*# sourceMappingURL=main.css.map */
+}
+
+/*# sourceMappingURL=main.css.map */

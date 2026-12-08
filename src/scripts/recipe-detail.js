@@ -10,6 +10,11 @@ async function loadRecipeDetail() {
         
         const recipe = await response.json();
 
+        const breadcrumbLast = document.querySelector('.breadcrumbs > span:last-child');
+        if (breadcrumbLast) {
+            breadcrumbLast.textContent = recipe.title;
+        }
+
         document.querySelector('.recipe-detail__title').textContent = recipe.title;
         document.querySelector('.recipe-detail__lead').textContent = recipe.description || 'Описание отсутствует';
         
@@ -19,13 +24,38 @@ async function loadRecipeDetail() {
         }
 
         const authorName = document.querySelector('.recipe-detail__author-name');
-        if (authorName && recipe.author) {
-            authorName.textContent = recipe.author.username;
+        if (authorName) {
+            if (recipe.author && recipe.author.username) {
+                authorName.textContent = recipe.author.username;
+            } else {
+                authorName.textContent = 'Пользователь';
+            }
+        }
+
+        const authorAvatar = document.querySelector('.recipe-detail__author-avatar');
+        if (authorAvatar) {
+            if (recipe.author && recipe.author.avatar_url) {
+                // Если есть аватарка в БД
+                authorAvatar.src = recipe.author.avatar_url.startsWith('http') 
+                    ? recipe.author.avatar_url 
+                    : `${API_URL}${recipe.author.avatar_url}`;
+            } else {
+                 // Если нет — ставим серый силуэт человечка (SVG-заглушку)
+                authorAvatar.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238A7B72"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+                // Или можно использовать внешнюю ссылку:
+                // authorAvatar.src = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
+            }
         }
         
         const badgeCategory = document.querySelector('.recipe-detail__main > .badge');
-        if (badgeCategory && recipe.category) {
-            badgeCategory.textContent = recipe.category.name;
+        if (badgeCategory) {
+            if (recipe.category && recipe.category.name) {
+                badgeCategory.textContent = recipe.category.name;
+            } else {
+                badgeCategory.textContent = 'Без категории';
+                // Можно скрыть бейдж, если категории нет:
+                // badgeCategory.style.display = 'none'; 
+            }
         }
 
         const badges = document.querySelectorAll('.recipe-detail__tags .badge');
