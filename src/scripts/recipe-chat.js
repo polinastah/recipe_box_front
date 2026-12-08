@@ -3,98 +3,10 @@ import { clientLogger } from "./logger.js";
 const API_URL = "http://127.0.0.1:8000";
 const WS_URL = API_URL.replace(/^http/, "ws");
 
-const STATIC_RECIPES = {
-  1: {
-    category: "Завтраки",
-    title: "Классические пышные сырники",
-    author: "Мария С.",
-    authorAvatar: "https://i.pravatar.cc/64?img=47",
-    time: "30 минут",
-    image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=1200&auto=format&fit=crop",
-    lead: "Идеальные сырники с хрустящей корочкой и кремовой серединкой. Минимум муки и максимум творога.",
-  },
-  2: {
-    category: "Завтраки",
-    title: "Сырники без глютена с черникой",
-    author: "Алексей К.",
-    authorAvatar: "https://i.pravatar.cc/64?img=12",
-    time: "25 минут",
-    image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=1200&auto=format&fit=crop",
-    lead: "Нежный диетический рецепт на миндальной и рисовой муке со спелыми лесными ягодами.",
-  },
-  3: {
-    category: "Выпечка",
-    title: "Запеченные сырники в духовке",
-    author: "Елена В.",
-    authorAvatar: "https://i.pravatar.cc/64?img=33",
-    time: "40 минут",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&auto=format&fit=crop",
-    lead: "Готовятся без лишнего масла на пергаменте: получаются воздушными, как творожное суфле.",
-  },
-  4: {
-    category: "Ужин",
-    title: "Запеченный лосось в травах",
-    author: "Алексей К.",
-    authorAvatar: "https://i.pravatar.cc/64?img=12",
-    time: "25 минут",
-    image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=1200&auto=format&fit=crop",
-    lead: "Нежное филе с хрустящей корочкой, ароматом тимьяна, розмарина и свежего лимона.",
-  },
-  5: {
-    category: "Обед",
-    title: "Классический русский борщ",
-    author: "Елена В.",
-    authorAvatar: "https://i.pravatar.cc/64?img=33",
-    time: "1 ч 15 мин",
-    image: "https://images.unsplash.com/photo-1547592180-85f173990554?w=1200&auto=format&fit=crop",
-    lead: "Наваристый традиционный борщ на говяжьем бульоне со сладкой свеклой и чесноком.",
-  },
-  6: {
-    category: "Десерт",
-    title: "Медовик по бабушкиному рецепту",
-    author: "Мария С.",
-    authorAvatar: "https://i.pravatar.cc/64?img=47",
-    time: "2 часа",
-    image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1200&auto=format&fit=crop",
-    lead: "Тающие во рту тонкие медовые коржи с нежнейшим кремом из домашней сметаны.",
-  },
-};
-
 function getRecipeIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const rawId = Number(params.get("id"));
   return Number.isInteger(rawId) && rawId > 0 ? rawId : 1;
-}
-
-function applyStaticRecipeInfo(recipeId) {
-  const info = STATIC_RECIPES[recipeId];
-  if (!info) return;
-
-  const titleEl = document.querySelector(".recipe-detail__title");
-  const leadEl = document.querySelector(".recipe-detail__lead");
-  const coverImg = document.querySelector(".recipe-detail__cover img");
-  const authorName = document.querySelector(".recipe-detail__author-name");
-  const authorImg = document.querySelector(".recipe-detail__author-avatar");
-  const badgeCategory = document.querySelector(".recipe-detail__main > .badge");
-  const crumbItems = document.querySelectorAll(".breadcrumbs > span:last-child, .breadcrumbs > a:nth-of-type(2)");
-
-  if (titleEl) titleEl.textContent = info.title;
-  if (leadEl) leadEl.textContent = info.lead;
-  if (coverImg) {
-    coverImg.src = info.image;
-    coverImg.alt = info.title;
-  }
-  if (authorName) authorName.textContent = info.author;
-  if (authorImg) {
-    authorImg.src = info.authorAvatar;
-    authorImg.alt = info.author;
-  }
-  if (badgeCategory) badgeCategory.textContent = info.category;
-  if (crumbItems.length >= 2) {
-    crumbItems[0].textContent = info.category;
-    crumbItems[1].textContent = info.title;
-  }
-  document.title = `${info.title} — Сборник рецептов`;
 }
 
 async function getCurrentUser() {
@@ -148,14 +60,13 @@ async function initRecipeChat() {
   if (!section) return;
 
   const recipeId = getRecipeIdFromUrl();
-  applyStaticRecipeInfo(recipeId);
 
   const currentUser = await getCurrentUser();
 
   section.innerHTML = `
     <div class="recipe-chat__header">
       <div>
-        <h2 class="recipe-chat__title">Чат рецепта</h2>
+        <h2 class="recipe-chat__title">Комментарии</h2>
         <p class="recipe-chat__subtitle">Готовим вместе: задавайте вопросы и делитесь советами</p>
       </div>
     </div>
@@ -183,7 +94,7 @@ async function initRecipeChat() {
     inputEl = document.createElement("input");
     inputEl.type = "text";
     inputEl.className = "recipe-chat__input";
-    inputEl.placeholder = "Задать вопрос по рецепту...";
+    inputEl.placeholder = "Написать комментарий...";
     inputEl.autocomplete = "off";
 
     sendBtn = document.createElement("button");
