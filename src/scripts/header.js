@@ -53,3 +53,13 @@ if (logoutBtn) {
         window.location.href = '/index.html';
     });
 }
+
+// Поиск из шапки: Enter ведёт в каталог с подставленным запросом
+const headerSearch = document.getElementById('header-search');
+if (headerSearch) {
+    headerSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && headerSearch.value.trim()) {
+            window.location.href = `/src/pages/catalog/catalog.html?search=${encodeURIComponent(headerSearch.value.trim())}`;
+        }
+    });
+}
