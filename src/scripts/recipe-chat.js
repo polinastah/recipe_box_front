@@ -66,37 +66,6 @@ function getRecipeIdFromUrl() {
   return Number.isInteger(rawId) && rawId > 0 ? rawId : 1;
 }
 
-function applyStaticRecipeInfo(recipeId) {
-  const info = STATIC_RECIPES[recipeId];
-  if (!info) return;
-
-  const titleEl = document.querySelector(".recipe-detail__title");
-  const leadEl = document.querySelector(".recipe-detail__lead");
-  const coverImg = document.querySelector(".recipe-detail__cover img");
-  const authorName = document.querySelector(".recipe-detail__author-name");
-  const authorImg = document.querySelector(".recipe-detail__author-avatar");
-  const badgeCategory = document.querySelector(".recipe-detail__main > .badge");
-  const crumbItems = document.querySelectorAll(".breadcrumbs > span:last-child, .breadcrumbs > a:nth-of-type(2)");
-
-  if (titleEl) titleEl.textContent = info.title;
-  if (leadEl) leadEl.textContent = info.lead;
-  if (coverImg) {
-    coverImg.src = info.image;
-    coverImg.alt = info.title;
-  }
-  if (authorName) authorName.textContent = info.author;
-  if (authorImg) {
-    authorImg.src = info.authorAvatar;
-    authorImg.alt = info.author;
-  }
-  if (badgeCategory) badgeCategory.textContent = info.category;
-  if (crumbItems.length >= 2) {
-    crumbItems[0].textContent = info.category;
-    crumbItems[1].textContent = info.title;
-  }
-  document.title = `${info.title} — Сборник рецептов`;
-}
-
 async function getCurrentUser() {
   const token = localStorage.getItem("access_token");
   if (!token) return null;
@@ -148,7 +117,6 @@ async function initRecipeChat() {
   if (!section) return;
 
   const recipeId = getRecipeIdFromUrl();
-  applyStaticRecipeInfo(recipeId);
 
   const currentUser = await getCurrentUser();
 
