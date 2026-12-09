@@ -22,11 +22,12 @@
                 <a href="/src/pages/categories/categories.html">Категории</a>
             </nav>
             <div class="header__actions">
-                <a href="/src/pages/profile/profile.html" class="header__user">
+                <a id="login-btn" href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
+                <a id="user-profile-link" href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit; display: none;">
                     <div class="header__user-avatar">
                         <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Аватар" />
                     </div>
-                    <span id="header-user-name" class="header__user-name">Мария С.</span>
+                    <span id="header-user-name" class="header__user-name">Пользователь</span>
                 </a>
             </div>
         </div>
@@ -36,75 +37,76 @@
         <div class="container" style="max-width: 800px;">
             <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 32px;">Добавление рецепта</h1>
 
-            <div
-                style="background: #FFF; padding: 32px; border-radius: 16px; box-shadow: 0 2px 8px rgba(43,31,26,0.06);">
-                <form style="display: flex; flex-direction: column; gap: 20px;">
+            <div style="background: #FFF; padding: 32px; border-radius: 16px; box-shadow: 0 2px 8px rgba(43,31,26,0.06);">
+                <form id="add-recipe-form" style="display: flex; flex-direction: column; gap: 20px;">
+
+                    <div id="add-recipe-status" style="display: none; padding: 12px 16px; border-radius: 8px; font-size: 14px;"></div>
 
                     <div>
-                        <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Название
-                            рецепта *</label>
-                        <input type="text" placeholder="Например: Борщ классический"
+                        <label for="recipe-title" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Название рецепта *</label>
+                        <input id="recipe-title" type="text" required placeholder="Например: Борщ классический"
                             style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
                     </div>
 
                     <div>
-                        <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Краткое
-                            описание</label>
-                        <textarea placeholder="Расскажите о вашем блюде..." rows="3"
+                        <label for="recipe-description" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Краткое описание</label>
+                        <textarea id="recipe-description" placeholder="Расскажите о вашем блюде..." rows="3"
                             style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
                     </div>
 
-                    <div style="display: flex; gap: 16px;">
-                        <div style="flex: 1;">
-                            <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Время
-                                (мин) *</label>
-                            <input type="number" placeholder="60"
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 140px;">
+                            <label for="recipe-cooking-time" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Время (мин) *</label>
+                            <input id="recipe-cooking-time" type="number" min="1" required placeholder="60"
                                 style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
                         </div>
-                        <div style="flex: 1;">
-                            <label
-                                style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Порции</label>
-                            <input type="number" placeholder="4"
+                        <div style="flex: 1; min-width: 140px;">
+                            <label for="recipe-servings" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Порции</label>
+                            <input id="recipe-servings" type="number" min="1" value="2" placeholder="4"
+                                style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+                        </div>
+                        <div style="flex: 1; min-width: 140px;">
+                            <label for="recipe-calories" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Калории (ккал)</label>
+                            <input id="recipe-calories" type="number" min="0" placeholder="350"
                                 style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
                         </div>
                     </div>
 
                     <div>
-                        <label
-                            style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Категория</label>
-                        <select
-                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;">
-                            <option>Завтраки</option>
-                            <option>Обеды</option>
-                            <option>Салаты</option>
-                            <option>Десерты</option>
+                        <label for="recipe-category" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Категория</label>
+                        <select id="recipe-category"
+                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; background: #FFF;">
+                            <option value="">Загрузка категорий...</option>
                         </select>
                     </div>
 
                     <div>
-                        <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Фото
-                            блюда</label>
-                        <input type="file" accept="image/*"
+                        <label for="recipe-image" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Фото блюда (JPG, PNG, WebP)</label>
+                        <input id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp"
                             style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
                     </div>
 
                     <div>
-                        <label
-                            style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Ингредиенты</label>
-                        <textarea placeholder="Картофель — 3 шт.&#10;Морковь — 1 шт.&#10;Свекла — 2 шт." rows="5"
-                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label style="font-weight: 600; font-size: 14px;">Ингредиенты</label>
+                            <button type="button" id="add-ingredient-btn" class="profile__add-btn" style="padding: 6px 12px; font-size: 13px;">+ Добавить ингредиент</button>
+                        </div>
+                        <datalist id="ingredients-datalist"></datalist>
+                        <div id="ingredients-rows" style="display: flex; flex-direction: column; gap: 10px;"></div>
                     </div>
 
                     <div>
-                        <label style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Шаги
-                            приготовления</label>
-                        <textarea placeholder="1. Почистите овощи...&#10;2. Сварите бульон..." rows="6"
+                        <label for="recipe-steps" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Шаги приготовления</label>
+                        <textarea id="recipe-steps" placeholder="1. Почистите овощи...&#10;2. Сварите бульон..." rows="6"
                             style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
+                        <small style="color: #8A7B72; display: block; margin-top: 4px;">Каждый шаг пишите с новой строки.</small>
                     </div>
-
+                    <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer;">
+                        <input id="recipe-private" type="checkbox" />
+                        <span>🔒 Сделать рецепт приватным (виден только мне в «Моих рецептах», без комментариев)</span>
+                    </label>
                     <div style="display: flex; gap: 16px; margin-top: 16px;">
-                        <button type="submit" class="profile__submit" style="flex: 1; padding: 14px;">Опубликовать
-                            рецепт</button>
+                        <button type="submit" id="add-recipe-submit" class="profile__submit" style="flex: 1; padding: 14px;">Опубликовать рецепт</button>
                         <a href="/src/pages/profile/profile.html" class="profile__cancel"
                             style="text-decoration: none; display: flex; align-items: center; justify-content: center;">Отмена</a>
                     </div>
@@ -118,8 +120,7 @@
         <div class="container footer__inner">
             <div class="footer__brand">
                 <h3>Сборник рецептов</h3>
-                <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными
-                    шагами.</p>
+                <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
             </div>
             <div class="footer__columns">
                 <div class="footer__column">
@@ -145,6 +146,9 @@
             <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
         </div>
     </footer>
+
+    <script type="module" src="/src/scripts/add-recipe.js"></script>
+    <script type="module" src="/src/scripts/chat.js"></script>
     <script src="/src/scripts/header.js" defer></script>
 
 </body>

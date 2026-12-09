@@ -60,6 +60,25 @@ async function initRecipeChat() {
   if (!section) return;
 
   const recipeId = getRecipeIdFromUrl();
+  const token = localStorage.getItem("access_token");
+
+  // Не показываем комментарии, если рецепт приватный или недоступен (403)
+  try {
+    const rRes = await fetch(`${API_URL}/recipes/${recipeId}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (rRes.status === 403) {
+      section.style.display = "none";
+      return;
+    }
+    if (rRes.ok) {
+      const rData = await rRes.json();
+      if (rData.is_private) {
+        section.style.display = "none";
+        return;
+      }
+    }
+  } catch {}
 
   const currentUser = await getCurrentUser();
 
