@@ -1,7 +1,12 @@
-import { apiFetch, getToken } from "./api.js";
+import {API_URL, apiFetch, getToken } from "./api.js";
 
 const PLACEHOLDER = "https://via.placeholder.com/600x400?text=No+Image";
 const LOGIN_URL = "/src/pages/login/login.html";
+
+function resolveImageUrl(url) {
+    if (!url) return PLACEHOLDER;
+    return url.startsWith("http") || url.startsWith("data:") ? url : `${API_URL}${url}`;
+}
 
 export function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) => ({
@@ -14,13 +19,13 @@ export function renderRecipeCard(recipe, { style = "", showDescription = false }
     return `
         <article class="recipe-card" ${style ? `style="${style}"` : ""}>
             <div class="recipe-card__image">
-                <img src="${esc(recipe.image_url || PLACEHOLDER)}" alt="${esc(recipe.title)}" />
+                <img src="${esc(resolveImageUrl(recipe.image_url))}" alt="${esc(recipe.title)}" />
                 <button class="recipe-card__image-favorite" type="button"
                         data-recipe-id="${recipe.id}" data-favorite="${fav}"
                         aria-label="${fav ? "Убрать из избранного" : "В избранное"}">${fav ? "❤️" : "🤍"}</button>
             </div>
             <div class="recipe-card__body">
-                <span class="recipe-card__category">${esc(recipe.category ? recipe.category.name : "Без категории")}</span>
+                <span class="recipe-card__category">${esc(recipe.category ? recipe.category.name : "Без категории")}${recipe.is_private ? " · 🔒 Приватный" : ""}</span>
                 <h3 class="recipe-card__title">
                     <a href="/src/pages/recipe/recipe.html?id=${recipe.id}" class="recipe-card__title-link">${esc(recipe.title)}</a>
                 </h3>

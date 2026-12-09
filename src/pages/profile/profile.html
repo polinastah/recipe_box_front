@@ -8,7 +8,7 @@
 </head>
 <body>
 
-  <!-- Шапка (с авторизованным пользователем) -->
+  <!-- Шапка -->
   <header class="header">
     <div class="container header__inner">
       <a href="/index.html" class="header__logo">
@@ -25,17 +25,17 @@
         <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
       <div class="header__actions">
-        <!-- Клик по аватарке или имени ведет в сам профиль -->
-        <a href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit;">
+        <a id="login-btn" href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none; display: none;">Войти</a>
+        <a id="user-profile-link" href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit;">
           <div class="header__user-avatar">
-            <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Мария С." />
+            <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Аватар" />
           </div>
-          <span id="header-user-name" class="header__user-name">Мария С.</span>
+          <span id="header-user-name" class="header__user-name">Профиль</span>
         </a>
       </div>
     </div>
   </header>
-  
+
   <!-- Профиль -->
   <main class="profile">
     <div class="container">
@@ -46,23 +46,22 @@
         <!-- Левая колонка -->
         <aside class="profile__sidebar">
           <div class="profile__avatar">
-              <img id="user-avatar-img" src="https://i.pravatar.cc/200?img=47" alt="Мария Смирнова" />
-              <input type="file" id="avatar-input" accept="image/jpeg, image/png, image/webp" style="display: none;" />
-              <label for="avatar-input" style="display: none;">Загрузить аватарку</label>
+            <img id="user-avatar-img" src="https://i.pravatar.cc/200?img=47" alt="Аватар пользователя" />
+            <input type="file" id="avatar-input" accept="image/jpeg, image/png, image/webp" style="display: none;" />
+            <label for="avatar-input" style="display: none;">Загрузить аватарку</label>
           </div>
           <button type="button" id="upload-avatar-btn" class="profile__add-btn" style="margin-top: 10px; width: 100%;">Изменить аватарку</button>
-          <div class="profile__name">Мария Смирнова</div>
-          <div class="profile__email">maria.smirnova@mail.ru</div>
+          <div class="profile__name">Пользователь</div>
+          <div class="profile__email">—</div>
           <button id="logout-btn" class="logout-btn">Выйти из аккаунта</button>
 
           <div class="profile__limits">
             <h4>Мои ограничения</h4>
-            <div class="profile__badges">
-              <span class="badge badge--orange">Без глютена</span>
-              <span class="badge badge--orange">Меньше сахара</span>
+            <div class="profile__badges" id="profile-allergen-badges">
+              <span style="font-size: 13px; color: #8A7B72;">Ограничения не выбраны</span>
             </div>
             <p class="profile__limits-note">
-              Здесь показаны сохранённые данные. Изменить правила поиска можно в профиле.
+              Здесь показаны сохранённые данные. Изменить ограничения можно в форме справа.
             </p>
           </div>
         </aside>
@@ -77,49 +76,49 @@
               Обновите личные данные и пищевые ограничения.
             </p>
 
-            <form class="profile__form">
+            <form class="profile__form" id="profile-edit-form">
 
-              <!-- Ошибка -->
-              <div class="profile__error">
+              <!-- Ошибка (скрыта по умолчанию) -->
+              <div class="profile__error" id="profile-error" style="display: none;">
                 <span class="profile__error-icon">!</span>
                 <div>
                   <strong>Изменения не сохранены</strong>
-                  <p>Исправьте электронную почту и попробуйте ещё раз. Введённые данные сохранены в форме.</p>
+                  <p id="profile-error-text">Проверьте корректность данных и попробуйте ещё раз.</p>
                 </div>
               </div>
+
+              <div id="profile-save-status" style="display: none; margin-bottom: 16px; padding: 10px 14px; border-radius: 8px; background: #eef6ee; color: #2e6b34; font-size: 14px;"></div>
 
               <!-- Имя и почта -->
               <div class="profile__row">
                 <div class="profile__field">
-                  <label for="name">Имя и фамилия <span>*</span></label>
-                  <input id="name" type="text" value="Мария Смирнова" />
+                  <label for="name">Имя пользователя <span>*</span></label>
+                  <input id="name" type="text" placeholder="Ваше имя" required minlength="2" />
                 </div>
                 <div class="profile__field">
-                  <label for="email">Электронная почта <span>*</span></label>
-                  <input id="email" type="email" value="maria.smirnova@mail" />
-                  <small>Укажите email в формате name@example.com</small>
+                  <label for="email">Электронная почта</label>
+                  <input id="email" type="email" readonly style="background: #f5efe9; cursor: not-allowed;" />
+                  <small>Для смены email используйте блок «Смена Email» ниже</small>
                 </div>
               </div>
 
               <!-- Аллергены -->
               <div class="profile__allergens">
                 <h4>Исключить аллергены</h4>
-                <p class="profile__allergens-note">Эти продукты будут исключены при поиске рецептов.</p>
+                <p class="profile__allergens-note">Эти продукты будут сохранены в вашем профиле.</p>
 
-                <label class="toggle"><span>Глютен</span><input type="checkbox" checked /></label>
-                <label class="toggle"><span>Лактоза</span><input type="checkbox" /></label>
-                <label class="toggle"><span>Орехи</span><input type="checkbox" /></label>
-                <label class="toggle"><span>Яйца</span><input type="checkbox" /></label>
-                <label class="toggle"><span>Меньше сахара</span><input type="checkbox" checked /></label>
+                <label class="toggle"><span>Глютен</span><input type="checkbox" data-allergen="gluten" /></label>
+                <label class="toggle"><span>Лактоза</span><input type="checkbox" data-allergen="lactose" /></label>
+                <label class="toggle"><span>Орехи</span><input type="checkbox" data-allergen="nuts" /></label>
+                <label class="toggle"><span>Яйца</span><input type="checkbox" data-allergen="eggs" /></label>
+                <label class="toggle"><span>Меньше сахара</span><input type="checkbox" data-allergen="less_sugar" /></label>
               </div>
 
               <!-- Кнопки -->
               <div class="profile__actions">
-                <button type="submit" class="profile__submit">Сохранить изменения</button>
-                <button type="button" class="profile__cancel">Отмена</button>
+                <button type="submit" class="profile__submit" id="profile-save-btn">Сохранить изменения</button>
+                <button type="button" class="profile__cancel" id="profile-cancel-btn">Отмена</button>
               </div>
-
-              <p class="profile__required">* Обязательные поля. Новые ограничения ещё не применены.</p>
             </form>
 
             <!-- Блок для смены Email -->
@@ -139,16 +138,23 @@
           <!-- Избранное / Мои рецепты -->
           <div class="profile__tabs">
             <div class="profile__tabs-list">
-              <button class="profile__tab profile__tab--active">Избранное <span id="favorites-count">0</span></button>
-              <button class="profile__tab">Мои рецепты <span>0</span></button>
+              <button type="button" class="profile__tab profile__tab--active" id="tab-favorites">
+                Избранное <span id="favorites-count">0</span>
+              </button>
+              <button type="button" class="profile__tab" id="tab-my-recipes">
+                Мои рецепты <span id="my-recipes-count">0</span>
+              </button>
             </div>
             <a href="/src/pages/recipe/add-recipe.html" class="profile__add-btn" style="text-decoration: none;">+ Добавить рецепт</a>
           </div>
 
-          <h2 style="font-size:18px; font-weight:700; margin-bottom:16px;">Любимые рецепты</h2>
+          <h2 id="profile-recipes-heading" style="font-size:18px; font-weight:700; margin-bottom:16px;">Любимые рецепты</h2>
 
-          <!-- Сетка кратких карточек -->
+          <!-- Избранное -->
           <div class="profile__recipes" id="favorites-container"></div>
+
+          <!-- Мои рецепты (приватные и созданные) -->
+          <div class="profile__recipes" id="my-recipes-container" style="display: none;"></div>
 
         </div>
       </div>
@@ -186,6 +192,7 @@
       <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
     </div>
   </footer>
+
   <script type="module" src="/src/scripts/chat.js"></script>
   <script type="module" src="/src/scripts/profile.js"></script>
   <script type="module" src="/src/scripts/header.js"></script>

@@ -1,31 +1,53 @@
 import { apiFetch, getToken } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons } from "./cards.js";
 
-const container = document.getElementById("favorites-container");
-const countEl = document.getElementById("favorites-count");
+const favContainer = document.getElementById("favorites-container");
+const favCountEl = document.getElementById("favorites-count");
+const myContainer = document.getElementById("my-recipes-container");
+const myCountEl = document.getElementById("my-recipes-count");
 
-function updateCount() {
-    if (!container) return;
-    const n = container.querySelectorAll(".recipe-card").length;
-    if (countEl) countEl.textContent = String(n);
+const tabFav = document.getElementById("tab-favorites");
+const tabMy = document.getElementById("tab-my-recipes");
+const headingEl = document.getElementById("profile-recipes-heading");
+
+function updateFavCount() {
+    if (!favContainer) return;
+    const n = favContainer.querySelectorAll(".recipe-card").length;
+    if (favCountEl) favCountEl.textContent = String(n);
     if (n === 0 && getToken()) {
-        container.innerHTML = `<p style="color:#8A7B72;">В избранном пока пусто. Нажмите на сердечко у рецепта в каталоге.</p>`;
+        favContainer.innerHTML = `<p style="color:#8A7B72;">В избранном пока пусто. Нажмите на сердечко у рецепта в каталоге.</p>`;
+    }
+}
+
+function switchTab(mode) {
+    if (!tabFav || !tabMy || !favContainer || !myContainer) return;
+    const isMy = mode === "my";
+
+    tabFav.classList.toggle("profile__tab--active", !isMy);
+    tabMy.classList.toggle("profile__tab--active", isMy);
+
+    favContainer.style.display = isMy ? "none" : "";
+    myContainer.style.display = isMy ? "" : "none";
+
+    if (headingEl) {
+        headingEl.textContent = isMy
+            ? "Мои рецепты (личные и сохранённые)"
+            : "Любимые рецепты";
     }
 }
 
 async function loadFavorites() {
-    if (!container) return;
+    if (!favContainer) return;
 
     if (!getToken()) {
-        container.innerHTML = `<p style="color:#8A7B72;">Войдите в аккаунт, чтобы увидеть избранное.</p>`;
+        favContainer.innerHTML = `<p style="color:#8A7B72;">Войдите в аккаунт, чтобы увидеть избранное.</p>`;
         return;
     }
 
-    bindFavoriteButtons(container, (id, isFavorite, btn) => {
+    bindFavoriteButtons(favContainer, (id, isFavorite, btn) => {
         if (!isFavorite) {
-            // рецепт убрали из избранного — убираем карточку со страницы
             btn.closest(".recipe-card")?.remove();
-            updateCount();
+            updateFavCount();
         }
     });
 
@@ -34,12 +56,50 @@ async function loadFavorites() {
         if (!response.ok) throw new Error(`Ошибка ${response.status}`);
         const recipes = await response.json();
 
-        container.innerHTML = recipes.map((r) => renderRecipeCard(r, { showDescription: true })).join("");
-        updateCount();
+        favContainer.innerHTML = recipes
+            .map((r) => renderRecipeCard(r, { showDescription: true }))
+            .join("");
+        updateFavCount();
     } catch (error) {
         console.error("Ошибка загрузки избранного:", error);
-        container.innerHTML = `<p style="color:#c0392b;">Не удалось загрузить избранное.</p>`;
+        favContainer.innerHTML = `<p style="color:#c0392b;">Не удалось загрузить избранное.</p>`;
     }
 }
 
-document.addEventListener("DOMContentLoaded", loadFavorites);
+async function loadMyRecipes() {
+    if (!myContainer) return;
+
+    if (!getToken()) {
+        myContainer.innerHTML = `<p style="color:#8A7B72;">Войдите в аккаунт, чтобы увидеть свои рецепты.</p>`;
+        return;
+    }
+
+    bindFavoriteButtons(myContainer);
+
+    try {
+        const meRes = await apiFetch("/auth/me");
+        if (!meRes.ok) throw new Error("Не удалось определить пользователя");
+        const me = await meRes.json();
+
+        const res = await apiFetch(`/recipes/?author_id=${me.id}&limit=50`);
+        if (!res.ok) throw new Error(`Ошибка ${res.status}`);
+        const recipes = await res.json();
+
+        if (myCountEl) myCountEl.textContent = String(recipes.length);
+
+        myContainer.innerHTML = recipes.length
+            ? recipes.map((r) => renderRecipeCard(r, { showDescription: true })).join("")
+            : `<p style="color:#8A7B72;">У вас пока нет своих рецептов. Нажмите «+ Добавить рецепт» или сохраните рецепт со страницы блюда.</p>`;
+    } catch (error) {
+        console.error("Ошибка загрузки моих рецептов:", error);
+        myContainer.innerHTML = `<p style="color:#c0392b;">Не удалось загрузить ваши рецепты.</p>`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (tabFav) tabFav.addEventListener("click", () => switchTab("fav"));
+    if (tabMy) tabMy.addEventListener("click", () => switchTab("my"));
+
+    loadFavorites();
+    loadMyRecipes();
+});
