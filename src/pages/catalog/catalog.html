@@ -51,28 +51,9 @@
       <div class="catalog__search">
         <div class="catalog__search-field">
           <label for="catalog-search">Название или ингредиент</label>
-          <input type="text" id="catalog-search" value="сырники" />
+          <input type="text" id="catalog-search" placeholder="Например, борщ" />
         </div>
         <button class="catalog__search-btn">Найти рецепты</button>
-      </div>
-
-      <div class="catalog__chips">
-        <button class="chip chip--active">Завтраки ✕</button>
-        <button class="chip chip--active">Обеды ✕</button>
-        <button class="chip chip--active">30-60 минут ✕</button>
-        <button class="chip">Без глютена ✕</button>
-        <button class="chip">Без лактозы ✕</button>
-        <button class="chip">Без орехов ✕</button>
-        <button class="chip">Без яиц ✕</button>
-      </div>
-
-      <!-- Информационный баннер -->
-      <div class="catalog__notice">
-        <span class="catalog__notice-icon">ℹ</span>
-        <div>
-          <strong>Введите хотя бы один символ в поисковое поле.</strong>
-          <p>Пока показаны результаты предыдущего поиска. Исправьте запрос, чтобы увидеть новые совпадения.</p>
-        </div>
       </div>
 
       <div class="catalog__body">
@@ -86,45 +67,40 @@
 
           <div class="filters__group">
             <h4>Категория</h4>
-            <label class="checkbox"><input type="checkbox" checked /> Завтраки</label>
-            <label class="checkbox"><input type="checkbox" checked /> Обеды</label>
-            <label class="checkbox"><input type="checkbox" /> Десерты</label>
-            <label class="checkbox"><input type="checkbox" /> Выпечка</label>
-            <label class="checkbox"><input type="checkbox" /> Салаты</label>
-            <label class="checkbox"><input type="checkbox" /> Супы</label>
+            <div id="filter-categories"></div>
           </div>
 
           <div class="filters__group">
             <h4>Время приготовления</h4>
-            <label class="checkbox"><input type="checkbox" /> До 30 минут</label>
-            <label class="checkbox"><input type="checkbox" checked /> 30-60 минут</label>
-            <label class="checkbox"><input type="checkbox" /> Более 60 минут</label>
+            <label class="checkbox"><input type="checkbox" data-time data-min="0" data-max="30" /> До 30 минут</label>
+            <label class="checkbox"><input type="checkbox" data-time data-min="30" data-max="60" /> 30-60 минут</label>
+            <label class="checkbox"><input type="checkbox" data-time data-min="60" data-max="" /> Более 60 минут</label>
           </div>
 
           <div class="filters__group">
             <h4>Исключить аллергены</h4>
-            <label class="toggle"><span>Глютен</span><input type="checkbox" checked /></label>
-            <label class="toggle"><span>Лактоза</span><input type="checkbox" checked /></label>
-            <label class="toggle"><span>Орехи</span><input type="checkbox" checked /></label>
-            <label class="toggle"><span>Яйца</span><input type="checkbox" /></label>
+            <label class="toggle"><span>Глютен</span><input type="checkbox" data-allergen="gluten" /></label>
+            <label class="toggle"><span>Лактоза</span><input type="checkbox" data-allergen="lactose" /></label>
+            <label class="toggle"><span>Орехи</span><input type="checkbox" data-allergen="nuts" /></label>
+            <label class="toggle"><span>Яйца</span><input type="checkbox" data-allergen="eggs" /></label>
           </div>
 
           <div class="filters__group">
             <h4>Сортировка</h4>
             <select class="filters__select" id="sort-select" aria-label="Сортировка рецептов">
-              <option>По популярности</option>
-              <option>По времени</option>
-              <option>По новизне</option>
+              <option value="popular">По популярности</option>
+              <option value="time">По времени</option>
+              <option value="new">По новизне</option>
             </select>
           </div>
 
-          <p class="filters__info">Выбрано 7 фильтров.</p>
+          <p class="filters__info">Фильтры не выбраны.</p>
         </aside>
 
         <!-- Результаты каталога -->
         <section class="results">
           <h2>Найденные рецепты</h2>
-          <p class="results__count">По запросу «сырники» найдено 3 рецепта</p>
+          <p class="results__count"></p>
 
           <!-- Сетка кратких карточек рецептов -->
           <div id="catalog-recipe-container" style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 32px;"></div>

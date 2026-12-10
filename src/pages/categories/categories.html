@@ -38,40 +38,8 @@
     <div class="container">
       <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 32px;">Категории блюд</h1>
       
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px;">
-        <!-- Карточка категории -->
-        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
-          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🍳</div>
-          <div style="padding: 20px;">
-            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Завтраки</h3>
-            <p style="color: #8A7B72; font-size: 14px;">Быстрые и сытные блюда для начала дня</p>
-          </div>
-        </a>
-
-        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
-          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🍲</div>
-          <div style="padding: 20px;">
-            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Обеды</h3>
-            <p style="color: #8A7B72; font-size: 14px;">Сытные супы и горячие блюда</p>
-          </div>
-        </a>
-
-        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
-          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🥗</div>
-          <div style="padding: 20px;">
-            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Салаты</h3>
-            <p style="color: #8A7B72; font-size: 14px;">Легкие и полезные закуски</p>
-          </div>
-        </a>
-
-        <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
-          <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">🍰</div>
-          <div style="padding: 20px;">
-            <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">Десерты</h3>
-            <p style="color: #8A7B72; font-size: 14px;">Сладкие шедевры для любого случая</p>
-          </div>
-        </a>
-      </div>
+      <!-- Карточки категорий рисуются скриптом categories.js из данных бэка -->
+      <div id="categories-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px;"></div>
     </div>
   </main>
 
@@ -108,5 +76,6 @@
   </footer>
   <script type="module" src="/src/scripts/chat.js"></script>
   <script src="/src/scripts/header.js" defer></script>
+  <script type="module" src="/src/scripts/categories.js"></script>
 </body>
 </html>

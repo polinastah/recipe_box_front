@@ -540,3 +540,55 @@
 .recipe-card {
   cursor: pointer;
 }
+
+.recipe-detail__author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recipe-detail__author-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.recipe-detail__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.recipe-detail__action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: $radius-md;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid $color-border;
+  background: $color-bg;
+  color: $color-text;
+  transition: background 0.2s;
+
+  &--secondary:hover {
+    background: darken($color-bg, 4%);
+  }
+
+  &--danger {
+    color: #b83232;
+    border-color: #f0c2c2;
+    background: #fdeaea;
+
+    &:hover {
+      background: #fad7d7;
+    }
+  }
+}
