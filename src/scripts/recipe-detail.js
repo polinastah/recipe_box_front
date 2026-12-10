@@ -46,6 +46,14 @@ async function loadRecipeDetail() {
                 // authorAvatar.src = 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
             }
         }
+
+        const recipeDateEl = document.getElementById('recipe-date');
+        if (recipeDateEl && recipe.created_at) {
+            const date = new Date(recipe.created_at);
+            const formattedDate = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+            const formattedTime = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            recipeDateEl.textContent = `Опубликовано: ${formattedDate} в ${formattedTime}`;
+        }
         
         const badgeCategory = document.querySelector('.recipe-detail__main > .badge');
         if (badgeCategory) {
