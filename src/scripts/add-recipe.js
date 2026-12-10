@@ -1,5 +1,7 @@
 import { apiFetch, getToken } from "./api.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
+import { openCropper } from './cropper.js';
+
 
 const statusEl = document.getElementById("add-recipe-status");
 const form = document.getElementById("add-recipe-form");
@@ -235,7 +237,10 @@ async function handleSubmit(event) {
 
     try {
         let imageUrl = existingImageUrl;
-        if (fileInput && fileInput.files && fileInput.files[0]) {
+        if (croppedImageBlob) {
+            imageUrl = await uploadRecipeImage(croppedImageBlob);
+        } else if (fileInput && fileInput.files && fileInput.files[0]) {
+            // Если кроппер не использовался (например, при редактировании), берем оригинал
             imageUrl = await uploadRecipeImage(fileInput.files[0]);
         }
 
@@ -322,6 +327,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!getToken()) {
         showStatus("Для публикации рецепта необходимо войти в аккаунт.", true);
+    }
+
+    const imageInput = document.getElementById("recipe-image");
+    let croppedImageBlob = null; // Здесь будем хранить обрезанное фото
+
+    if (imageInput) {
+        imageInput.addEventListener("change", (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Открываем кроппер (для рецепта лучше соотношение 16:9)
+            openCropper(file, (blob) => {
+                croppedImageBlob = blob;
+                // Показываем превью, чтобы пользователь видел, что фото выбрано
+                const preview = document.getElementById("image-preview");
+                if (preview) {
+                    preview.src = URL.createObjectURL(blob);
+                    preview.style.display = "block";
+                }
+            });
+        });
     }
 
     if (addIngredientBtn) {
