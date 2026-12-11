@@ -1,4 +1,5 @@
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
+import { openCropper } from './cropper.js';
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -95,39 +96,41 @@ if (avatarInput) {
         const file = event.target.files[0];
         if (!file) return;
 
-        const formData = new FormData();
-        formData.append("file", file);
+        openCropper(file, 1, async (croppedBlob) => {
+            const formData = new FormData();
+            formData.append('file', croppedBlob, 'avatar.jpg'); // Отправляем уже обрезанный файл
 
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-            alert("Вы не авторизованы");
-            return;
-        }
-
-        try {
-            const response = await fetch(`${API_URL}/auth/me/avatar`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${token}` },
-                body: formData,
-            });
-
-            const data = await response.json().catch(() => ({}));
-            if (response.ok) {
-                const fullUrl = `${API_URL}${data.avatar_url}`;
-                if (userAvatarImg) userAvatarImg.src = fullUrl;
-                const headerAvatar = document.getElementById("header-avatar-img");
-                if (headerAvatar) headerAvatar.src = fullUrl;
-                if (savedUserData) savedUserData.avatar_url = data.avatar_url;
-                clientLogger.info("Аватарка пользователя успешно обновлена", { avatar_url: data.avatar_url });
-                alert("Аватарка успешно обновлена!");
-            } else {
-                alert(data.detail || "Ошибка при загрузке аватарки");
+            const token = localStorage.getItem("access_token");
+            if (!token) {
+                alert("Вы не авторизованы");
+                return;
             }
-        } catch (error) {
-            console.error("Ошибка:", error);
-            clientLogger.error("Сетевая ошибка при загрузке аватарки", error);
-            alert("Не удалось связаться с сервером");
-        }
+
+            try {
+                const response = await fetch(`${API_URL}/auth/me/avatar`, {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: formData,
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (response.ok) {
+                    const fullUrl = `${API_URL}${data.avatar_url}`;
+                    if (userAvatarImg) userAvatarImg.src = fullUrl;
+                    const headerAvatar = document.getElementById("header-avatar-img");
+                    if (headerAvatar) headerAvatar.src = fullUrl;
+                    if (savedUserData) savedUserData.avatar_url = data.avatar_url;
+                    clientLogger.info("Аватарка пользователя успешно обновлена", { avatar_url: data.avatar_url });
+                    alert("Аватарка успешно обновлена!");
+                } else {
+                    alert(data.detail || "Ошибка при загрузке аватарки");
+                }
+            } catch (error) {
+                console.error("Ошибка:", error);
+                clientLogger.error("Сетевая ошибка при загрузке аватарки", error);
+                alert("Не удалось связаться с сервером");
+            }
+        });
     });
 }
 

@@ -380,7 +380,7 @@
 .recipe-detail {
   &__cover {
     width: 100%;
-    height: 500px;
+    aspect-ratio: 16 / 9;
     border-radius: $radius-md;
     overflow: hidden;
     background: $color-border;
@@ -401,4 +401,63 @@
     object-fit: cover;
     background: #E8DED5;
     flex-shrink: 0;
+}
+
+// Стили для карточек категорий (на главной и на странице Категории)
+.category-card {
+  display: flex;
+  flex-direction: column;
+  width: calc((100% - #{$spacing-lg} * 2) / 3); // 3 карточки в ряд на главной
+  min-width: 140px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(43,31,26,0.06);
+  background: $color-white;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  // На странице "Категории" может быть больше карточек в ряд
+  @media (min-width: 1200px) {
+    width: calc((100% - #{$spacing-lg} * 5) / 6); // 6 карточек в ряд
+  }
+
+  img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+    background: $color-border;
+  }
+
+  &__body {
+    padding: $spacing-md;
+    text-align: center;
+    height: 80px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+
+    h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    p {
+      font-size: 13px;
+      color: $color-text-muted;
+      margin: 4px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
 }

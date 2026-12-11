@@ -52,7 +52,7 @@
         
         <!-- Поиск на главной -->
         <div style="max-width: 600px; margin: 0 auto; display: flex; gap: 12px; background: #FFF; padding: 8px; border-radius: 999px; box-shadow: 0 4px 20px rgba(43,31,26,0.1);">
-          <input type="text" placeholder="Введите блюдо, которое хотите приготовить (например, борщ)" style="flex: 1; border: none; outline: none; padding: 12px 24px; font-size: 16px; background: transparent;" />
+          <input type="text" placeholder="Введите блюдо, которое хотите найти (например, борщ)" style="flex: 1; border: none; outline: none; padding: 12px 24px; font-size: 16px; background: transparent;" />
           <button class="header__btn" style="padding: 12px 32px;">Найти</button>
         </div>
         
@@ -78,50 +78,8 @@
           <a href="/src/pages/categories/categories.html" style="color: #E8613C; font-weight: 600; font-size: 14px;">Все категории →</a>
         </div>
         
-        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
-          <!-- Категория 1 -->
-          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
-            <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400" alt="Завтраки" style="width: 100%; height: 120px; object-fit: cover;" />
-            <div style="padding: 16px; text-align: center; background: #FFF;">
-              <h3 style="font-size: 16px; font-weight: 600;">Завтраки</h3>
-            </div>
-          </a>
-          <!-- Категория 2 -->
-          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
-            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?w=400" alt="Обеды" style="width: 100%; height: 120px; object-fit: cover;" />
-            <div style="padding: 16px; text-align: center; background: #FFF;">
-              <h3 style="font-size: 16px; font-weight: 600;">Обеды</h3>
-            </div>
-          </a>
-          <!-- Категория 3 -->
-          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
-            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="Салаты" style="width: 100%; height: 120px; object-fit: cover;" />
-            <div style="padding: 16px; text-align: center; background: #FFF;">
-              <h3 style="font-size: 16px; font-weight: 600;">Салаты</h3>
-            </div>
-          </a>
-          <!-- Категория 4 -->
-          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
-            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400" alt="Десерты" style="width: 100%; height: 120px; object-fit: cover;" />
-            <div style="padding: 16px; text-align: center; background: #FFF;">
-              <h3 style="font-size: 16px; font-weight: 600;">Десерты</h3>
-            </div>
-          </a>
-          <!-- Категория 5 -->
-          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
-            <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400" alt="Выпечка" style="width: 100%; height: 120px; object-fit: cover;" />
-            <div style="padding: 16px; text-align: center; background: #FFF;">
-              <h3 style="font-size: 16px; font-weight: 600;">Выпечка</h3>
-            </div>
-          </a>
-          <!-- Категория 6 -->
-          <a href="/src/pages/catalog/catalog.html" style="text-decoration: none; color: inherit; position: relative; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06);">
-            <img src="https://varnapizza.com/wp-content/uploads/2021/02/1-4.jpg" alt="Супы" style="width: 100%; height: 120px; object-fit: cover;" />
-            <div style="padding: 16px; text-align: center; background: #FFF;">
-              <h3 style="font-size: 16px; font-weight: 600;">Супы</h3>
-            </div>
-          </a>
-        </div>
+        <!-- Вот сюда будут подгружаться категории -->
+        <div id="home-categories-container" style="display: flex; gap: 24px; flex-wrap: wrap;"></div>
       </div>
     </section>
 
