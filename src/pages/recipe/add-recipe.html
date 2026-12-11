@@ -82,9 +82,16 @@
 
                     <div>
                         <label for="recipe-image" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Фото блюда (JPG, PNG, WebP)</label>
-                        <input id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp"
-                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
-                        <img id="image-preview" style="display: none; max-width: 200px; margin-top: 10px; border-radius: 8px;" />
+                        <!-- <input id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp"
+                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" /> -->
+                        <input type="file" id="recipe-image" accept="image/*" style="display: none;">
+                        <label for="recipe-image" class="profile__submit" style="display: inline-block; padding: 10px 20px; cursor: pointer;">
+                            📷 Выбрать фото
+                        </label>
+                        <div id="image-preview-container" style="margin-top: 10px; display: none;">
+                            <img id="image-preview" style="max-width: 200px; border-radius: 8px; border: 1px solid #E8DED5;" />
+                            <p style="font-size: 12px; color: #8A7B72; margin-top: 4px;">Текущее фото. Выберите новое, чтобы заменить.</p>
+                        </div>
                     </div>
 
                     <div>

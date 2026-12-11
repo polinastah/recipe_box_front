@@ -1,6 +1,47 @@
 import { apiFetch } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons } from "./cards.js";
 
+async function loadHomeCategories() {
+    try {
+        const response = await fetch(`${API_URL}/categories`);
+        const categories = await response.json();
+        const topCategories = categories.slice(0, 6); // Берем только 6
+        
+        const container = document.getElementById('home-categories-container');
+        if (!container) return;
+
+        container.innerHTML = topCategories.map(cat => `
+            <a href="/src/pages/catalog/catalog.html?category_id=${cat.id}" 
+               style="text-decoration: none; color: inherit; display: flex; flex-direction: column; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06); background: #FFF;">
+                <div style="height: 120px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">
+                    ${getCategoryIcon(cat.name)}
+                </div>
+                <div style="padding: 16px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">${cat.name}</h3>
+                    <p style="font-size: 13px; color: #8A7B72;">${cat.description || ''}</p>
+                </div>
+            </a>
+        `).join('');
+    } catch (error) {
+        console.error('Ошибка загрузки категорий:', error);
+    }
+}
+
+// Вспомогательная функция для иконок (чтобы не было пусто)
+function getCategoryIcon(name) {
+    const lowerName = name.toLowerCase();
+    if (lowerName.includes('уп')) return '🍲';
+    if (lowerName.includes('алат')) return '🥗';
+    if (lowerName.includes('есерт')) return '🍰';
+    if (lowerName.includes('автрак')) return '🍳';
+    if (lowerName.includes('ыпечк') || lowerName.includes('леб')) return '🍞';
+    return '🍽️';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadHomeCategories();
+});
+
 async function loadHomeRecipes() {
     const container = document.getElementById("home-recipe-container");
     if (!container) return;

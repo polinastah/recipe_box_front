@@ -130,6 +130,15 @@ async function loadRecipeForEdit(recipeId) {
         }
         existingImageUrl = recipe.image_url || null;
 
+        if (recipe.image_url) {
+            const previewContainer = document.getElementById('image-preview-container');
+            const previewImg = document.getElementById('image-preview');
+            if (previewContainer && previewImg) {
+                previewImg.src = recipe.image_url.startsWith('http') ? recipe.image_url : `${API_URL}${recipe.image_url}`;
+                previewContainer.style.display = 'block';
+            }
+        }
+
         ingredientsRowsEl.innerHTML = "";
         if (recipe.ingredients && recipe.ingredients.length) {
             recipe.ingredients.forEach((item) => {
@@ -154,9 +163,9 @@ async function loadRecipeForEdit(recipeId) {
     }
 }
 
-async function uploadRecipeImage(file) {
+async function uploadRecipeImage(blob) {
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", blob, "recipe.jpg");
 
     const res = await apiFetch("/upload/image", {
         method: "POST",
@@ -207,7 +216,7 @@ function parseSteps(rawText) {
     }));
 }
 
-async function handleSubmit(event) {
+async function handleSubmit(event, croppedImageBlob) {
     event.preventDefault();
 
     if (!getToken()) {
@@ -338,7 +347,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (!file) return;
 
             // Открываем кроппер (для рецепта лучше соотношение 16:9)
-            openCropper(file, (blob) => {
+            openCropper(file, 16 / 9, (blob) => {
                 croppedImageBlob = blob;
                 // Показываем превью, чтобы пользователь видел, что фото выбрано
                 const preview = document.getElementById("image-preview");
@@ -355,6 +364,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (form) {
-        form.addEventListener("submit", handleSubmit);
+        form.addEventListener("submit", (e) => handleSubmit(e, croppedImageBlob));
     }
 });

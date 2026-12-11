@@ -96,7 +96,7 @@ if (avatarInput) {
         const file = event.target.files[0];
         if (!file) return;
 
-        openCropper(file, async (croppedBlob) => {
+        openCropper(file, 1, async (croppedBlob) => {
             const formData = new FormData();
             formData.append('file', croppedBlob, 'avatar.jpg'); // Отправляем уже обрезанный файл
 

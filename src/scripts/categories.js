@@ -2,10 +2,16 @@ import { apiFetch } from "./api.js";
 import { esc } from "./cards.js";
 
 // Иконки и запасные описания по названию категории (названия берутся из БД)
-const ICONS = {
-    "завтраки": "🍳", "обеды": "🍲", "супы": "🍲",
-    "салаты": "🥗", "десерты": "🍰", "выпечка": "🥐",
-};
+function getCategoryIcon(name) {
+    const lowerName = name.toLowerCase();
+    if (lowerName.includes('уп')) return '🍲';
+    if (lowerName.includes('алат')) return '🥗';
+    if (lowerName.includes('есерт')) return '🍰';
+    if (lowerName.includes('автрак')) return '🍳';
+    if (lowerName.includes('ыпечк') || lowerName.includes('леб')) return '🍞';
+    return '🍽️';
+}
+
 const FALLBACK_DESCRIPTIONS = {
     "завтраки": "Быстрые и сытные блюда для начала дня",
     "обеды": "Сытные супы и горячие блюда",
@@ -17,11 +23,11 @@ const FALLBACK_DESCRIPTIONS = {
 
 function renderCategoryCard(category) {
     const key = category.name.trim().toLowerCase();
-    const icon = ICONS[key] || "🍽️";
+    const icon = getCategoryIcon(category.name);
     const description = category.description || FALLBACK_DESCRIPTIONS[key] || "";
     return `
         <a href="/src/pages/catalog/catalog.html?category_id=${category.id}"
-           style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
+            style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
             <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">${icon}</div>
             <div style="padding: 20px;">
                 <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">${esc(category.name)}</h3>

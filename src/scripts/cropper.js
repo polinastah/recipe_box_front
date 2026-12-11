@@ -3,8 +3,7 @@ import 'cropperjs/dist/cropper.css';
 
 let cropper = null;
 
-export function openCropper(imageFile, onCropCallback) {
-    // 1. Создаем модальное окно, если его еще нет
+export function openCropper(imageFile, aspectRatio, onCropCallback) {
     let modal = document.getElementById('cropper-modal');
     if (!modal) {
         modal = document.createElement('div');
@@ -17,7 +16,7 @@ export function openCropper(imageFile, onCropCallback) {
         
         modal.innerHTML = `
             <div style="background: #fff; padding: 20px; border-radius: 12px; width: 90%; max-width: 600px;">
-                <div style="max-height: 400px; overflow: hidden;">
+                <div style="max-height: 400px; overflow: hidden; display: flex; justify-content: center;">
                     <img id="cropper-image" src="" style="max-width: 100%; display: block;" />
                 </div>
                 <div style="display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end;">
@@ -29,7 +28,6 @@ export function openCropper(imageFile, onCropCallback) {
         document.body.appendChild(modal);
     }
 
-    // 2. Загружаем картинку в модалку
     const image = modal.querySelector('#cropper-image');
     const reader = new FileReader();
     
@@ -37,36 +35,47 @@ export function openCropper(imageFile, onCropCallback) {
         image.src = e.target.result;
         modal.style.display = 'flex';
 
-        // Инициализируем кроппер
         if (cropper) {
             cropper.destroy();
         }
+        
+        // Инициализируем кроппер с переданным соотношением сторон
         cropper = new Cropper(image, {
-            aspectRatio: 1, // Квадрат (для аватарки). Для рецепта можно поменять на 16/9
+            aspectRatio: aspectRatio, // <--- Используем переданный параметр!
             viewMode: 1,
             dragMode: 'move',
             autoCropArea: 0.8,
-            background: false,
+            background: true, // Показываем фон (тень)
+            
+            // ВОТ ЭТО ДЕЛАЕТ ОБЛАСТЬ ОБРЕЗКИ КРУГЛОЙ (для аватарки)
+            // Если aspectRatio = 1, то это будет круг. Если 16/9, то скругление будет минимальным (прямоугольник).
+            // В Cropper.js нет встроенного параметра для круглой обрезки, 
+            // поэтому мы скругляем через CSS для контейнера .cropper-view-box
+            ready() {
+                if (aspectRatio === 1) {
+                    const viewBox = document.querySelector('.cropper-view-box');
+                    if (viewBox) {
+                        viewBox.style.borderRadius = '50%';
+                    }
+                }
+            }
         });
     };
     reader.readAsDataURL(imageFile);
 
-    // 3. Обработка кнопок
     const saveBtn = modal.querySelector('#cropper-save');
     const cancelBtn = modal.querySelector('#cropper-cancel');
 
     saveBtn.onclick = () => {
         if (!cropper) return;
-        // Получаем обрезанный холст
         const canvas = cropper.getCroppedCanvas({
-            width: 400, // Размер итоговой картинки (можно менять)
-            height: 400,
+            width: aspectRatio === 1 ? 400 : 800,
+            height: aspectRatio === 1 ? 400 : 450,
         });
 
-        // Превращаем в Blob (файл) и вызываем коллбэк
         canvas.toBlob((blob) => {
             modal.style.display = 'none';
-            onCropCallback(blob); // Передаем обрезанный файл обратно в скрипт загрузки
+            onCropCallback(blob);
         }, 'image/jpeg', 0.9);
     };
 
