@@ -3,7 +3,7 @@ import {API_URL, apiFetch, getToken } from "./api.js";
 const PLACEHOLDER = "https://via.placeholder.com/600x400?text=No+Image";
 const LOGIN_URL = "/src/pages/login/login.html";
 
-function resolveImageUrl(url) {
+export function resolveImageUrl(url) {
     if (!url) return PLACEHOLDER;
     return url.startsWith("http") || url.startsWith("data:") ? url : `${API_URL}${url}`;
 }
