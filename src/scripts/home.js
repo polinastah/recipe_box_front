@@ -1,5 +1,5 @@
 import { apiFetch } from "./api.js";
-import { renderRecipeCard, bindFavoriteButtons } from "./cards.js";
+import { renderRecipeCard, bindFavoriteButtons, resolveImageUrl } from "./cards.js";
 
 async function loadHomeCategories() {
     try {
@@ -13,7 +13,7 @@ async function loadHomeCategories() {
         container.innerHTML = topCategories.map(cat => `
             <a href="/src/pages/catalog/catalog.html?category_id=${cat.id}" class="category-card">
                 ${cat.image_url 
-                    ? `<img src="${cat.image_url}" alt="${cat.name}" />` 
+                    ? `<img src="${resolveImageUrl(cat.image_url)}" alt="${cat.name}" />` 
                     : `<div style="height: 120px; display: flex; align-items: center; justify-content: center; font-size: 64px; background: #E8DED5;">${getCategoryIcon(cat.name)}</div>`}
                 <div class="category-card__body">
                     <h3>${cat.name}</h3>
