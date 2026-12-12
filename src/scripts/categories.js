@@ -22,16 +22,17 @@ const FALLBACK_DESCRIPTIONS = {
 };
 
 function renderCategoryCard(category) {
-    const key = category.name.trim().toLowerCase();
     const icon = getCategoryIcon(category.name);
-    const description = category.description || FALLBACK_DESCRIPTIONS[key] || "";
+    const description = category.description || FALLBACK_DESCRIPTIONS[category.name.trim().toLowerCase()] || "";
+    
     return `
-        <a href="/src/pages/catalog/catalog.html?category_id=${category.id}"
-            style="text-decoration: none; color: inherit; background: #FFF; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(43,31,26,0.06); transition: transform 0.2s;">
-            <div style="height: 160px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">${icon}</div>
-            <div style="padding: 20px;">
-                <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 8px;">${esc(category.name)}</h3>
-                <p style="color: #8A7B72; font-size: 14px;">${esc(description)}</p>
+        <a href="/src/pages/catalog/catalog.html?category_id=${category.id}" class="category-card">
+            ${category.image_url 
+                ? `<img src="${category.image_url}" alt="${category.name}" />` 
+                : `<div style="height: 120px; display: flex; align-items: center; justify-content: center; font-size: 64px; background: #E8DED5;">${icon}</div>`}
+            <div class="category-card__body">
+                <h3>${esc(category.name)}</h3>
+                <p>${esc(description)}</p>
             </div>
         </a>
     `;
@@ -45,6 +46,7 @@ async function loadCategories() {
         const response = await apiFetch("/categories");
         if (!response.ok) throw new Error(`Ошибка ${response.status}`);
         const categories = await response.json();
+        categories.sort((a, b) => a.name.localeCompare(b.name));
 
         grid.innerHTML = categories.length
             ? categories.map(renderCategoryCard).join("")
