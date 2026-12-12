@@ -98,7 +98,7 @@ if (avatarInput) {
 
         openCropper(file, 1, async (croppedBlob) => {
             const formData = new FormData();
-            formData.append('file', croppedBlob, 'avatar.jpg'); // Отправляем уже обрезанный файл
+            formData.append('file', croppedBlob,croppedBlob || 'avatar.jpg'); // Отправляем уже обрезанный файл
 
             const token = localStorage.getItem("access_token");
             if (!token) {
@@ -150,11 +150,13 @@ if (editForm) {
             return;
         }
 
-        const username = document.getElementById("name")?.value.trim() || "";
+        const rawName = document.getElementById("name")?.value.trim() || "";
+        const username = rawName || savedUserData?.username || "";
         if (username.length < 2) {
             showFormError("Имя должно содержать минимум 2 символа.");
             return;
         }
+        
 
         const allergens = [
             ...document.querySelectorAll(".profile__allergens input[data-allergen]:checked"),
