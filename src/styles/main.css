@@ -790,8 +790,8 @@ input, select {
 .category-card {
   display: flex;
   flex-direction: column;
-  width: calc((100% - 24px * 2) / 3);
-  min-width: 140px;
+  width: calc((100% - 24px * 3) / 4);
+  min-width: 200px;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(43, 31, 26, 0.06);
@@ -800,13 +800,23 @@ input, select {
   color: inherit;
   transition: transform 0.2s;
 }
+@media (max-width: 1024px) {
+  .category-card {
+    width: calc((100% - 24px * 2) / 3);
+  }
+}
+@media (max-width: 768px) {
+  .category-card {
+    width: calc((100% - 24px) / 2);
+  }
+}
+@media (max-width: 480px) {
+  .category-card {
+    width: 100%;
+  }
+}
 .category-card:hover {
   transform: translateY(-4px);
-}
-@media (min-width: 1200px) {
-  .category-card {
-    width: calc((100% - 24px * 5) / 6);
-  }
 }
 .category-card img {
   width: 100%;
@@ -817,7 +827,7 @@ input, select {
 .category-card__body {
   padding: 16px;
   text-align: center;
-  height: 80px;
+  min-height: 80px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1203,13 +1213,13 @@ input, select {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 32px;
-  height: 32px;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
   background: #FFFFFF;
   border: none;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 0.875rem;
   transition: transform 0.2s;
 }
 .recipe-card__image-favorite:hover {
@@ -1315,12 +1325,12 @@ input, select {
   position: fixed;
   bottom: 30px;
   right: 30px;
-  width: 60px;
-  height: 60px;
+  width: 3.75rem;
+  height: 3.75rem;
   border-radius: 50%;
   background: #E8613C;
   color: #FFFFFF;
-  font-size: 28px;
+  font-size: 1.75rem;
   border: none;
   box-shadow: 0 10px 40px rgba(43, 31, 26, 0.15);
   cursor: pointer;

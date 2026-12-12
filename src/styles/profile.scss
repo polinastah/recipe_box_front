@@ -379,13 +379,13 @@
       top: $spacing-sm;
       right: $spacing-sm;
       @include flex-center;
-      width: 32px;
-      height: 32px;
+      width: 2rem;
+      height: 2rem;
       border-radius: 50%;
       background: $color-white;
       border: none;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 0.875rem;
       transition: transform 0.2s;
 
       &:hover {

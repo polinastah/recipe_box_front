@@ -11,14 +11,13 @@ async function loadHomeCategories() {
         if (!container) return;
 
         container.innerHTML = topCategories.map(cat => `
-            <a href="/src/pages/catalog/catalog.html?category_id=${cat.id}" 
-               style="text-decoration: none; color: inherit; display: flex; flex-direction: column; width: calc((100% - 24px * 5) / 6); min-width: 140px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(43,31,26,0.06); background: #FFF;">
-                <div style="height: 120px; background: #E8DED5; display: flex; align-items: center; justify-content: center; font-size: 64px;">
-                    ${getCategoryIcon(cat.name)}
-                </div>
-                <div style="padding: 16px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center;">
-                    <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">${cat.name}</h3>
-                    <p style="font-size: 13px; color: #8A7B72;">${cat.description || ''}</p>
+            <a href="/src/pages/catalog/catalog.html?category_id=${cat.id}" class="category-card">
+                ${cat.image_url 
+                    ? `<img src="${cat.image_url}" alt="${cat.name}" />` 
+                    : `<div style="height: 120px; display: flex; align-items: center; justify-content: center; font-size: 64px; background: #E8DED5;">${getCategoryIcon(cat.name)}</div>`}
+                <div class="category-card__body">
+                    <h3>${cat.name}</h3>
+                    <p>${cat.description || ''}</p>
                 </div>
             </a>
         `).join('');
@@ -53,7 +52,7 @@ async function loadHomeRecipes() {
         const recipes = await response.json();
 
         container.innerHTML = recipes
-            .map((recipe) => renderRecipeCard(recipe, { style: "width: calc((100% - 24px * 2) / 3);" }))
+            .map((recipe) => renderRecipeCard(recipe))
             .join("");
     } catch (error) {
         console.error("Ошибка загрузки рецептов:", error);
