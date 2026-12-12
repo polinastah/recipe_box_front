@@ -1,5 +1,5 @@
 import { apiFetch } from "./api.js";
-import { esc } from "./cards.js";
+import { esc, resolveImageUrl } from "./cards.js";
 
 // Иконки и запасные описания по названию категории (названия берутся из БД)
 function getCategoryIcon(name) {
@@ -28,7 +28,7 @@ function renderCategoryCard(category) {
     return `
         <a href="/src/pages/catalog/catalog.html?category_id=${category.id}" class="category-card">
             ${category.image_url 
-                ? `<img src="${category.image_url}" alt="${category.name}" />` 
+                ? `<img src="${resolveImageUrl(category.image_url)}" alt="${category.name}" />` 
                 : `<div style="height: 120px; display: flex; align-items: center; justify-content: center; font-size: 64px; background: #E8DED5;">${icon}</div>`}
             <div class="category-card__body">
                 <h3>${esc(category.name)}</h3>
