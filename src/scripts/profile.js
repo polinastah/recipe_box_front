@@ -98,7 +98,7 @@ if (avatarInput) {
 
         openCropper(file, 1, async (croppedBlob) => {
             const formData = new FormData();
-            formData.append('file', croppedBlob,croppedBlob || 'avatar.jpg'); // Отправляем уже обрезанный файл
+            formData.append('file', croppedBlob, 'avatar.jpg'); // Отправляем уже обрезанный файл
 
             const token = localStorage.getItem("access_token");
             if (!token) {

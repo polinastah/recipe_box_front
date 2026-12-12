@@ -82,15 +82,13 @@
 
                     <div>
                         <label for="recipe-image" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Фото блюда (JPG, PNG, WebP)</label>
-                        <!-- <input id="recipe-image" type="file" accept="image/jpeg,image/png,image/webp"
-                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" /> -->
-                        <input type="file" id="recipe-image" accept="image/*" style="display: none;">
+                        <input type="file" id="recipe-image" accept="image/jpeg,image/png,image/webp" style="display: none;">
                         <label for="recipe-image" class="profile__submit" style="display: inline-block; padding: 10px 20px; cursor: pointer;">
                             📷 Выбрать фото
                         </label>
-                        <div id="image-preview-container" style="margin-top: 10px; display: none;">
-                            <img id="image-preview" style="max-width: 200px; border-radius: 8px; border: 1px solid #E8DED5;" />
-                            <p style="font-size: 12px; color: #8A7B72; margin-top: 4px;">Текущее фото. Выберите новое, чтобы заменить.</p>
+                        <div id="image-preview-container" style="margin-top: 12px; display: none;">
+                            <img id="image-preview" src="" alt="Превью фото" style="max-width: 240px; border-radius: 8px; border: 1px solid #E8DED5; display: block;" />
+                            <p id="image-preview-note" style="font-size: 12px; color: #8A7B72; margin-top: 4px;">Выбранное фото. Нажмите «Выбрать фото», чтобы заменить.</p>
                         </div>
                     </div>
 
@@ -109,10 +107,12 @@
                             style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
                         <small style="color: #8A7B72; display: block; margin-top: 4px;">Каждый шаг пишите с новой строки.</small>
                     </div>
+
                     <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer;">
                         <input id="recipe-private" type="checkbox" />
                         <span>🔒 Сделать рецепт приватным (виден только мне в «Моих рецептах», без комментариев)</span>
                     </label>
+
                     <div style="display: flex; gap: 16px; margin-top: 16px;">
                         <button type="submit" id="add-recipe-submit" class="profile__submit" style="flex: 1; padding: 14px;">Опубликовать рецепт</button>
                         <a href="/src/pages/profile/profile.html" class="profile__cancel"

@@ -1,7 +1,6 @@
 import { API_URL, apiFetch, getToken } from "./api.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
-import { openCropper } from './cropper.js';
-
+import { openCropper } from "./cropper.js";
 
 const statusEl = document.getElementById("add-recipe-status");
 const form = document.getElementById("add-recipe-form");
@@ -24,6 +23,18 @@ function showStatus(text, isError = false) {
     statusEl.style.background = isError ? "#fdeaea" : "#eef6ee";
     statusEl.style.color = isError ? "#b83232" : "#2e6b34";
     statusEl.style.border = isError ? "1px solid #f5c2c2" : "1px solid #b7dfb9";
+}
+
+function showPreview(srcUrl) {
+    const previewContainer = document.getElementById("image-preview-container");
+    const previewImg = document.getElementById("image-preview");
+    if (previewImg) {
+        previewImg.src = srcUrl;
+        previewImg.style.display = "block";
+    }
+    if (previewContainer) {
+        previewContainer.style.display = "block";
+    }
 }
 
 function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "г", defaultAllergen = false) {
@@ -131,12 +142,10 @@ async function loadRecipeForEdit(recipeId) {
         existingImageUrl = recipe.image_url || null;
 
         if (recipe.image_url) {
-            const previewContainer = document.getElementById('image-preview-container');
-            const previewImg = document.getElementById('image-preview');
-            if (previewContainer && previewImg) {
-                previewImg.src = recipe.image_url.startsWith('http') ? recipe.image_url : `${API_URL}${recipe.image_url}`;
-                previewContainer.style.display = 'block';
-            }
+            const url = recipe.image_url.startsWith("http")
+                ? recipe.image_url
+                : `${API_URL}${recipe.image_url}`;
+            showPreview(url);
         }
 
         ingredientsRowsEl.innerHTML = "";
@@ -165,7 +174,7 @@ async function loadRecipeForEdit(recipeId) {
 
 async function uploadRecipeImage(blob) {
     const formData = new FormData();
-    formData.append("file", blob, "recipe.jpg");
+    formData.append("file", blob, blob.name || "recipe.jpg");
 
     const res = await apiFetch("/upload/image", {
         method: "POST",
@@ -216,7 +225,7 @@ function parseSteps(rawText) {
     }));
 }
 
-async function handleSubmit(event, croppedImageBlob) {
+async function handleSubmit(event, getCroppedBlob) {
     event.preventDefault();
 
     if (!getToken()) {
@@ -246,10 +255,10 @@ async function handleSubmit(event, croppedImageBlob) {
 
     try {
         let imageUrl = existingImageUrl;
-        if (croppedImageBlob) {
-            imageUrl = await uploadRecipeImage(croppedImageBlob);
+        const croppedBlob = getCroppedBlob();
+        if (croppedBlob) {
+            imageUrl = await uploadRecipeImage(croppedBlob);
         } else if (fileInput && fileInput.files && fileInput.files[0]) {
-            // Если кроппер не использовался (например, при редактировании), берем оригинал
             imageUrl = await uploadRecipeImage(fileInput.files[0]);
         }
 
@@ -339,22 +348,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     const imageInput = document.getElementById("recipe-image");
-    let croppedImageBlob = null; // Здесь будем хранить обрезанное фото
+    let croppedImageBlob = null;
 
     if (imageInput) {
         imageInput.addEventListener("change", (event) => {
             const file = event.target.files[0];
             if (!file) return;
 
-            // Открываем кроппер (для рецепта лучше соотношение 16:9)
             openCropper(file, 16 / 9, (blob) => {
                 croppedImageBlob = blob;
-                // Показываем превью, чтобы пользователь видел, что фото выбрано
-                const preview = document.getElementById("image-preview");
-                if (preview) {
-                    preview.src = URL.createObjectURL(blob);
-                    preview.style.display = "block";
-                }
+                showPreview(URL.createObjectURL(blob));
             });
         });
     }
@@ -364,6 +367,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (form) {
-        form.addEventListener("submit", (e) => handleSubmit(e, croppedImageBlob));
+        form.addEventListener("submit", (e) => handleSubmit(e, () => croppedImageBlob));
     }
 });
