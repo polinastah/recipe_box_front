@@ -31,7 +31,7 @@ function switchTab(mode) {
 
     if (headingEl) {
         headingEl.textContent = isMy
-            ? "Мои рецепты (личные и сохранённые)"
+            ? "Мои рецепты (личные приватные)"
             : "Любимые рецепты";
     }
 }
@@ -56,8 +56,9 @@ async function loadFavorites() {
         if (!response.ok) throw new Error(`Ошибка ${response.status}`);
         const recipes = await response.json();
 
+        // У каждого рецепта из /favorites/ ставим is_favorite: true, чтобы сердечко было красным ❤️
         favContainer.innerHTML = recipes
-            .map((r) => renderRecipeCard(r, { showDescription: true }))
+            .map((r) => renderRecipeCard({ ...r, is_favorite: true }, { showDescription: true }))
             .join("");
         updateFavCount();
     } catch (error) {
@@ -81,15 +82,18 @@ async function loadMyRecipes() {
         if (!meRes.ok) throw new Error("Не удалось определить пользователя");
         const me = await meRes.json();
 
-        const res = await apiFetch(`/recipes/?author_id=${me.id}&limit=50`);
+        const res = await apiFetch(`/recipes/?author_id=${me.id}&limit=100`);
         if (!res.ok) throw new Error(`Ошибка ${res.status}`);
         const recipes = await res.json();
 
-        if (myCountEl) myCountEl.textContent = String(recipes.length);
+        // Во вкладке «Мои рецепты» показываем ТОЛЬКО приватные рецепты пользователя
+        const privateRecipes = recipes.filter((r) => Boolean(r.is_private));
 
-        myContainer.innerHTML = recipes.length
-            ? recipes.map((r) => renderRecipeCard(r, { showDescription: true })).join("")
-            : `<p style="color:#8A7B72;">У вас пока нет своих рецептов. Нажмите «+ Добавить рецепт» или сохраните рецепт со страницы блюда.</p>`;
+        if (myCountEl) myCountEl.textContent = String(privateRecipes.length);
+
+        myContainer.innerHTML = privateRecipes.length
+            ? privateRecipes.map((r) => renderRecipeCard(r, { showDescription: true })).join("")
+            : `<p style="color:#8A7B72;">У вас пока нет личных приватных рецептов. Добавьте рецепт со страницы блюда кнопкой «➕ Добавить в Мои рецепты» или поставьте галочку «Приватный» при создании.</p>`;
     } catch (error) {
         console.error("Ошибка загрузки моих рецептов:", error);
         myContainer.innerHTML = `<p style="color:#c0392b;">Не удалось загрузить ваши рецепты.</p>`;

@@ -1,4 +1,4 @@
-import { apiFetch, getToken } from "./api.js";
+import { API_URL, apiFetch, getToken } from "./api.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { openCropper } from './cropper.js';
 

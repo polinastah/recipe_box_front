@@ -32,13 +32,13 @@ async function getCurrentUser() {
 function formatCommentTime(isoString) {
   const date = isoString ? new Date(isoString) : new Date();
   if (Number.isNaN(date.getTime())) return "";
-  
+
   const day = date.getDate().toString().padStart(2, "0");
   const month = (date.getMonth() + 1).toString().padStart(2, "0");
   const year = date.getFullYear();
   const hours = date.getHours().toString().padStart(2, "0");
   const minutes = date.getMinutes().toString().padStart(2, "0");
-  
+
   return `${day}.${month}.${year}, ${hours}:${minutes}`;
 }
 
@@ -62,26 +62,30 @@ async function initRecipeChat() {
   const section = document.getElementById("recipe-chat");
   if (!section) return;
 
+  // Сразу скрываем секцию до проверки, чтобы комментарии не мелькали на приватных рецептах
+  section.style.display = "none";
+
   const recipeId = getRecipeIdFromUrl();
   const token = localStorage.getItem("access_token");
 
-  // Не показываем комментарии, если рецепт приватный или недоступен (403)
   try {
     const rRes = await fetch(`${API_URL}/recipes/${recipeId}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (rRes.status === 403) {
-      section.style.display = "none";
       return;
     }
     if (rRes.ok) {
       const rData = await rRes.json();
       if (rData.is_private) {
-        section.style.display = "none";
         return;
       }
     }
-  } catch {}
+  } catch {
+    // Если сервер временно не ответил на проверку рецепта, не ломаем страницу
+  }
+
+  section.style.display = "";
 
   const currentUser = await getCurrentUser();
 
@@ -218,9 +222,11 @@ async function initRecipeChat() {
   // 2. Подключаемся к WebSocket-комнате рецепта (гости с user_id = 0 только читают)
   let socket = null;
   let reconnectTimer = null;
+  let isPageHidden = false;
   const wsUserId = currentUser ? currentUser.id : 0;
 
   function connectRoom() {
+    if (isPageHidden) return;
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
       return;
     }
@@ -239,16 +245,35 @@ async function initRecipeChat() {
     });
 
     socket.addEventListener("close", () => {
+      if (isPageHidden) return;
       clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(connectRoom, 3000);
     });
 
     socket.addEventListener("error", (err) => {
+      if (isPageHidden) return;
       clientLogger.error("Ошибка WebSocket комнаты рецепта", err, { recipeId });
     });
   }
 
   connectRoom();
+
+  window.addEventListener("pagehide", () => {
+    isPageHidden = true;
+    clearTimeout(reconnectTimer);
+    if (socket) {
+      const oldSocket = socket;
+      socket = null;
+      oldSocket.close();
+    }
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    isPageHidden = false;
+    if (event.persisted) {
+      connectRoom();
+    }
+  });
 
   function sendComment() {
     if (!currentUser || !inputEl) return;
