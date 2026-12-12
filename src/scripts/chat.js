@@ -4,6 +4,7 @@ const API_URL = "http://127.0.0.1:8000";
 const WS_URL = API_URL.replace(/^http/, "ws");
 const STORAGE_HISTORY_KEY = "recipe_box_chat_history";
 const STORAGE_OPEN_KEY = "recipe_box_chat_open";
+const STORAGE_MODE_KEY = "recipe_box_chat_mode";
 const GUEST_ID_KEY = "recipe_box_chat_guest_id";
 
 function getOrCreateGuestId() {
@@ -95,16 +96,20 @@ function loadHistory() {
   }
 }
 
-function saveMessageToHistory(msg) {
-  const history = loadHistory();
-  history.push(msg);
-  if (history.length > 100) {
-    history.shift();
-  }
-  sessionStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(history));
+function saveHistory(history) {
+  const trimmed = history.slice(-100);
+  sessionStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(trimmed));
 }
 
 async function initChatWidget() {
+  // На странице входа/регистрации кнопку поддержки не показываем
+  if (
+    document.querySelector("#auth-form") ||
+    window.location.pathname.includes("/login/")
+  ) {
+    return;
+  }
+
   if (document.getElementById("chat-widget")) return;
 
   const currentUser = await getCurrentChatUser();
@@ -122,7 +127,7 @@ async function initChatWidget() {
   const tabsHTML = isStaff
     ? `
       <div class="chat-widget__tabs" id="chat-tabs">
-        <button type="button" class="chat-widget__tab chat-widget__tab--active" data-mode="support">
+        <button type="button" class="chat-widget__tab" data-mode="support">
           💬 Поддержка
         </button>
         <button type="button" class="chat-widget__tab" data-mode="broadcast">
@@ -150,14 +155,7 @@ async function initChatWidget() {
         </div>
       </div>
       ${tabsHTML}
-      <div class="chat-widget__body" id="chat-body">
-        <div class="chat-widget__date">Сегодня</div>
-        <div class="chat-message chat-message--support">
-          <div class="chat-message__author">Служба поддержки</div>
-          <div class="chat-message__text">Здравствуйте! Здесь вы можете написать в поддержку или получить важные объявления.</div>
-          <div class="chat-message__meta"><span>Сейчас</span></div>
-        </div>
-      </div>
+      <div class="chat-widget__body" id="chat-body"></div>
       <div class="chat-widget__footer">
         <div class="chat-widget__input-group">
           <input type="text" class="chat-widget__input" id="chat-input" placeholder="Напишите ваш вопрос...">
@@ -178,32 +176,17 @@ async function initChatWidget() {
   const chatBody = document.getElementById("chat-body");
   const chatTabs = document.getElementById("chat-tabs");
 
-  let sendMode = isStaff ? "broadcast" : "support";
+  let sendMode = isStaff
+    ? sessionStorage.getItem(STORAGE_MODE_KEY) || "support"
+    : "support";
+  let chatHistory = loadHistory();
   let unreadCount = 0;
+  let lastOwnBroadcast = null;
   let socket = null;
   let reconnectTimer = null;
+  let isPageHidden = false;
 
-  // Для админа по умолчанию можно оставить "support", переключатель меняет placeholder
-  if (chatTabs) {
-    sendMode = "support";
-    chatTabs.addEventListener("click", (e) => {
-      const btn = e.target.closest(".chat-widget__tab");
-      if (!btn) return;
-
-      sendMode = btn.dataset.mode;
-      chatTabs.querySelectorAll(".chat-widget__tab").forEach((el) => {
-        el.classList.toggle("chat-widget__tab--active", el === btn);
-      });
-
-      chatInput.placeholder =
-        sendMode === "broadcast"
-          ? "Текст рассылки всем онлайн-пользователям..."
-          : "Напишите сообщение в поддержку...";
-      chatInput.focus();
-    });
-  }
-
-  function renderMessage({ type, author, text, time }, shouldSave = true) {
+  function createMessageNode({ type, author, text, time }) {
     const msgEl = document.createElement("div");
 
     let modifier = "chat-message--support";
@@ -237,16 +220,90 @@ async function initChatWidget() {
     msgEl.appendChild(textEl);
     msgEl.appendChild(metaEl);
 
-    chatBody.appendChild(msgEl);
-    chatBody.scrollTop = chatBody.scrollHeight;
+    return msgEl;
+  }
 
+  function getMsgChannel(msg) {
+    if (msg.channel) return msg.channel;
+    return msg.type === "announcement" ? "broadcast" : "support";
+  }
+
+  function renderFeed() {
+    chatBody.innerHTML = `<div class="chat-widget__date">Сегодня</div>`;
+
+    if (isStaff && sendMode === "broadcast") {
+      chatBody.appendChild(
+        createMessageNode({
+          type: "announcement",
+          author: "📢 Групповая рассылка",
+          text: "Напишите объявление — его увидят все пользователи, которые сейчас онлайн.",
+          time: "Инфо",
+        })
+      );
+    } else {
+      chatBody.appendChild(
+        createMessageNode({
+          type: "support",
+          author: "Служба поддержки",
+          text: isStaff
+            ? "Здесь отображается переписка с поддержкой."
+            : "Здравствуйте! Здесь вы можете написать в поддержку или получить важные объявления.",
+          time: "Сейчас",
+        })
+      );
+    }
+
+    const visibleMessages = isStaff
+      ? chatHistory.filter((msg) => getMsgChannel(msg) === sendMode)
+      : chatHistory;
+
+    visibleMessages.forEach((msg) => {
+      chatBody.appendChild(createMessageNode(msg));
+    });
+
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function syncModeUI() {
+    if (chatTabs) {
+      chatTabs.querySelectorAll(".chat-widget__tab").forEach((el) => {
+        el.classList.toggle("chat-widget__tab--active", el.dataset.mode === sendMode);
+      });
+    }
+    chatInput.placeholder =
+      isStaff && sendMode === "broadcast"
+        ? "Текст рассылки всем онлайн-пользователям..."
+        : "Напишите сообщение в поддержку...";
+    renderFeed();
+  }
+
+  function appendMessage(msg, shouldSave = true) {
+    const item = { channel: getMsgChannel(msg), ...msg };
     if (shouldSave) {
-      saveMessageToHistory({ type, author, text, time });
+      chatHistory.push(item);
+      if (chatHistory.length > 100) chatHistory = chatHistory.slice(-100);
+      saveHistory(chatHistory);
+    }
+
+    if (!isStaff || item.channel === sendMode) {
+      chatBody.appendChild(createMessageNode(item));
+      chatBody.scrollTop = chatBody.scrollHeight;
     }
   }
 
-  const savedHistory = loadHistory();
-  savedHistory.forEach((msg) => renderMessage(msg, false));
+  if (chatTabs) {
+    chatTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chat-widget__tab");
+      if (!btn) return;
+
+      sendMode = btn.dataset.mode;
+      sessionStorage.setItem(STORAGE_MODE_KEY, sendMode);
+      syncModeUI();
+      chatInput.focus();
+    });
+  }
+
+  syncModeUI();
 
   function openChat() {
     widget.classList.add("chat-widget--active");
@@ -279,6 +336,7 @@ async function initChatWidget() {
 
   // 2. Подключаемся к WebSocket
   function connectWebSocket() {
+    if (isPageHidden) return;
     if (
       socket &&
       (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)
@@ -306,24 +364,26 @@ async function initChatWidget() {
       // Групповая рассылка всем онлайн-пользователям от админа/модератора
       if (rawText.startsWith("[РАССЫЛКА ОТ АДМИНА]: ")) {
         const announcementText = rawText.replace("[РАССЫЛКА ОТ АДМИНА]: ", "");
-        renderMessage({
+        if (
+          lastOwnBroadcast &&
+          lastOwnBroadcast.text === announcementText &&
+          Date.now() - lastOwnBroadcast.ts < 5000
+        ) {
+          lastOwnBroadcast = null;
+          return;
+        }
+        appendMessage({
+          channel: "broadcast",
           type: "announcement",
           author: "📢 Объявление от администратора",
           text: announcementText,
           time: formatTime(),
         });
       } else if (rawText.startsWith("[Техподдержка] ")) {
-        const parts = rawText.replace("[Техподдержка] ", "").split(": ");
-        const author = parts[0] || "Пользователь";
-        const displayText = parts.slice(1).join(": ") || rawText;
-        renderMessage({
-          type: "support",
-          author,
-          text: displayText,
-          time: formatTime(),
-        });
+        return;
       } else {
-        renderMessage({
+        appendMessage({
+          channel: "support",
           type: "support",
           author: "Служба поддержки",
           text: rawText,
@@ -339,12 +399,14 @@ async function initChatWidget() {
     });
 
     socket.addEventListener("close", () => {
+      if (isPageHidden) return;
       setStatus("offline", "Не в сети");
       clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(connectWebSocket, 3000);
     });
 
     socket.addEventListener("error", (error) => {
+      if (isPageHidden) return;
       setStatus("offline", "Ошибка связи");
       clientLogger.error("Ошибка WebSocket в чате", error);
     });
@@ -352,14 +414,32 @@ async function initChatWidget() {
 
   connectWebSocket();
 
+  window.addEventListener("pagehide", () => {
+    isPageHidden = true;
+    clearTimeout(reconnectTimer);
+    if (socket) {
+      const oldSocket = socket;
+      socket = null;
+      oldSocket.close();
+    }
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    isPageHidden = false;
+    if (event.persisted) {
+      connectWebSocket();
+    }
+  });
+
   // 3. Отправка сообщения
   function sendMessage() {
     const text = chatInput.value.trim();
     if (!text) return;
 
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      renderMessage(
+      appendMessage(
         {
+          channel: sendMode,
           type: "support",
           author: "Система",
           text: "Нет соединения с сервером. Пытаемся переподключиться...",
@@ -375,7 +455,8 @@ async function initChatWidget() {
     if (text.startsWith("!")) {
       socket.send(text);
       if (!text.startsWith("!broadcast ")) {
-        renderMessage({
+        appendMessage({
+          channel: "support",
           type: "mine",
           author: currentUser.username,
           text,
@@ -383,11 +464,19 @@ async function initChatWidget() {
         });
       }
     } else if (sendMode === "broadcast" && isStaff) {
-      // Бэкенд вернёт "[РАССЫЛКА ОТ АДМИНА]: ..." всем онлайн-пользователям, включая отправителя
+      lastOwnBroadcast = { text, ts: Date.now() };
       socket.send(`!broadcast ${text}`);
+      appendMessage({
+        channel: "broadcast",
+        type: "announcement",
+        author: "📢 Объявление от администратора",
+        text,
+        time: formatTime(),
+      });
     } else {
       socket.send(`!support ${text}`);
-      renderMessage({
+      appendMessage({
+        channel: "support",
         type: "mine",
         author: currentUser.username,
         text,
@@ -409,6 +498,7 @@ if (document.readyState === "loading") {
 } else {
   initChatWidget();
 }
+
 // Переход на страницу рецепта при клике на любое место карточки .recipe-card
 document.addEventListener("click", (event) => {
   const card = event.target.closest(".recipe-card");
