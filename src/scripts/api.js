@@ -4,10 +4,11 @@ export function getToken() {
     return localStorage.getItem("access_token");
 }
 
-// fetch к бэку: сам подставляет адрес API и токен (если пользователь вошёл)
 export function apiFetch(path, options = {}) {
     const headers = { ...(options.headers || {}) };
     const token = getToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
+    if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+    }
     return fetch(`${API_URL}${path}`, { ...options, headers });
 }

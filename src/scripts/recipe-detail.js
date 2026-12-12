@@ -1,3 +1,6 @@
+import { canManageRecipe, deleteRecipeRequest, getCurrentSessionUser, updateRecipeRequest } from "./recipe-actions.js";
+
+const API_URL = "http://127.0.0.1:8000";
 import { API_URL, apiFetch, getToken } from "./api.js";
 
 function resolveMediaUrl(url) {
@@ -23,6 +26,35 @@ async function loadRecipeDetail() {
     const recipeId = urlParams.get("id") || "1";
 
     try {
+        const token = localStorage.getItem("access_token");
+        const response = await fetch(`${API_URL}/recipes/${recipeId}`, {
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (!response.ok) throw new Error("Рецепт не найден");
+
+        const recipe = await response.json();
+
+        const breadcrumbLast = document.querySelector(".breadcrumbs > span:last-child");
+        if (breadcrumbLast) {
+            breadcrumbLast.textContent = recipe.title;
+        }
+
+        const titleEl = document.querySelector(".recipe-detail__title");
+        if (titleEl) titleEl.textContent = recipe.title;
+
+        const leadEl = document.querySelector(".recipe-detail__lead");
+        if (leadEl) leadEl.textContent = recipe.description || "Описание отсутствует";
+
+        const coverImg = document.querySelector(".recipe-detail__cover img");
+        if (coverImg && recipe.image_url) {
+            coverImg.src = recipe.image_url.startsWith("http")
+                ? recipe.image_url
+                : `${API_URL}${recipe.image_url}`;
+        }
+
+        const authorName = document.querySelector(".recipe-detail__author-name");
+        if (authorName) {
+            authorName.textContent = recipe.author && recipe.author.username ? recipe.author.username : "Пользователь";
         const [recipeRes, currentUser] = await Promise.all([
             apiFetch(`/recipes/${recipeId}`),
             fetchCurrentUser(),
@@ -80,8 +112,8 @@ async function loadRecipeDetail() {
             const formattedTime = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
             recipeDateEl.textContent = `Опубликовано: ${formattedDate} в ${formattedTime}`;
         }
-        
-        const badgeCategory = document.querySelector('.recipe-detail__main > .badge');
+
+        const badgeCategory = document.querySelector(".recipe-detail__main > .badge");
         if (badgeCategory) {
             badgeCategory.textContent = recipe.category?.name || "Без категории";
         }

@@ -1,7 +1,6 @@
 import { apiFetch } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons, esc } from "./cards.js";
 
-// dictionaries.router подключён без prefix, поэтому путь именно такой
 const CATEGORIES_PATH = "/categories";
 const PAGE_LIMIT = 50;
 
@@ -20,13 +19,13 @@ const els = {
 let requestCounter = 0;
 
 function plural(n, one, few, many) {
-    const m10 = n % 10, m100 = n % 100;
+    const m10 = n % 10;
+    const m100 = n % 100;
     if (m10 === 1 && m100 !== 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
     return many;
 }
 
-// Собираем значения всех фильтров в параметры запроса
 function collectParams() {
     const params = new URLSearchParams();
 
@@ -38,18 +37,26 @@ function collectParams() {
 
     const times = [...document.querySelectorAll("input[data-time]:checked")];
     if (times.length) {
-        const min = Math.min(...times.map((t) => Number(t.dataset.min || 0)));
-        if (min > 0) params.set("min_cooking_time", String(min));
-        // если выбран диапазон без верхней границы («Более 60»), max не передаём
-        if (times.every((t) => t.dataset.max)) {
-            params.set("max_cooking_time", String(Math.max(...times.map((t) => Number(t.dataset.max)))));
+        const mins = times.map((t) => Number(t.dataset.min)).filter((n) => !Number.isNaN(n));
+        const maxes = times.map((t) => Number(t.dataset.max)).filter((n) => !Number.isNaN(n));
+
+        if (mins.length) {
+            const minVal = Math.min(...mins);
+            if (minVal > 0) params.set("min_cooking_time", String(minVal));
+        }
+
+        // Передаём max_cooking_time только если у всех выбранных интервалов задан data-max
+        if (times.every((t) => t.dataset.max !== undefined && t.dataset.max !== "") && maxes.length) {
+            params.set("max_cooking_time", String(Math.max(...maxes)));
         }
     }
 
     document.querySelectorAll("input[data-allergen]:checked")
         .forEach((cb) => params.append("exclude_allergens", cb.dataset.allergen));
 
-    if (els.sort && els.sort.value) params.set("sort", els.sort.value);
+    if (els.sort && els.sort.value) {
+        params.set("sort", els.sort.value);
+    }
     params.set("limit", String(PAGE_LIMIT));
     return params;
 }
@@ -76,9 +83,11 @@ async function loadRecipes() {
 
     try {
         const response = await apiFetch(`/recipes/?${params.toString()}`);
-        if (!response.ok) throw new Error(`Ошибка ${response.status}`);
+        if (!response.ok) {
+            throw new Error(`Ошибка ${response.status}`);
+        }
         const recipes = await response.json();
-        if (current !== requestCounter) return; // пришёл устаревший ответ
+        if (current !== requestCounter) return;
 
         els.container.innerHTML = recipes.length
             ? recipes.map((r) => renderRecipeCard(r)).join("")
@@ -110,13 +119,15 @@ async function loadCategories(preselected) {
 
 function debounce(fn, ms) {
     let timer;
-    return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+    };
 }
 
 async function init() {
     bindFavoriteButtons(els.container);
 
-    // Поддержка ссылок вида catalog.html?search=борщ&category_id=2
     const urlParams = new URLSearchParams(window.location.search);
     if (els.search) els.search.value = urlParams.get("search") || "";
 
@@ -124,14 +135,23 @@ async function init() {
 
     if (els.search) {
         els.search.addEventListener("input", debounce(loadRecipes, 300));
-        els.search.addEventListener("keydown", (e) => { if (e.key === "Enter") loadRecipes(); });
+        els.search.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") loadRecipes();
+        });
     }
-    if (els.searchBtn) els.searchBtn.addEventListener("click", loadRecipes);
-    if (els.filters) els.filters.addEventListener("change", loadRecipes);
+    if (els.searchBtn) {
+        els.searchBtn.addEventListener("click", loadRecipes);
+    }
+    if (els.filters) {
+        els.filters.addEventListener("change", loadRecipes);
+    }
 
     if (els.reset) {
         els.reset.addEventListener("click", () => {
-            document.querySelectorAll(".filters input[type=checkbox]").forEach((cb) => { cb.checked = false; });
+            document.querySelectorAll(".filters input[type=checkbox]").forEach((cb) => {
+                cb.checked = false;
+            });
+            if (els.search) els.search.value = "";
             if (els.sort) els.sort.selectedIndex = 0;
             loadRecipes();
         });
