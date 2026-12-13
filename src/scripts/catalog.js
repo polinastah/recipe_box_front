@@ -7,8 +7,12 @@ const PAGE_LIMIT = 50;
 const els = {
     container: document.getElementById("catalog-recipe-container"),
     search: document.getElementById("catalog-search"),
+    headerSearch: document.getElementById("header-search"),
     searchBtn: document.querySelector(".catalog__search-btn"),
     categories: document.getElementById("filter-categories"),
+    author: document.getElementById("filter-author") || document.getElementById("author-search"),
+    dateFrom: document.getElementById("filter-date-from") || document.getElementById("date-from"),
+    dateTo: document.getElementById("filter-date-to") || document.getElementById("date-to"),
     sort: document.getElementById("sort-select"),
     reset: document.querySelector(".filters__reset"),
     filters: document.querySelector(".filters"),
@@ -17,6 +21,16 @@ const els = {
 };
 
 let requestCounter = 0;
+
+function syncSearchUrl(searchValue) {
+    const url = new URL(window.location.href);
+    if (searchValue) {
+        url.searchParams.set("search", searchValue);
+    } else {
+        url.searchParams.delete("search");
+    }
+    window.history.replaceState({}, "", url);
+}
 
 function plural(n, one, few, many) {
     const m10 = n % 10;
@@ -34,6 +48,25 @@ function collectParams() {
 
     document.querySelectorAll("#filter-categories input:checked")
         .forEach((cb) => params.append("category_id", cb.value));
+
+    const authorVal = els.author ? els.author.value.trim() : "";
+    if (authorVal) {
+        if (/^\d+$/.test(authorVal)) {
+            params.set("author_id", authorVal);
+        } else {
+            params.set("author_name", authorVal);
+        }
+    }
+
+    const dateFromVal = els.dateFrom ? els.dateFrom.value.trim() : "";
+    if (dateFromVal) {
+        params.set("date_from", `${dateFromVal}T00:00:00`);
+    }
+
+    const dateToVal = els.dateTo ? els.dateTo.value.trim() : "";
+    if (dateToVal) {
+        params.set("date_to", `${dateToVal}T23:59:59`);
+    }
 
     const times = [...document.querySelectorAll("input[data-time]:checked")];
     if (times.length) {
@@ -61,6 +94,16 @@ function collectParams() {
     return params;
 }
 
+function getActiveFiltersCount() {
+    let active = document.querySelectorAll(
+        "#filter-categories input:checked, input[data-time]:checked, input[data-allergen]:checked"
+    ).length;
+    if (els.author && els.author.value.trim()) active += 1;
+    if (els.dateFrom && els.dateFrom.value.trim()) active += 1;
+    if (els.dateTo && els.dateTo.value.trim()) active += 1;
+    return active;
+}
+
 function updateSummary(count, search) {
     if (els.count) {
         const word = plural(count, "рецепт", "рецепта", "рецептов");
@@ -69,11 +112,33 @@ function updateSummary(count, search) {
             : `Найдено ${count} ${word}`;
     }
     if (els.info) {
-        const active = document.querySelectorAll(
-            "#filter-categories input:checked, input[data-time]:checked, input[data-allergen]:checked"
-        ).length;
+        const active = getActiveFiltersCount();
         els.info.textContent = active ? `Выбрано фильтров: ${active}.` : "Фильтры не выбраны.";
     }
+}
+
+function renderEmptyState(search) {
+    const safeQuery = search ? ` по запросу «${esc(search)}»` : "";
+    return `
+        <div role="status" aria-live="polite" style="width:100%; padding:28px; border-radius:12px; background:#FFF8F2; border:1px solid #E8DED5; text-align:center; color:#2B1F1A;">
+            <p style="font-size:16px; font-weight:600; margin:0 0 8px;">Ничего не найдено${safeQuery}</p>
+            <p style="font-size:14px; color:#8A7B72; margin:0 0 16px;">Попробуйте изменить поисковый запрос, дату, автора или сбросить фильтры.</p>
+            <button type="button" id="empty-reset-btn" class="header__btn" style="cursor:pointer;">Сбросить фильтры</button>
+        </div>
+    `;
+}
+
+function resetAllFilters() {
+    document.querySelectorAll(".filters input[type=checkbox]").forEach((cb) => {
+        cb.checked = false;
+    });
+    if (els.search) els.search.value = "";
+    if (els.headerSearch) els.headerSearch.value = "";
+    if (els.author) els.author.value = "";
+    if (els.dateFrom) els.dateFrom.value = "";
+    if (els.dateTo) els.dateTo.value = "";
+    if (els.sort) els.sort.selectedIndex = 0;
+    loadRecipes();
 }
 
 async function loadRecipes() {
@@ -89,13 +154,21 @@ async function loadRecipes() {
         const recipes = await response.json();
         if (current !== requestCounter) return;
 
-        els.container.innerHTML = recipes.length
-            ? recipes.map((r) => renderRecipeCard(r)).join("")
-            : `<p style="color:#8A7B72;">Ничего не найдено. Попробуйте изменить запрос или фильтры.</p>`;
-        updateSummary(recipes.length, params.get("search") || "");
+        const searchQuery = params.get("search") || "";
+        syncSearchUrl(searchQuery);
+        if (recipes.length) {
+            els.container.innerHTML = recipes.map((r) => renderRecipeCard(r)).join("");
+        } else {
+            els.container.innerHTML = renderEmptyState(searchQuery);
+            const emptyResetBtn = document.getElementById("empty-reset-btn");
+            if (emptyResetBtn) {
+                emptyResetBtn.addEventListener("click", resetAllFilters);
+            }
+        }
+        updateSummary(recipes.length, searchQuery);
     } catch (error) {
         console.error("Ошибка загрузки рецептов:", error);
-        els.container.innerHTML = `<p style="color:#c0392b;">Не удалось загрузить рецепты.</p>`;
+        els.container.innerHTML = `<p role="alert" style="color:#c0392b;">Не удалось загрузить рецепты. Попробуйте обновить страницу.</p>`;
     }
 }
 
@@ -130,14 +203,36 @@ async function init() {
 
     const urlParams = new URLSearchParams(window.location.search);
     if (els.search) els.search.value = urlParams.get("search") || "";
+    if (els.headerSearch) els.headerSearch.value = urlParams.get("search") || "";
+    if (els.author) els.author.value = urlParams.get("author_name") || urlParams.get("author_id") || "";
+    if (els.dateFrom) els.dateFrom.value = urlParams.get("date_from") || "";
+    if (els.dateTo) els.dateTo.value = urlParams.get("date_to") || "";
 
     await loadCategories(urlParams.getAll("category_id"));
 
     if (els.search) {
-        els.search.addEventListener("input", debounce(loadRecipes, 300));
+        els.search.addEventListener("input", debounce(() => {
+            if (els.headerSearch) els.headerSearch.value = els.search.value;
+            loadRecipes();
+        }, 300));
         els.search.addEventListener("keydown", (e) => {
             if (e.key === "Enter") loadRecipes();
         });
+    }
+    if (els.headerSearch) {
+        els.headerSearch.addEventListener("input", debounce(() => {
+            if (els.search) els.search.value = els.headerSearch.value;
+            loadRecipes();
+        }, 300));
+    }
+    if (els.author) {
+        els.author.addEventListener("input", debounce(loadRecipes, 300));
+    }
+    if (els.dateFrom) {
+        els.dateFrom.addEventListener("change", loadRecipes);
+    }
+    if (els.dateTo) {
+        els.dateTo.addEventListener("change", loadRecipes);
     }
     if (els.searchBtn) {
         els.searchBtn.addEventListener("click", loadRecipes);
@@ -145,16 +240,8 @@ async function init() {
     if (els.filters) {
         els.filters.addEventListener("change", loadRecipes);
     }
-
     if (els.reset) {
-        els.reset.addEventListener("click", () => {
-            document.querySelectorAll(".filters input[type=checkbox]").forEach((cb) => {
-                cb.checked = false;
-            });
-            if (els.search) els.search.value = "";
-            if (els.sort) els.sort.selectedIndex = 0;
-            loadRecipes();
-        });
+        els.reset.addEventListener("click", resetAllFilters);
     }
 
     loadRecipes();
