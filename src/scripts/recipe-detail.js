@@ -1,6 +1,3 @@
-import { canManageRecipe, deleteRecipeRequest, getCurrentSessionUser, updateRecipeRequest } from "./recipe-actions.js";
-
-const API_URL = "http://127.0.0.1:8000";
 import { API_URL, apiFetch, getToken } from "./api.js";
 
 function resolveMediaUrl(url) {
@@ -26,35 +23,6 @@ async function loadRecipeDetail() {
     const recipeId = urlParams.get("id") || "1";
 
     try {
-        const token = localStorage.getItem("access_token");
-        const response = await fetch(`${API_URL}/recipes/${recipeId}`, {
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        if (!response.ok) throw new Error("Рецепт не найден");
-
-        const recipe = await response.json();
-
-        const breadcrumbLast = document.querySelector(".breadcrumbs > span:last-child");
-        if (breadcrumbLast) {
-            breadcrumbLast.textContent = recipe.title;
-        }
-
-        const titleEl = document.querySelector(".recipe-detail__title");
-        if (titleEl) titleEl.textContent = recipe.title;
-
-        const leadEl = document.querySelector(".recipe-detail__lead");
-        if (leadEl) leadEl.textContent = recipe.description || "Описание отсутствует";
-
-        const coverImg = document.querySelector(".recipe-detail__cover img");
-        if (coverImg && recipe.image_url) {
-            coverImg.src = recipe.image_url.startsWith("http")
-                ? recipe.image_url
-                : `${API_URL}${recipe.image_url}`;
-        }
-
-        const authorName = document.querySelector(".recipe-detail__author-name");
-        if (authorName) {
-            authorName.textContent = recipe.author && recipe.author.username ? recipe.author.username : "Пользователь";
         const [recipeRes, currentUser] = await Promise.all([
             apiFetch(`/recipes/${recipeId}`),
             fetchCurrentUser(),
@@ -62,9 +30,12 @@ async function loadRecipeDetail() {
 
         if (!recipeRes.ok) {
             if (recipeRes.status === 403) {
-                document.querySelector(".recipe-detail__title").textContent = "Это приватный рецепт";
-                document.querySelector(".recipe-detail__lead").textContent =
-                    "Доступ к этому рецепту есть только у его автора.";
+                const titleEl = document.querySelector(".recipe-detail__title");
+                const leadEl = document.querySelector(".recipe-detail__lead");
+                if (titleEl) titleEl.textContent = "Это приватный рецепт";
+                if (leadEl) {
+                    leadEl.textContent = "Доступ к этому рецепту есть только у его автора.";
+                }
             }
             return;
         }
@@ -78,18 +49,17 @@ async function loadRecipeDetail() {
         if (breadcrumbLast) breadcrumbLast.textContent = recipe.title;
 
         // Заголовок и описание
-        document.querySelector(".recipe-detail__title").textContent = recipe.title;
-        document.querySelector(".recipe-detail__lead").textContent =
-            recipe.description || "Описание отсутствует";
+        const titleEl = document.querySelector(".recipe-detail__title");
+        const leadEl = document.querySelector(".recipe-detail__lead");
+        if (titleEl) titleEl.textContent = recipe.title;
+        if (leadEl) leadEl.textContent = recipe.description || "Описание отсутствует";
         document.title = `${recipe.title} — Сборник рецептов`;
 
         // Фото рецепта
         const coverImg = document.querySelector(".recipe-detail__cover img");
-        if (coverImg) {
-            if (recipe.image_url) {
-                coverImg.src = resolveMediaUrl(recipe.image_url);
-                coverImg.alt = recipe.title;
-            }
+        if (coverImg && recipe.image_url) {
+            coverImg.src = resolveMediaUrl(recipe.image_url);
+            coverImg.alt = recipe.title;
         }
 
         // Автор рецепта
@@ -105,11 +75,18 @@ async function loadRecipeDetail() {
                 : DEFAULT_AVATAR;
         }
 
-        const recipeDateEl = document.getElementById('recipe-date');
+        const recipeDateEl = document.getElementById("recipe-date");
         if (recipeDateEl && recipe.created_at) {
             const date = new Date(recipe.created_at);
-            const formattedDate = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-            const formattedTime = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const formattedDate = date.toLocaleDateString("ru-RU", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+            });
+            const formattedTime = date.toLocaleTimeString("ru-RU", {
+                hour: "2-digit",
+                minute: "2-digit",
+            });
             recipeDateEl.textContent = `Опубликовано: ${formattedDate} в ${formattedTime}`;
         }
 
@@ -167,15 +144,15 @@ async function loadRecipeDetail() {
                 const contentEl = document.createElement("div");
                 contentEl.className = "recipe-step__content";
 
-                const titleEl = document.createElement("h3");
-                titleEl.className = "recipe-step__title";
-                titleEl.textContent = `Шаг ${step.step_number}`;
+                const stepTitleEl = document.createElement("h3");
+                stepTitleEl.className = "recipe-step__title";
+                stepTitleEl.textContent = `Шаг ${step.step_number}`;
 
                 const textEl = document.createElement("p");
                 textEl.className = "recipe-step__text";
                 textEl.textContent = cleanText;
 
-                contentEl.appendChild(titleEl);
+                contentEl.appendChild(stepTitleEl);
                 contentEl.appendChild(textEl);
                 stepEl.appendChild(contentEl);
                 stepsContainer.appendChild(stepEl);
@@ -234,7 +211,7 @@ async function loadRecipeDetail() {
                             copyBtn.disabled = false;
                             alert(data.detail || `Ошибка ${res.status}: не удалось добавить в Мои рецепты`);
                         }
-                    } catch (err) {
+                    } catch {
                         copyBtn.disabled = false;
                         alert("Не удалось связаться с сервером");
                     }

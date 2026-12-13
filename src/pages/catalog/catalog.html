@@ -45,15 +45,15 @@
 
       <div class="catalog__head">
         <h1>Каталог рецептов</h1>
-        <p>Найдите блюдо по вкусу, времени и вашим ограничениям.</p>
+        <p>Найдите блюдо по вкусу, времени, автору, дате и вашим ограничениям.</p>
       </div>
 
       <div class="catalog__search">
         <div class="catalog__search-field">
-          <label for="catalog-search">Название или ингредиент</label>
-          <input type="text" id="catalog-search" placeholder="Например, борщ" />
+          <label for="catalog-search">Название, описание, ингредиент или шаг</label>
+          <input type="text" id="catalog-search" placeholder="Например, борщ или киноа" />
         </div>
-        <button class="catalog__search-btn">Найти рецепты</button>
+        <button type="button" class="catalog__search-btn">Найти рецепты</button>
       </div>
 
       <div class="catalog__body">
@@ -62,12 +62,29 @@
         <aside class="filters">
           <div class="filters__head">
             <h3>Фильтры</h3>
-            <button class="filters__reset">Сбросить</button>
+            <button type="button" class="filters__reset">Сбросить</button>
           </div>
 
           <div class="filters__group">
             <h4>Категория</h4>
             <div id="filter-categories"></div>
+          </div>
+
+          <div class="filters__group">
+            <h4>Автор</h4>
+            <input type="text" id="filter-author" placeholder="Имя или ID автора" aria-label="Фильтр по автору" style="width: 100%; padding: 8px 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+          </div>
+
+          <div class="filters__group">
+            <h4>Дата публикации</h4>
+            <label style="display: block; font-size: 13px; margin-bottom: 6px;">
+              От:
+              <input type="date" id="filter-date-from" aria-label="Дата публикации с" style="width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+            </label>
+            <label style="display: block; font-size: 13px;">
+              До:
+              <input type="date" id="filter-date-to" aria-label="Дата публикации по" style="width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+            </label>
           </div>
 
           <div class="filters__group">
@@ -89,8 +106,10 @@
             <h4>Сортировка</h4>
             <select class="filters__select" id="sort-select" aria-label="Сортировка рецептов">
               <option value="popular">По популярности</option>
-              <option value="time">По времени</option>
-              <option value="new">По новизне</option>
+              <option value="new">Сначала новые</option>
+              <option value="date_asc">Сначала старые</option>
+              <option value="time">По времени приготовления</option>
+              <option value="title">По названию (А–Я)</option>
             </select>
           </div>
 
