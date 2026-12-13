@@ -1,4 +1,4 @@
-import {API_URL, apiFetch, getToken } from "./api.js";
+import { API_URL, apiFetch, getToken } from "./api.js";
 
 const PLACEHOLDER = "https://via.placeholder.com/600x400?text=No+Image";
 const LOGIN_URL = "/src/pages/login/login.html";
@@ -16,6 +16,9 @@ export function esc(value) {
 
 export function renderRecipeCard(recipe, { style = "", showDescription = false } = {}) {
     const fav = Boolean(recipe.is_favorite);
+    const sharedBadge = recipe._sharedWithMe ? " · 📩 Доступ по приглашению" : "";
+    const privateBadge = !recipe._sharedWithMe && recipe.is_private ? " · 🔒 Приватный" : "";
+
     return `
         <article class="recipe-card" ${style ? `style="${style}"` : ""}>
             <div class="recipe-card__image">
@@ -25,7 +28,7 @@ export function renderRecipeCard(recipe, { style = "", showDescription = false }
                         aria-label="${fav ? "Убрать из избранного" : "В избранное"}">${fav ? "❤️" : "🤍"}</button>
             </div>
             <div class="recipe-card__body">
-                <span class="recipe-card__category">${esc(recipe.category ? recipe.category.name : "Без категории")}${recipe.is_private ? " · 🔒 Приватный" : ""}</span>
+                <span class="recipe-card__category">${esc(recipe.category ? recipe.category.name : "Без категории")}${privateBadge}${sharedBadge}</span>
                 <h3 class="recipe-card__title">
                     <a href="/src/pages/recipe/recipe.html?id=${recipe.id}" class="recipe-card__title-link">${esc(recipe.title)}</a>
                 </h3>
@@ -39,8 +42,6 @@ export function renderRecipeCard(recipe, { style = "", showDescription = false }
     `;
 }
 
-// Один раз вешаем обработчик на контейнер: работает и для карточек, которые отрисуются позже.
-// onChange(recipeId, isFavorite, button) вызывается после успешного ответа сервера.
 export function bindFavoriteButtons(container, onChange) {
     if (!container) return;
 
