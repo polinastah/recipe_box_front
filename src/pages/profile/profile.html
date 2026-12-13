@@ -135,7 +135,7 @@
 
           </div>
 
-          <!-- Избранное / Мои рецепты -->
+          <!-- Избранное / Мои рецепты / Опубликованные -->
           <div class="profile__tabs">
             <div class="profile__tabs-list">
               <button type="button" class="profile__tab profile__tab--active" id="tab-favorites">
@@ -143,6 +143,9 @@
               </button>
               <button type="button" class="profile__tab" id="tab-my-recipes">
                 Мои рецепты <span id="my-recipes-count">0</span>
+              </button>
+              <button type="button" class="profile__tab" id="tab-published">
+                Опубликованные <span id="published-count">0</span>
               </button>
             </div>
             <a href="/src/pages/recipe/add-recipe.html" class="profile__add-btn" style="text-decoration: none;">+ Добавить рецепт</a>
@@ -153,10 +156,11 @@
           <!-- Избранное -->
           <div class="profile__recipes" id="favorites-container"></div>
 
-          <!-- Мои рецепты (приватные и созданные) -->
+          <!-- Мои рецепты (личные приватные) -->
           <div class="profile__recipes" id="my-recipes-container" style="display: none;"></div>
 
-        </div>
+          <!-- Опубликованные (общедоступные рецепты автора из каталога) -->
+          <div class="profile__recipes" id="published-container" style="display: none;"></div>
       </div>
     </div>
   </main>
@@ -180,8 +184,6 @@
         <div class="footer__column">
           <h4>Полезное</h4>
           <ul>
-            <li><a href="#">Советы шеф-поваров</a></li>
-            <li><a href="#">Кулинарная таблица</a></li>
             <li><a href="#">Контакты</a></li>
           </ul>
         </div>

@@ -34,7 +34,7 @@ async function loadRecipeDetail() {
                 const leadEl = document.querySelector(".recipe-detail__lead");
                 if (titleEl) titleEl.textContent = "Это приватный рецепт";
                 if (leadEl) {
-                    leadEl.textContent = "Доступ к этому рецепту есть только у его автора.";
+                    leadEl.textContent = "Доступ к этому рецепту есть только у его автора и приглашённых пользователей.";
                 }
             }
             return;
@@ -75,6 +75,15 @@ async function loadRecipeDetail() {
                 : DEFAULT_AVATAR;
         }
 
+        const authorBlock = document.querySelector(".recipe-detail__author");
+        if (authorBlock && recipe.author_id) {
+            authorBlock.style.cursor = "pointer";
+            authorBlock.title = "Посмотреть опубликованные рецепты автора";
+            authorBlock.addEventListener("click", () => {
+                window.location.href = `/src/pages/profile/profile.html?user_id=${recipe.author_id}`;
+            });
+        }
+
         const recipeDateEl = document.getElementById("recipe-date");
         if (recipeDateEl && recipe.created_at) {
             const date = new Date(recipe.created_at);
@@ -110,7 +119,7 @@ async function loadRecipeDetail() {
             }
         }
 
-        // Ингредиенты (с реальными единицами измерения)
+        // Ингредиенты
         const ingredientsList = document.querySelector(".recipe-ingredients-card__list");
         if (ingredientsList && recipe.ingredients) {
             ingredientsList.innerHTML = recipe.ingredients.length
@@ -132,7 +141,7 @@ async function loadRecipeDetail() {
                 : `<li style="color:#8A7B72; font-size:14px;">Ингредиенты не указаны</li>`;
         }
 
-        // Шаги приготовления (только "Шаг 1", без дублирующейся цифры)
+        // Шаги приготовления (только "Шаг 1", без дубля цифр)
         const stepsContainer = document.querySelector(".recipe-steps");
         if (stepsContainer && recipe.steps) {
             stepsContainer.querySelectorAll(".recipe-step").forEach((el) => el.remove());
@@ -159,7 +168,7 @@ async function loadRecipeDetail() {
             });
         }
 
-        // Кнопки действий в сайдбаре (Избранное, В мои рецепты, Изменить, Удалить)
+        // Кнопки действий в сайдбаре (Избранное, В мои рецепты, Изменить, Удалить, Доступ по email)
         const sidebarCard = document.querySelector(".recipe-ingredients-card");
         if (sidebarCard) {
             const favBtn = sidebarCard.querySelector("button.header__btn");
@@ -240,6 +249,115 @@ async function loadRecipeDetail() {
                     }
                 });
                 controls.appendChild(delBtn);
+
+                if (recipe.is_private) {
+                    const accessBox = document.createElement("div");
+                    accessBox.className = "recipe-access";
+                    accessBox.innerHTML = `
+                        <h4 class="recipe-access__title">👥 Доступ по email</h4>
+                        <p class="recipe-access__hint">Укажите один или несколько email через запятую:</p>
+                        <div class="recipe-access__form">
+                            <input type="text" class="recipe-access__input" id="access-email-input" placeholder="user1@mail.ru, user2@mail.ru" />
+                            <button type="button" class="recipe-access__btn" id="access-grant-btn">Открыть</button>
+                        </div>
+                        <small class="recipe-access__status" id="access-status"></small>
+                        <ul class="recipe-access__list" id="access-users-list"></ul>
+                    `;
+                    controls.appendChild(accessBox);
+
+                    const emailInput = accessBox.querySelector("#access-email-input");
+                    const grantBtn = accessBox.querySelector("#access-grant-btn");
+                    const accessStatus = accessBox.querySelector("#access-status");
+                    const accessListEl = accessBox.querySelector("#access-users-list");
+
+                    async function refreshAccessList() {
+                        const aRes = await apiFetch(`/recipes/${recipe.id}/access`);
+                        if (!aRes.ok) return;
+                        const users = await aRes.json();
+
+                        accessListEl.innerHTML = "";
+                        if (!users.length) {
+                            const emptyLi = document.createElement("li");
+                            emptyLi.className = "recipe-access__empty";
+                            emptyLi.textContent = "Доступ никому не выдан";
+                            accessListEl.appendChild(emptyLi);
+                            return;
+                        }
+
+                        users.forEach((u) => {
+                            const li = document.createElement("li");
+                            li.className = "recipe-access__item";
+
+                            const span = document.createElement("span");
+                            const strong = document.createElement("strong");
+                            strong.textContent = u.username;
+                            span.appendChild(strong);
+                            span.appendChild(document.createTextNode(` (${u.email})`));
+
+                            const revokeBtn = document.createElement("button");
+                            revokeBtn.type = "button";
+                            revokeBtn.className = "recipe-access__revoke";
+                            revokeBtn.dataset.userId = String(u.user_id);
+                            revokeBtn.title = "Отозвать доступ";
+                            revokeBtn.textContent = "✕";
+
+                            li.appendChild(span);
+                            li.appendChild(revokeBtn);
+                            accessListEl.appendChild(li);
+                        });
+                    }
+
+                    accessListEl.addEventListener("click", async (e) => {
+                        const btn = e.target.closest(".recipe-access__revoke");
+                        if (!btn) return;
+                        const uid = btn.dataset.userId;
+                        const dRes = await apiFetch(`/recipes/${recipe.id}/access/${uid}`, {
+                            method: "DELETE",
+                        });
+                        if (dRes.ok || dRes.status === 204) {
+                            refreshAccessList();
+                        }
+                    });
+
+                    grantBtn.addEventListener("click", async () => {
+                        const emails = emailInput.value
+                            .split(/[,;\s]+/)
+                            .map((s) => s.trim())
+                            .filter(Boolean);
+
+                        if (!emails.length) {
+                            accessStatus.textContent = "Введите хотя бы один email.";
+                            accessStatus.style.color = "#b83232";
+                            return;
+                        }
+
+                        grantBtn.disabled = true;
+                        try {
+                            const gRes = await apiFetch(`/recipes/${recipe.id}/access`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ emails }),
+                            });
+                            const data = await gRes.json().catch(() => ({}));
+                            if (!gRes.ok) {
+                                accessStatus.textContent = data.detail || "Ошибка выдачи доступа.";
+                                accessStatus.style.color = "#b83232";
+                            } else {
+                                const msgParts = [];
+                                if (data.granted?.length) msgParts.push(`Открыто: ${data.granted.join(", ")}`);
+                                if (data.not_found?.length) msgParts.push(`Не найдены: ${data.not_found.join(", ")}`);
+                                accessStatus.textContent = msgParts.join(" · ") || "Готово";
+                                accessStatus.style.color = data.not_found?.length ? "#b83232" : "#2e6b34";
+                                if (data.granted?.length) emailInput.value = "";
+                                refreshAccessList();
+                            }
+                        } finally {
+                            grantBtn.disabled = false;
+                        }
+                    });
+
+                    refreshAccessList();
+                }
             }
 
             sidebarCard.appendChild(controls);

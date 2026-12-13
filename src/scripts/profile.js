@@ -247,27 +247,79 @@ if (changeEmailBtn) {
 }
 
 async function loadUserProfile() {
+    const viewUserId = new URLSearchParams(window.location.search).get("user_id");
     const token = localStorage.getItem("access_token");
-    if (!token) {
+
+    let currentUser = null;
+    if (token) {
+        try {
+            const res = await fetch(`${API_URL}/auth/me`, {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.ok) {
+                currentUser = await res.json();
+            }
+        } catch (err) {
+            console.warn("Не удалось проверить текущего пользователя:", err);
+        }
+    }
+
+    const isViewingOther =
+        viewUserId && (!currentUser || Number(viewUserId) !== Number(currentUser.id));
+
+    if (isViewingOther) {
+        // Режим просмотра чужого публичного профиля: скрываем всё личное
+        const formCard = document.querySelector(".profile__form-card");
+        const limitsBox = document.querySelector(".profile__limits");
+        const emailDisplay = document.querySelector(".profile__email");
+        const tabFav = document.getElementById("tab-favorites");
+        const tabMy = document.getElementById("tab-my-recipes");
+        const addBtn = document.querySelector(".profile__tabs .profile__add-btn");
+
+        if (formCard) formCard.style.display = "none";
+        if (limitsBox) limitsBox.style.display = "none";
+        if (emailDisplay) emailDisplay.style.display = "none";
+        if (uploadAvatarBtn) uploadAvatarBtn.style.display = "none";
+        if (logoutBtn) logoutBtn.style.display = "none";
+        if (tabFav) tabFav.style.display = "none";
+        if (tabMy) tabMy.style.display = "none";
+        if (addBtn) addBtn.style.display = "none";
+
+        try {
+            const res = await fetch(`${API_URL}/auth/users/${viewUserId}/public`);
+            if (!res.ok) {
+                const titleEl = document.querySelector(".profile__title");
+                if (titleEl) titleEl.textContent = "Пользователь не найден";
+                return;
+            }
+            const author = await res.json();
+
+            const titleEl = document.querySelector(".profile__title");
+            if (titleEl) titleEl.textContent = `Профиль автора: ${author.username}`;
+            document.title = `${author.username} — Опубликованные рецепты`;
+
+            const nameDisplay = document.querySelector(".profile__name");
+            if (nameDisplay) nameDisplay.textContent = author.username;
+
+            if (userAvatarImg) {
+                userAvatarImg.src = author.avatar_url
+                    ? (author.avatar_url.startsWith("http") ? author.avatar_url : `${API_URL}${author.avatar_url}`)
+                    : DEFAULT_AVATAR;
+            }
+        } catch (err) {
+            console.error("Ошибка загрузки профиля автора:", err);
+        }
+        return;
+    }
+
+    if (!currentUser) {
         clientLogger.warn("Открытие страницы профиля без access_token");
         return;
     }
 
-    try {
-        const response = await fetch(`${API_URL}/auth/me`, {
-            headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (response.ok) {
-            const userData = await response.json();
-            savedUserData = userData;
-            applyUserToUI(userData);
-            clientLogger.info("Профиль пользователя загружен", { username: userData.username });
-        }
-    } catch (error) {
-        console.error("Ошибка загрузки профиля:", error);
-        clientLogger.error("Ошибка загрузки профиля", error);
-    }
+    savedUserData = currentUser;
+    applyUserToUI(currentUser);
+    clientLogger.info("Профиль пользователя загружен", { username: currentUser.username });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
