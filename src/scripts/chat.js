@@ -87,18 +87,18 @@ function formatTime(date = new Date()) {
   );
 }
 
-function loadHistory() {
+function loadHistory(userHistoryKey) {
   try {
-    const raw = sessionStorage.getItem(STORAGE_HISTORY_KEY);
+    const raw = sessionStorage.getItem(userHistoryKey);
     return raw ? JSON.parse(raw) : [];
   } catch {
     return [];
   }
 }
 
-function saveHistory(history) {
+function saveHistory(userHistoryKey, history) {
   const trimmed = history.slice(-100);
-  sessionStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(trimmed));
+  sessionStorage.setItem(userHistoryKey, JSON.stringify(trimmed));
 }
 
 async function initChatWidget() {
@@ -113,6 +113,7 @@ async function initChatWidget() {
   if (document.getElementById("chat-widget")) return;
 
   const currentUser = await getCurrentChatUser();
+  const userHistoryKey = `${STORAGE_HISTORY_KEY}_${currentUser.id}`;
   const isStaff = currentUser.role === "admin" || currentUser.role === "moderator";
 
   // 1. Вставляем кнопку (FAB) и окно чата на страницу
@@ -179,7 +180,9 @@ async function initChatWidget() {
   let sendMode = isStaff
     ? sessionStorage.getItem(STORAGE_MODE_KEY) || "support"
     : "support";
-  let chatHistory = loadHistory();
+
+  let chatHistory = loadHistory(userHistoryKey);
+
   let unreadCount = 0;
   let lastOwnBroadcast = null;
   let socket = null;
@@ -282,7 +285,7 @@ async function initChatWidget() {
     if (shouldSave) {
       chatHistory.push(item);
       if (chatHistory.length > 100) chatHistory = chatHistory.slice(-100);
-      saveHistory(chatHistory);
+      saveHistory(userHistoryKey, chatHistory);
     }
 
     if (!isStaff || item.channel === sendMode) {
@@ -382,7 +385,14 @@ async function initChatWidget() {
           time: formatTime(),
         });
       } else if (rawText.startsWith("[Техподдержка] ")) {
-        return;
+        const complaintText = rawText.replace("[Техподдержка] ", "");
+        appendMessage({
+          channel: "support",
+          type: "support",
+          author: "📩 Обращение в поддержку",
+          text: complaintText,
+          time: formatTime(),
+        });
       } else {
         appendMessage({
           channel: "support",
