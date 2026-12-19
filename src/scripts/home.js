@@ -1,4 +1,4 @@
-import { apiFetch } from "./api.js";
+import { apiFetch, API_URL } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons, resolveImageUrl, esc } from "./cards.js";
 
 function getCategoryIcon(name) {
@@ -11,35 +11,39 @@ function getCategoryIcon(name) {
     return "🍽️";
 }
 
-async function loadHomeCategories() {
-    const container = document.getElementById("home-categories-container");
-    if (!container) return;
+function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+}
 
+async function loadHomeCategories() {
     try {
-        const response = await apiFetch("/categories");
-        if (!response.ok) throw new Error(`Ошибка ${response.status}`);
+        const response = await fetch(`${API_URL}/categories`);
         const categories = await response.json();
         const topCategories = categories.slice(0, 6);
 
-        container.innerHTML = topCategories
-            .map(
-                (cat) => `
-            <a href="/src/pages/catalog/catalog.html?category_id=${cat.id}" class="category-card">
-                ${
-                    cat.image_url
-                        ? `<img src="${esc(resolveImageUrl(cat.image_url))}" alt="${esc(cat.name)}" />`
-                        : `<div style="height: 120px; display: flex; align-items: center; justify-content: center; font-size: 64px; background: #E8DED5;">${getCategoryIcon(cat.name)}</div>`
-                }
-                <div class="category-card__body">
-                    <h3>${esc(cat.name)}</h3>
-                    <p>${esc(cat.description || "")}</p>
-                </div>
-            </a>
-        `
-            )
-            .join("");
+        const container = document.getElementById('home-categories-container');
+        if (!container) return;
+
+        container.innerHTML = topCategories.map(cat => {
+            const img = cat.image_url ? resolveImageUrl(cat.image_url) : '';
+            const count = cat.recipes_count ?? 0;
+            const word = plural(count, "рецепт", "рецепта", "рецептов");
+            return `
+                <a href="/src/pages/catalog/catalog.html?category_id=${cat.id}"
+                    class="category-card category-card--home"
+                    style="${img ? `background-image: url('${img}')` : ''}">
+                    <div class="category-card--home__overlay">
+                        <h3>${cat.name}</h3>
+                        <p>${count} ${word}</p>
+                    </div>
+                </a>
+            `;
+        }).join('');
     } catch (error) {
-        console.error("Ошибка загрузки категорий:", error);
+        console.error('Ошибка загрузки категорий:', error);
     }
 }
 
