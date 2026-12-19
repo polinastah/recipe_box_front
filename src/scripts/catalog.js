@@ -105,12 +105,11 @@ function getActiveFiltersCount() {
     return active;
 }
 
-function updateSummary(count, search) {
+function updateSummary(total, page, totalPages, search) {
     if (els.count) {
-        const word = plural(count, "рецепт", "рецепта", "рецептов");
-        els.count.textContent = search
-            ? `По запросу «${search}» найдено ${count} ${word}`
-            : `Найдено ${count} ${word}`;
+        const word = plural(total, "рецепт", "рецепта", "рецептов");
+        const searchPart = search ? `По запросу «${search}»: ` : "";
+        els.count.textContent = `${searchPart}Найдено ${total} ${word} · страница ${page} из ${totalPages}`;
     }
     if (els.info) {
         const active = getActiveFiltersCount();
@@ -146,7 +145,6 @@ function resetAllFilters() {
 function renderPagination(page, totalPages) {
     if (!els.pagination) return;
 
-    // Если страница одна — скрываем пагинацию
     if (totalPages <= 1) {
         els.pagination.style.display = "none";
         els.pagination.innerHTML = "";
@@ -158,7 +156,6 @@ function renderPagination(page, totalPages) {
         `<button type="button" class="pagination__btn" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""} aria-label="Предыдущая страница">←</button>`
     );
 
-    // Показываем все страницы, если их <= 5, иначе окно вокруг текущей
     let start = 1;
     let end = totalPages;
     if (totalPages > 5) {
@@ -197,19 +194,18 @@ async function loadRecipes() {
     const params = collectParams();
 
     const offset = (currentPage - 1) * PAGE_SIZE;
-    params.set("limit", String(PAGE_SIZE + 1));
+    params.set("limit", String(PAGE_SIZE));
     params.set("offset", String(offset));
 
     try {
         const response = await apiFetch(`/recipes/?${params.toString()}`);
         if (!response.ok) throw new Error(`Ошибка ${response.status}`);
 
-        const fetched = await response.json();
+        const recipes = await response.json();
         if (current !== requestCounter) return;
 
-        const hasNext = fetched.length > PAGE_SIZE;
-        const recipes = hasNext ? fetched.slice(0, PAGE_SIZE) : fetched;
-        const totalPages = hasNext ? currentPage + 1 : currentPage;
+        const total = Number(response.headers.get("X-Total-Count") || 0);
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
         const searchQuery = params.get("search") || "";
         syncSearchUrl(searchQuery);
@@ -220,22 +216,10 @@ async function loadRecipes() {
         } else {
             els.container.innerHTML = renderEmptyState(searchQuery);
             const emptyResetBtn = document.getElementById("empty-reset-btn");
-            if (emptyResetBtn) {
-                emptyResetBtn.addEventListener("click", resetAllFilters);
-            }
+            if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetAllFilters);
         }
 
-        // Всегда показываем «страница X» + общее количество на текущей
-        if (els.count) {
-            const word = plural(recipes.length, "рецепт", "рецепта", "рецептов");
-            const searchPart = searchQuery ? `По запросу «${searchQuery}» ` : "";
-            els.count.textContent = `${searchPart}Страница ${currentPage} — показано ${recipes.length} ${word}`;
-        }
-        if (els.info) {
-            const active = getActiveFiltersCount();
-            els.info.textContent = active ? `Выбрано фильтров: ${active}.` : "Фильтры не выбраны.";
-        }
-
+        updateSummary(total, currentPage, totalPages, searchQuery);
         renderPagination(currentPage, totalPages);
     } catch (error) {
         console.error("Ошибка загрузки рецептов:", error);
