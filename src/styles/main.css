@@ -1008,6 +1008,112 @@ input, select {
   }
 }
 
+.results__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.results__tip-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.results__tip-wrap:hover .results__tip-popover, .results__tip-wrap:focus-within .results__tip-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.results__tip-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #E8DED5;
+  background: #FFFFFF;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.results__tip-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
+}
+
+.results__tip-popover {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  width: 260px;
+  background: #FFFFFF;
+  border: 1px solid #E8DED5;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  z-index: 20;
+}
+.results__tip-popover strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #2B1F1A;
+}
+.results__tip-popover p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8A7B72;
+  margin: 0;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+  flex-wrap: wrap;
+}
+
+.pagination__btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #E8DED5;
+  background: #fff;
+  color: #2B1F1A;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.pagination__btn:hover:not(:disabled) {
+  border-color: #E36A3A;
+  color: #E36A3A;
+}
+.pagination__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.pagination__btn--active {
+  background: #E36A3A;
+  border-color: #E36A3A;
+  color: #fff;
+}
+.pagination__btn--active:hover {
+  background: #C85528;
+  border-color: #C85528;
+  color: #fff;
+}
+
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;

@@ -2,10 +2,11 @@ import { apiFetch } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons, esc } from "./cards.js";
 
 const CATEGORIES_PATH = "/categories";
-const PAGE_LIMIT = 50;
+const PAGE_SIZE = 6;
 
 const els = {
     container: document.getElementById("catalog-recipe-container"),
+    pagination: document.getElementById("catalog-pagination"),
     search: document.getElementById("catalog-search"),
     headerSearch: document.getElementById("header-search"),
     searchBtn: document.querySelector(".catalog__search-btn"),
@@ -21,6 +22,7 @@ const els = {
 };
 
 let requestCounter = 0;
+let currentPage = 1;
 
 function syncSearchUrl(searchValue) {
     const url = new URL(window.location.href);
@@ -78,7 +80,6 @@ function collectParams() {
             if (minVal > 0) params.set("min_cooking_time", String(minVal));
         }
 
-        // Передаём max_cooking_time только если у всех выбранных интервалов задан data-max
         if (times.every((t) => t.dataset.max !== undefined && t.dataset.max !== "") && maxes.length) {
             params.set("max_cooking_time", String(Math.max(...maxes)));
         }
@@ -90,7 +91,7 @@ function collectParams() {
     if (els.sort && els.sort.value) {
         params.set("sort", els.sort.value);
     }
-    params.set("limit", String(PAGE_LIMIT));
+
     return params;
 }
 
@@ -138,7 +139,56 @@ function resetAllFilters() {
     if (els.dateFrom) els.dateFrom.value = "";
     if (els.dateTo) els.dateTo.value = "";
     if (els.sort) els.sort.selectedIndex = 0;
+    currentPage = 1;
     loadRecipes();
+}
+
+function renderPagination(page, totalPages) {
+    if (!els.pagination) return;
+
+    // Если страница одна — скрываем пагинацию
+    if (totalPages <= 1) {
+        els.pagination.style.display = "none";
+        els.pagination.innerHTML = "";
+        return;
+    }
+
+    const items = [];
+    items.push(
+        `<button type="button" class="pagination__btn" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""} aria-label="Предыдущая страница">←</button>`
+    );
+
+    // Показываем все страницы, если их <= 5, иначе окно вокруг текущей
+    let start = 1;
+    let end = totalPages;
+    if (totalPages > 5) {
+        start = Math.max(1, page - 2);
+        end = Math.min(totalPages, start + 4);
+        start = Math.max(1, end - 4);
+    }
+
+    for (let p = start; p <= end; p++) {
+        items.push(
+            `<button type="button" class="pagination__btn ${p === page ? "pagination__btn--active" : ""}" data-page="${p}">${p}</button>`
+        );
+    }
+
+    items.push(
+        `<button type="button" class="pagination__btn" data-page="${page + 1}" ${page >= totalPages ? "disabled" : ""} aria-label="Следующая страница">→</button>`
+    );
+
+    els.pagination.innerHTML = items.join("");
+    els.pagination.style.display = "flex";
+
+    els.pagination.querySelectorAll("button[data-page]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const p = Number(btn.dataset.page);
+            if (!p || p < 1 || p > totalPages || btn.disabled) return;
+            currentPage = p;
+            loadRecipes();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    });
 }
 
 async function loadRecipes() {
@@ -146,18 +196,27 @@ async function loadRecipes() {
     const current = ++requestCounter;
     const params = collectParams();
 
+    const offset = (currentPage - 1) * PAGE_SIZE;
+    params.set("limit", String(PAGE_SIZE + 1));
+    params.set("offset", String(offset));
+
     try {
         const response = await apiFetch(`/recipes/?${params.toString()}`);
-        if (!response.ok) {
-            throw new Error(`Ошибка ${response.status}`);
-        }
-        const recipes = await response.json();
+        if (!response.ok) throw new Error(`Ошибка ${response.status}`);
+
+        const fetched = await response.json();
         if (current !== requestCounter) return;
+
+        const hasNext = fetched.length > PAGE_SIZE;
+        const recipes = hasNext ? fetched.slice(0, PAGE_SIZE) : fetched;
+        const totalPages = hasNext ? currentPage + 1 : currentPage;
 
         const searchQuery = params.get("search") || "";
         syncSearchUrl(searchQuery);
+
         if (recipes.length) {
             els.container.innerHTML = recipes.map((r) => renderRecipeCard(r)).join("");
+            bindFavoriteButtons(els.container);
         } else {
             els.container.innerHTML = renderEmptyState(searchQuery);
             const emptyResetBtn = document.getElementById("empty-reset-btn");
@@ -165,10 +224,23 @@ async function loadRecipes() {
                 emptyResetBtn.addEventListener("click", resetAllFilters);
             }
         }
-        updateSummary(recipes.length, searchQuery);
+
+        // Всегда показываем «страница X» + общее количество на текущей
+        if (els.count) {
+            const word = plural(recipes.length, "рецепт", "рецепта", "рецептов");
+            const searchPart = searchQuery ? `По запросу «${searchQuery}» ` : "";
+            els.count.textContent = `${searchPart}Страница ${currentPage} — показано ${recipes.length} ${word}`;
+        }
+        if (els.info) {
+            const active = getActiveFiltersCount();
+            els.info.textContent = active ? `Выбрано фильтров: ${active}.` : "Фильтры не выбраны.";
+        }
+
+        renderPagination(currentPage, totalPages);
     } catch (error) {
         console.error("Ошибка загрузки рецептов:", error);
         els.container.innerHTML = `<p role="alert" style="color:#c0392b;">Не удалось загрузить рецепты. Попробуйте обновить страницу.</p>`;
+        if (els.pagination) els.pagination.style.display = "none";
     }
 }
 
@@ -198,6 +270,11 @@ function debounce(fn, ms) {
     };
 }
 
+function resetPageOnFilterChange() {
+    currentPage = 1;
+    loadRecipes();
+}
+
 async function init() {
     bindFavoriteButtons(els.container);
 
@@ -213,32 +290,32 @@ async function init() {
     if (els.search) {
         els.search.addEventListener("input", debounce(() => {
             if (els.headerSearch) els.headerSearch.value = els.search.value;
-            loadRecipes();
+            resetPageOnFilterChange();
         }, 300));
         els.search.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") loadRecipes();
+            if (e.key === "Enter") resetPageOnFilterChange();
         });
     }
     if (els.headerSearch) {
         els.headerSearch.addEventListener("input", debounce(() => {
             if (els.search) els.search.value = els.headerSearch.value;
-            loadRecipes();
+            resetPageOnFilterChange();
         }, 300));
     }
     if (els.author) {
-        els.author.addEventListener("input", debounce(loadRecipes, 300));
+        els.author.addEventListener("input", debounce(resetPageOnFilterChange, 300));
     }
     if (els.dateFrom) {
-        els.dateFrom.addEventListener("change", loadRecipes);
+        els.dateFrom.addEventListener("change", resetPageOnFilterChange);
     }
     if (els.dateTo) {
-        els.dateTo.addEventListener("change", loadRecipes);
+        els.dateTo.addEventListener("change", resetPageOnFilterChange);
     }
     if (els.searchBtn) {
-        els.searchBtn.addEventListener("click", loadRecipes);
+        els.searchBtn.addEventListener("click", resetPageOnFilterChange);
     }
     if (els.filters) {
-        els.filters.addEventListener("change", loadRecipes);
+        els.filters.addEventListener("change", resetPageOnFilterChange);
     }
     if (els.reset) {
         els.reset.addEventListener("click", resetAllFilters);
