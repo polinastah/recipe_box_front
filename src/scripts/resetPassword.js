@@ -76,11 +76,11 @@ if (form) {
                 );
             }
 
-            showMessage("Пароль успешно изменён. Теперь вы можете войти с новым паролем.");
+            showMessage("Пароль успешно изменён. Теперь вы можете войти с новым паролем. Сейчас перенаправим на страницу входа…");
 
             setTimeout(() => {
                 window.location.href = "/src/pages/login/login.html";
-            }, 2000);
+            }, 3000);
         } catch (error) {
             console.error("Ошибка сброса пароля:", error);
 

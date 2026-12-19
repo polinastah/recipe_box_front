@@ -134,6 +134,28 @@
               <small id="email-change-status" style="margin-top: 8px; display: block;"></small>
             </div>
 
+            <!-- Блок для смены пароля -->
+            <hr style="margin: 24px 0; border: none; border-top: 1px solid #E8DED5;">
+            <h4 style="margin-bottom: 16px;">Смена пароля</h4>
+            <div class="profile__field" style="margin-bottom: 12px;">
+                <label for="current-password">Текущий пароль</label>
+                <input id="current-password" type="password" autocomplete="current-password" placeholder="Введите текущий пароль" />
+            </div>
+            <div class="profile__field" style="margin-bottom: 12px;">
+                <label for="new-password">Новый пароль</label>
+                <input id="new-password" type="password" autocomplete="new-password" placeholder="Минимум 6 символов" />
+            </div>
+            <div class="profile__field" style="margin-bottom: 12px;">
+                <label for="confirm-password">Подтвердите новый пароль</label>
+                <input id="confirm-password" type="password" autocomplete="new-password" placeholder="Повторите новый пароль" />
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="button" id="change-password-btn" class="profile__submit" style="padding: 10px 20px; border-radius: 8px;">
+                    Сменить пароль
+                </button>
+                <small id="password-change-status" style="display: block;"></small>
+            </div>
+
           </div>
 
           <!-- Избранное / Мои рецепты / Опубликованные -->
@@ -178,7 +200,7 @@
           <h4>Разделы</h4>
           <ul>
             <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
-            <li><a href="#">Популярное</a></li>
+            <li><a href="/index.html">Популярное</a></li>
             <li><a href="/src/pages/categories/categories.html">Категории блюд</a></li>
           </ul>
         </div>
