@@ -4,6 +4,12 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #2B1F1A;
@@ -30,6 +36,11 @@ input, select {
   margin: 0 auto;
   padding: 0 24px;
 }
+@media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+}
 
 .header {
   background: #FFFFFF;
@@ -40,7 +51,13 @@ input, select {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 32px;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+}
+@media (max-width: 960px) {
+  .header__inner {
+    gap: 8px 16px;
+  }
 }
 .header__logo {
   display: flex;
@@ -52,6 +69,11 @@ input, select {
   color: #2B1F1A;
   flex-shrink: 0;
 }
+@media (max-width: 480px) {
+  .header__logo {
+    font-size: 16px;
+  }
+}
 .header__logo-icon {
   display: flex;
   justify-content: center;
@@ -62,6 +84,7 @@ input, select {
   background: #E8613C;
   color: #FFFFFF;
   font-size: 18px;
+  flex-shrink: 0;
 }
 .header__nav {
   display: flex;
@@ -70,10 +93,21 @@ input, select {
   flex: 1;
   justify-content: flex-start;
 }
+@media (max-width: 960px) {
+  .header__nav {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: center;
+    gap: 16px;
+    padding-top: 8px;
+    border-top: 1px solid #E8DED5;
+  }
+}
 .header__nav a {
   color: #8A7B72;
   font-size: 15px;
   transition: color 0.2s;
+  white-space: nowrap;
 }
 .header__nav a:hover, .header__nav a.active {
   color: #2B1F1A;
@@ -87,7 +121,15 @@ input, select {
   border: 1px solid #E8DED5;
   border-radius: 999px;
   padding: 8px 16px;
-  min-width: 240px;
+  min-width: 220px;
+}
+@media (max-width: 960px) {
+  .header__search {
+    order: 4;
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
 }
 .header__search span {
   color: #8A7B72;
@@ -98,6 +140,7 @@ input, select {
   outline: none;
   font-size: 14px;
   flex: 1;
+  min-width: 0;
   color: #2B1F1A;
 }
 .header__search input::-moz-placeholder {
@@ -105,6 +148,9 @@ input, select {
 }
 .header__search input::placeholder {
   color: #8A7B72;
+}
+.header__actions {
+  flex-shrink: 0;
 }
 .header__btn {
   background: #E8613C;
@@ -123,6 +169,15 @@ input, select {
 .header__btn {
   padding: 10px 24px;
   font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 480px) {
+  .header__btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
 }
 
 .footer {
@@ -153,6 +208,13 @@ input, select {
   display: flex;
   flex-direction: row;
   gap: 48px;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .footer__columns {
+    gap: 24px;
+    width: 100%;
+  }
 }
 .footer__column h4 {
   color: #FFFFFF;
@@ -425,6 +487,13 @@ input, select {
   margin-bottom: 24px;
   box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
 }
+@media (max-width: 600px) {
+  .catalog__search {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+  }
+}
 .catalog__search-field {
   flex: 1;
   display: flex;
@@ -442,6 +511,8 @@ input, select {
   padding: 6px 0;
   background: transparent;
   color: #2B1F1A;
+  width: 100%;
+  min-width: 0;
 }
 .catalog__search-btn {
   background: #E8613C;
@@ -459,6 +530,11 @@ input, select {
 }
 .catalog__search-btn {
   flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .catalog__search-btn {
+    width: 100%;
+  }
 }
 .catalog__chips {
   display: flex;
@@ -820,6 +896,7 @@ input, select {
 @media (max-width: 480px) {
   .category-card {
     width: 100%;
+    min-width: 0;
   }
 }
 .category-card:hover {
@@ -856,6 +933,23 @@ input, select {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .recipe-detail__layout {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 900px) {
+  .recipe-detail__sidebar {
+    width: 100%;
+  }
+}
+
+.recipe-detail__meta-bar {
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .profile {
@@ -954,6 +1048,11 @@ input, select {
   box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
   padding: 32px;
 }
+@media (max-width: 600px) {
+  .profile__form-card {
+    padding: 16px;
+  }
+}
 .profile__form-card h3 {
   font-size: 20px;
   font-weight: 700;
@@ -985,6 +1084,9 @@ input, select {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.profile__field > div {
+  flex-wrap: wrap;
 }
 .profile__field label {
   font-size: 13px;
@@ -1118,6 +1220,12 @@ input, select {
 .profile__tabs-list {
   display: flex;
   gap: 24px;
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  .profile__tabs-list {
+    gap: 8px 16px;
+  }
 }
 .profile__tab {
   background: transparent;

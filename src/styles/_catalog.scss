@@ -24,6 +24,11 @@
     padding: $spacing-md $spacing-lg;
     margin-bottom: $spacing-lg;
     box-shadow: $shadow-soft;
+    @media (max-width: 600px) {
+      flex-direction: column;
+      align-items: stretch;
+      padding: $spacing-md;
+    }
 
     &-field {
       flex: 1;
@@ -42,12 +47,16 @@
         padding: 6px 0;
         background: transparent;
         color: $color-text;
+        width: 100%; min-width: 0;
       }
     }
 
     &-btn {
       @include button-primary;
       flex-shrink: 0;
+      @media (max-width: 600px) {
+        width: 100%;
+      }
     }
   }
 
@@ -427,6 +436,7 @@
 
   @media (max-width: 480px) {
     width: 100%;
+    min-width: 0;
   }
 
   &:hover {
@@ -467,4 +477,21 @@
       overflow: hidden;
     }
   }
+}
+
+.recipe-detail__layout {
+  @media (max-width: 900px) {
+    flex-direction: column;
+  }
+}
+
+.recipe-detail__sidebar {
+  @media (max-width: 900px) {
+    width: 100%;
+  }
+}
+
+.recipe-detail__meta-bar {
+  flex-wrap: wrap;
+  gap: $spacing-md;
 }

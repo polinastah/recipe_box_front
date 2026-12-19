@@ -98,6 +98,9 @@
   &__form-card {
     @include card;
     padding: $spacing-xl;
+    @media (max-width: 600px) {
+      padding: $spacing-md;
+    }
 
     h3 {
       font-size: 20px;
@@ -133,6 +136,9 @@
   &__field {
     @include flex-column;
     gap: $spacing-xs;
+    > div {
+      flex-wrap: wrap;
+    }
 
     label {
       font-size: 13px;
@@ -266,6 +272,11 @@
   &__tabs-list {
     display: flex;
     gap: $spacing-lg;
+    flex-wrap: wrap;
+
+    @media (max-width: 600px) {
+      gap: $spacing-sm $spacing-md;
+    }
   }
 
   &__tab {
