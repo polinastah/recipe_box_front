@@ -425,3 +425,93 @@ document.addEventListener("DOMContentLoaded", () => {
     initGlobalErrorLogging();
     loadUserProfile();
 });
+
+// Логика смены пароля
+const changePasswordBtn = document.getElementById("change-password-btn");
+const currentPasswordInput = document.getElementById("current-password");
+const newPasswordInput = document.getElementById("new-password");
+const confirmPasswordInput = document.getElementById("confirm-password");
+const passwordStatus = document.getElementById("password-change-status");
+
+if (changePasswordBtn) {
+    changePasswordBtn.addEventListener("click", async () => {
+        const currentPassword = currentPasswordInput.value;
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+
+        if (!currentPassword) {
+            passwordStatus.textContent = "Введите текущий пароль.";
+            passwordStatus.style.color = "red";
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            passwordStatus.textContent = "Новый пароль должен содержать минимум 6 символов.";
+            passwordStatus.style.color = "red";
+            return;
+        }
+
+        if (newPassword !== confirmPassword) {
+            passwordStatus.textContent = "Новые пароли не совпадают.";
+            passwordStatus.style.color = "red";
+            return;
+        }
+
+        if (currentPassword === newPassword) {
+            passwordStatus.textContent = "Новый пароль должен отличаться от текущего.";
+            passwordStatus.style.color = "red";
+            return;
+        }
+
+        const token = localStorage.getItem("access_token");
+        if (!token) {
+            passwordStatus.textContent = "Вы не авторизованы.";
+            passwordStatus.style.color = "red";
+            return;
+        }
+
+        passwordStatus.textContent = "Сохранение...";
+        passwordStatus.style.color = "#8A7B72";
+        changePasswordBtn.disabled = true;
+
+        try {
+            const response = await fetch(`${API_URL}/auth/change-password`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword,
+                }),
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                passwordStatus.textContent = data.detail || "Не удалось сменить пароль.";
+                passwordStatus.style.color = "red";
+                return;
+            }
+
+            if (data.access_token) {
+                localStorage.setItem("access_token", data.access_token);
+            }
+
+            currentPasswordInput.value = "";
+            newPasswordInput.value = "";
+            confirmPasswordInput.value = "";
+
+            passwordStatus.textContent = "Пароль успешно изменён!";
+            passwordStatus.style.color = "green";
+            clientLogger.info("Пользователь сменил пароль");
+        } catch (error) {
+            console.error("Ошибка смены пароля:", error);
+            passwordStatus.textContent = "Не удалось связаться с сервером.";
+            passwordStatus.style.color = "red";
+        } finally {
+            changePasswordBtn.disabled = false;
+        }
+    });
+}

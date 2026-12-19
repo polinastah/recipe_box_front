@@ -86,10 +86,64 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         setMode(!isRegisterMode);
     });
 
-    forgotPasswordLink.addEventListener("click", (event) => {
+    forgotPasswordLink.addEventListener("click", async (event) => {
         event.preventDefault();
-        clientLogger.info("Нажата ссылка восстановления пароля");
-        showMessage("Восстановление пароля пока не подключено.");
+
+        const email = emailInput.value.trim();
+
+        if (!email) {
+            showMessage("Введите электронную почту, чтобы восстановить пароль.", true);
+            emailInput.focus();
+            return;
+        }
+
+        if (!emailInput.validity.valid) {
+            showMessage("Введите корректный адрес электронной почты.", true);
+            emailInput.focus();
+            return;
+        }
+
+        clientLogger.info("Запрос восстановления пароля", { email });
+
+        submitButton.disabled = true;
+        hideMessage();
+
+        try {
+            showMessage("Отправляем запрос...");
+
+            const response = await fetch(`${API_URL}/auth/forgot-password`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "ngrok-skip-browser-warning": "true",
+                },
+                body: JSON.stringify({ email }),
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(
+                    typeof result.detail === "string"
+                        ? result.detail
+                        : `Ошибка сервера: ${response.status}`
+                );
+            }
+
+            showMessage("Если электронная почта зарегистрирована, письмо со ссылкой для сброса пароля отправлено. Проверьте почту.");
+        } catch (error) {
+            console.error("Ошибка восстановления пароля:", error);
+            clientLogger.error("Ошибка восстановления пароля", error, { email });
+
+            if (error instanceof TypeError) {
+                showMessage("Не удалось связаться с сервером. Проверьте, что бэкенд запущен.", true);
+            } else {
+                showMessage(error.message || "Произошла неизвестная ошибка.", true);
+            }
+        } finally {
+            submitButton.disabled = false;
+        }
     });
 
     form.addEventListener("submit", async (event) => {
