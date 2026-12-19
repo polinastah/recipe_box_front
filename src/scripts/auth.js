@@ -221,7 +221,7 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
                 setMode(false);
                 emailInput.value = email;
                 passwordInput.value = "";
-                showMessage("Регистрация прошла успешно! Теперь войди в аккаунт.");
+                showMessage("Регистрация прошла успешно! Теперь войдите в аккаунт.");
             } else {
                 if (!result.access_token) {
                     throw new Error("Сервер не вернул токен авторизации.");
