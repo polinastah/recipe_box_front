@@ -412,12 +412,11 @@
     flex-shrink: 0;
 }
 
-// Стили для карточек категорий (на главной и на странице Категории)
 .category-card {
   display: flex;
   flex-direction: column;
   width: calc((100% - #{$spacing-lg} * 3) / 4);
-  min-width: 200px;
+  min-width: 0;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(43,31,26,0.06);
@@ -494,4 +493,69 @@
 .recipe-detail__meta-bar {
   flex-wrap: wrap;
   gap: $spacing-md;
+}
+
+.category-card--home {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: calc((100% - 12px * 5) / 6);
+  min-width: 0;
+  aspect-ratio: 180 / 165;
+  border-radius: 16px;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-color: $color-border;
+  text-decoration: none;
+  color: #fff;
+  transition: transform 0.2s;
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+
+  &__overlay {
+    width: 100%;
+    min-height: 100%;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    text-align: left;
+    gap: 2px;
+    background: rgba(0, 0, 0, 0.35);
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.9);
+      margin: 0;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  @media (max-width: 900px) {
+    width: calc((100% - 12px * 2) / 3);
+  }
+
+  @media (max-width: 640px) {
+    width: calc((100% - 12px) / 2);
+  }
+
+  @media (max-width: 420px) {
+    width: 100%;
+  }
 }
