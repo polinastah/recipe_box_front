@@ -56,10 +56,13 @@ async function loadRecipeDetail() {
         document.title = `${recipe.title} — Сборник рецептов`;
 
         // Фото рецепта
+        const NO_IMAGE =
+        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><rect width='800' height='450' fill='%23d9d9d9'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='36' fill='%23888'>No Image</text></svg>";
+
         const coverImg = document.querySelector(".recipe-detail__cover img");
-        if (coverImg && recipe.image_url) {
-            coverImg.src = resolveMediaUrl(recipe.image_url);
-            coverImg.alt = recipe.title;
+        if (coverImg) {
+        coverImg.src = recipe.image_url ? resolveMediaUrl(recipe.image_url) : NO_IMAGE;
+        coverImg.alt = recipe.title || "Изображение рецепта";
         }
 
         // Автор рецепта

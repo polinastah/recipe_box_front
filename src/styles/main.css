@@ -952,6 +952,214 @@ input, select {
   gap: 16px;
 }
 
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #8A7B72;
+  margin-bottom: 24px;
+}
+.breadcrumbs a:hover {
+  color: #E8613C;
+}
+.breadcrumbs span:last-child {
+  color: #2B1F1A;
+  font-weight: 600;
+}
+
+.recipe-detail {
+  padding: 32px 0 48px;
+}
+.recipe-detail__layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+@media (max-width: 900px) {
+  .recipe-detail__layout {
+    flex-direction: column;
+  }
+}
+.recipe-detail__main {
+  flex: 1;
+  min-width: 0;
+}
+.recipe-detail__title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #2B1F1A;
+  margin: 8px 0 16px;
+}
+@media (max-width: 600px) {
+  .recipe-detail__title {
+    font-size: 24px;
+  }
+}
+.recipe-detail__meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.recipe-detail__author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 999px;
+  transition: background 0.2s;
+}
+.recipe-detail__author:hover {
+  background: rgba(232, 97, 60, 0.08);
+}
+.recipe-detail__author-label {
+  display: block;
+  font-size: 11px;
+  color: #8A7B72;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.recipe-detail__author-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.recipe-detail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.recipe-detail__cover {
+  margin-top: 16px;
+}
+.recipe-detail__lead {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #2B1F1A;
+  background: #FFFFFF;
+  border-left: 4px solid #E8613C;
+  padding: 16px 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
+  margin-bottom: 32px;
+}
+.recipe-detail__sidebar {
+  width: 340px;
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .recipe-detail__sidebar {
+    width: 100%;
+  }
+}
+
+.recipe-steps {
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
+  padding: 32px;
+  border: 1px solid #E8DED5;
+}
+@media (max-width: 600px) {
+  .recipe-steps {
+    padding: 16px;
+  }
+}
+.recipe-steps__heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: #2B1F1A;
+  margin-bottom: 24px;
+}
+
+.recipe-step {
+  padding: 16px 0;
+  border-bottom: 1px solid #E8DED5;
+}
+.recipe-step:first-of-type {
+  padding-top: 0;
+}
+.recipe-step:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.recipe-step__title {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #E8613C;
+  background: rgba(232, 97, 60, 0.12);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.recipe-step__text {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #2B1F1A;
+  margin: 0;
+}
+.recipe-step__photo {
+  margin-top: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.recipe-step__photo img {
+  max-width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+
+.recipe-ingredients-card {
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(43, 31, 26, 0.06);
+  padding: 24px;
+  border: 1px solid #E8DED5;
+}
+.recipe-ingredients-card h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2B1F1A;
+  margin-bottom: 16px;
+}
+.recipe-ingredients-card__list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.recipe-ingredients-card__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #E8DED5;
+  font-size: 14px;
+}
+.recipe-ingredients-card__item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.recipe-ingredients-card__item .checkbox input:checked + span {
+  text-decoration: line-through;
+  color: #8A7B72;
+}
+.recipe-ingredients-card__qty {
+  font-weight: 600;
+  color: #8A7B72;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .profile {
   padding: 32px 0 48px;
 }
@@ -1438,6 +1646,122 @@ input, select {
   background: #FCEAE5;
   border-color: #C0392B;
   color: #C0392B;
+}
+
+.delete-account-btn {
+  display: block;
+  width: 100%;
+  margin-bottom: 24px;
+  background: transparent;
+  border: 1px solid #E8DED5;
+  color: #C0392B;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+.delete-account-btn:hover {
+  background: #FCEAE5;
+  border-color: #C0392B;
+}
+
+.delete-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.delete-modal--active {
+  display: flex;
+}
+.delete-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 31, 26, 0.5);
+  backdrop-filter: blur(4px);
+}
+.delete-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(43, 31, 26, 0.22);
+  padding: 28px 24px 24px;
+  text-align: center;
+  border: 1px solid #E8DED5;
+}
+.delete-modal__icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #FCEAE5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+.delete-modal__title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.delete-modal__text {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8A7B72;
+}
+.delete-modal__error {
+  margin-bottom: 12px;
+  color: #C0392B;
+  font-size: 13px;
+}
+.delete-modal__actions {
+  display: flex;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .delete-modal__actions {
+    flex-direction: column-reverse;
+  }
+}
+.delete-modal__btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.2s;
+}
+.delete-modal__btn--cancel {
+  background: #FDF8F3;
+  color: #2B1F1A;
+  border-color: #E8DED5;
+}
+.delete-modal__btn--cancel:hover {
+  background: rgb(250.0857142857, 237.8, 225.5142857143);
+}
+.delete-modal__btn--danger {
+  background: #C0392B;
+  color: #FFFFFF;
+}
+.delete-modal__btn--danger:hover {
+  background: #A93226;
+}
+.delete-modal__btn--danger:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 .chat-fab {

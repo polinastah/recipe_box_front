@@ -503,3 +503,132 @@
     border-color: #C0392B;
     color: #C0392B;
 }
+.delete-account-btn {
+  display: block;
+  width: 100%;
+  margin-bottom: 24px;
+  background: transparent;
+  border: 1px solid #E8DED5;
+  color: #C0392B;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #FCEAE5;
+    border-color: #C0392B;
+  }
+}
+
+.delete-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+
+  &--active {
+    display: flex;
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(43, 31, 26, 0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  &__dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 420px;
+    background: $color-white;
+    border-radius: $radius-lg;
+    box-shadow: 0 20px 50px rgba(43, 31, 26, 0.22);
+    padding: 28px 24px 24px;
+    text-align: center;
+    border: 1px solid $color-border;
+  }
+
+  &__icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #FCEAE5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__text {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: $color-text-muted;
+  }
+
+  &__error {
+    margin-bottom: 12px;
+    color: #C0392B;
+    font-size: 13px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+
+    @media (max-width: 480px) {
+      flex-direction: column-reverse;
+    }
+  }
+
+  &__btn {
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: $radius-md;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.2s;
+
+    &--cancel {
+      background: $color-bg;
+      color: $color-text;
+      border-color: $color-border;
+
+      &:hover {
+        background: darken($color-bg, 4%);
+      }
+    }
+
+    &--danger {
+      background: #C0392B;
+      color: $color-white;
+
+      &:hover {
+        background: #A93226;
+      }
+
+      &:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

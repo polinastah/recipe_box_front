@@ -18,6 +18,7 @@ const avatarInput = document.getElementById("avatar-input");
 const uploadAvatarBtn = document.getElementById("upload-avatar-btn");
 const userAvatarImg = document.getElementById("user-avatar-img");
 const logoutBtn = document.getElementById("logout-btn");
+const deleteAccountBtn = document.getElementById("delete-account-btn");
 const editForm = document.getElementById("profile-edit-form");
 const cancelBtn = document.getElementById("profile-cancel-btn");
 const errorBox = document.getElementById("profile-error");
@@ -139,6 +140,103 @@ if (logoutBtn) {
         localStorage.removeItem("access_token");
         window.location.href = "/src/pages/login/login.html";
     });
+}
+
+function openDeleteAccountModal() {
+    let modal = document.getElementById("delete-account-modal");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "delete-account-modal";
+        modal.className = "delete-modal";
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.innerHTML = `
+            <div class="delete-modal__backdrop" data-close-delete></div>
+            <div class="delete-modal__dialog">
+                <div class="delete-modal__icon">⚠️</div>
+                <h3 class="delete-modal__title">Удаление аккаунта</h3>
+                <p class="delete-modal__text">
+                    Аккаунт будет удалён навсегда. Вы уверены, что хотите удалить его?
+                </p>
+                <small class="delete-modal__error" id="delete-account-error" style="display: none;"></small>
+                <div class="delete-modal__actions">
+                    <button type="button" class="delete-modal__btn delete-modal__btn--cancel" id="cancel-delete-account" data-close-delete>
+                        Отмена
+                    </button>
+                    <button type="button" class="delete-modal__btn delete-modal__btn--danger" id="confirm-delete-account">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        modal.addEventListener("click", (e) => {
+            if (e.target.closest("[data-close-delete]")) {
+                modal.classList.remove("delete-modal--active");
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && modal.classList.contains("delete-modal--active")) {
+                modal.classList.remove("delete-modal--active");
+            }
+        });
+
+        const confirmBtn = document.getElementById("confirm-delete-account");
+        const errorEl = document.getElementById("delete-account-error");
+
+        confirmBtn.addEventListener("click", async () => {
+            const token = localStorage.getItem("access_token");
+            if (!token) {
+                window.location.href = "/src/pages/login/login.html";
+                return;
+            }
+
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = "Удаление...";
+            if (errorEl) errorEl.style.display = "none";
+
+            try {
+                const res = await fetch(`${API_URL}/auth/me`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+
+                if (res.ok || res.status === 204) {
+                    localStorage.removeItem("access_token");
+                    sessionStorage.removeItem("recipe_box_chat_history");
+                    sessionStorage.removeItem("recipe_box_chat_open");
+                    sessionStorage.removeItem("recipe_box_chat_mode");
+                    window.location.href = "/index.html";
+                } else {
+                    const data = await res.json().catch(() => ({}));
+                    if (errorEl) {
+                        errorEl.textContent = data.detail || "Не удалось удалить аккаунт.";
+                        errorEl.style.display = "block";
+                    }
+                    confirmBtn.disabled = false;
+                    confirmBtn.textContent = "Удалить";
+                }
+            } catch (err) {
+                console.error("Ошибка удаления аккаунта:", err);
+                if (errorEl) {
+                    errorEl.textContent = "Не удалось связаться с сервером.";
+                    errorEl.style.display = "block";
+                }
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "Удалить";
+            }
+        });
+    }
+
+    const errorEl = document.getElementById("delete-account-error");
+    if (errorEl) errorEl.style.display = "none";
+    modal.classList.add("delete-modal--active");
+}
+
+if (deleteAccountBtn) {
+    deleteAccountBtn.addEventListener("click", openDeleteAccountModal);
 }
 
 if (editForm) {
@@ -284,6 +382,7 @@ async function loadUserProfile() {
         if (tabFav) tabFav.style.display = "none";
         if (tabMy) tabMy.style.display = "none";
         if (addBtn) addBtn.style.display = "none";
+        if (deleteAccountBtn) deleteAccountBtn.style.display = "none";
 
         try {
             const res = await fetch(`${API_URL}/auth/users/${viewUserId}/public`);
