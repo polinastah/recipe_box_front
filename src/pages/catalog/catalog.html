@@ -118,17 +118,29 @@
 
         <!-- Результаты каталога -->
         <section class="results">
-          <h2>Найденные рецепты</h2>
-          <p class="results__count"></p>
+          <div class="results__head">
+            <div>
+              <h2>Найденные рецепты</h2>
+              <p class="results__count"></p>
+            </div>
+
+            <!-- Лампочка с советом при наведении -->
+            <div class="results__tip-wrap" tabindex="0" aria-describedby="catalog-tip">
+              <button type="button" class="results__tip-btn" aria-label="Совет по поиску">
+                💡
+              </button>
+              <div class="results__tip-popover" id="catalog-tip" role="tooltip">
+                <strong>Совет по поиску</strong>
+                <p>Вы можете сохранять понравившиеся блюда в избранное нажатием на сердечко или комбинировать фильтры для точного подбора меню.</p>
+              </div>
+            </div>
+          </div>
 
           <!-- Сетка кратких карточек рецептов -->
           <div id="catalog-recipe-container" style="display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 32px;"></div>
 
-          <!-- Полезная подсказка снизу -->
-          <div class="results__tip">
-            <strong>💡 Совет по поиску</strong>
-            <p>Вы можете сохранять понравившиеся блюда в избранное нажатием на сердечко или комбинировать фильтры для точного подбора меню.</p>
-          </div>
+          <!-- Пагинация -->
+          <nav class="pagination" id="catalog-pagination" aria-label="Страницы каталога" style="display: none;"></nav>
         </section>
 
       </div>

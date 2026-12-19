@@ -559,3 +559,118 @@
     width: 100%;
   }
 }
+
+.results__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: $spacing-sm; // заголовок и счётчик под ним
+}
+
+.results__tip-wrap {
+  position: relative;
+  flex-shrink: 0;
+
+  &:hover .results__tip-popover,
+  &:focus-within .results__tip-popover {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+}
+
+.results__tip-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid $color-border;
+  background: $color-white;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: $shadow-soft;
+  }
+}
+
+.results__tip-popover {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  width: 260px;
+  background: $color-white;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  padding: 12px 14px;
+  box-shadow: $shadow-soft;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
+  z-index: 20;
+
+  strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+    color: $color-text;
+  }
+
+  p {
+    font-size: 12px;
+    line-height: 1.5;
+    color: $color-text-muted;
+    margin: 0;
+  }
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+  flex-wrap: wrap;
+}
+
+.pagination__btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #E8DED5;
+  background: #fff;
+  color: #2B1F1A;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: #E36A3A;
+    color: #E36A3A;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &--active {
+    background: #E36A3A;
+    border-color: #E36A3A;
+    color: #fff;
+
+    &:hover {
+      background: #C85528;
+      border-color: #C85528;
+      color: #fff;
+    }
+  }
+}
