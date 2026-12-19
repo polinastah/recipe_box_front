@@ -231,7 +231,9 @@ async function initRecipeChat() {
       return;
     }
 
-    socket = new WebSocket(`${WS_URL}/ws/recipe/${recipeId}/chat/${wsUserId}`);
+    const wsToken = localStorage.getItem("access_token");
+    const tokenQuery = wsToken ? `?token=${encodeURIComponent(wsToken)}` : "";
+    socket = new WebSocket(`${WS_URL}/ws/recipe/${recipeId}/chat/${wsUserId}${tokenQuery}`);
 
     socket.addEventListener("message", (event) => {
       try {

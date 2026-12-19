@@ -345,9 +345,11 @@ async function initChatWidget() {
     }
 
     setStatus("connecting", "Подключение...");
+    const token = localStorage.getItem("access_token");
+    const tokenParam = token ? `&token=${encodeURIComponent(token)}` : "";
     const wsEndpoint = `${WS_URL}/ws/chat/${currentUser.id}?role=${encodeURIComponent(
       currentUser.role
-    )}`;
+    )}${tokenParam}`;
     socket = new WebSocket(wsEndpoint);
 
     socket.addEventListener("open", () => {

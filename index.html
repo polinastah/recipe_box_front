@@ -25,10 +25,7 @@
         <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
       </div>
       <div class="header__actions">
-          <!-- Кнопка Войти (показывается, если не авторизован) -->
           <a id="login-btn" href="/src/pages/login/login.html" class="header__btn" style="text-decoration: none;">Войти</a>
-          
-          <!-- Блок пользователя (скрыт по умолчанию) -->
           <a id="user-profile-link" href="/src/pages/profile/profile.html" class="header__user" style="text-decoration: none; color: inherit; display: none;">
               <div class="header__user-avatar">
                   <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Аватар" />
@@ -42,22 +39,21 @@
   <!-- Главный баннер с фоном и поиском -->
   <main>
     <section class="hero" style="position: relative; padding: 120px 0; text-align: center; background-image: url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1600&q=80'); background-size: cover; background-position: center;">
-      <!-- Оверлей для затемнения фона -->
       <div style="position: absolute; inset: 0; background: rgba(253, 248, 243, 0.7); backdrop-filter: blur(3px);"></div>
       
       <div class="container" style="position: relative; z-index: 2;">
         <span style="display: inline-block; background: rgba(232, 97, 60, 0.1); color: #E8613C; padding: 6px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; margin-bottom: 16px;">Кулинарное вдохновение каждый день</span>
         <h1 style="font-size: 48px; font-weight: 700; color: #2B1F1A; margin-bottom: 16px; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.2;">Найдите идеальный рецепт для любого повода</h1>
-        <p style="font-size: 18px; color: #5C4E46; max-width: 600px; margin: 0 auto 32px;">Тысячи домашних рецептов с подробными пошаговыми инструкциями, советами шеф-поваров и расчетом калорийности.</p>
+        <p style="font-size: 18px; color: #5C4E46; max-width: 600px; margin: 0 auto 32px;">Тысячи домашних рецептов с подробными пошаговыми инструкциями и расчетом калорийности.</p>
         
         <!-- Поиск на главной -->
-        <div style="max-width: 600px; margin: 0 auto; display: flex; gap: 12px; background: #FFF; padding: 8px; border-radius: 999px; box-shadow: 0 4px 20px rgba(43,31,26,0.1);">
-          <input type="text" placeholder="Введите блюдо, которое хотите найти (например, борщ)" style="flex: 1; border: none; outline: none; padding: 12px 24px; font-size: 16px; background: transparent;" />
-          <button class="header__btn" style="padding: 12px 32px;">Найти</button>
+        <div style="max-width: 600px; width: 100%; margin: 0 auto; display: flex; align-items: center; gap: 8px; background: #FFF; padding: 8px; border-radius: 999px; box-shadow: 0 4px 20px rgba(43,31,26,0.1);">
+          <input type="text" placeholder="Введите блюдо (например, борщ)" style="flex: 1; min-width: 0; border: none; outline: none; padding: 12px 20px; font-size: 16px; background: transparent;" />
+          <button class="header__btn" style="padding: 12px 28px; flex-shrink: 0;">Найти</button>
         </div>
         
         <div style="margin-top: 24px;">
-          <span style="font-size: 14px; color: #8A7B72; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <span style="font-size: 14px; color: #8A7B72; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;">
             <span>💡</span> Популярные запросы: 
             <a href="#" style="color: #E8613C; font-weight: 600;">Сырники</a>, 
             <a href="#" style="color: #E8613C; font-weight: 600;">Борщ</a>, 
@@ -70,7 +66,7 @@
     <!-- Популярные категории -->
     <section style="padding: 60px 0;">
       <div class="container">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 32px;">
           <div>
             <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Популярные категории</h2>
             <p style="color: #8A7B72; font-size: 14px;">Выбирайте блюда по настроению и времени суток</p>
@@ -78,7 +74,6 @@
           <a href="/src/pages/categories/categories.html" style="color: #E8613C; font-weight: 600; font-size: 14px;">Все категории →</a>
         </div>
         
-        <!-- Вот сюда будут подгружаться категории -->
         <div id="home-categories-container" style="display: flex; gap: 24px; flex-wrap: wrap;"></div>
       </div>
     </section>
@@ -86,7 +81,7 @@
     <!-- Рецепты недели -->
     <section style="padding: 60px 0; background: #FFF;">
       <div class="container">
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 32px;">
           <div>
             <h2 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Рецепты недели</h2>
             <p style="color: #8A7B72; font-size: 14px;">Популярные и проверенные рецепты, которые чаще всего готовят наши пользователи</p>
@@ -118,7 +113,7 @@
         <div class="footer__column">
           <h4>Полезное</h4>
           <ul>
-            <li><a href="#">Контакты</a></li>
+            <li><a href="#" class="footer-contacts-link">Контакты</a></li>
           </ul>
         </div>
       </div>

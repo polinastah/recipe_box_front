@@ -1,4 +1,5 @@
 import { API_URL, apiFetch, getToken } from "./api.js";
+import { esc } from "./cards.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { openCropper } from "./cropper.js";
 
@@ -96,7 +97,7 @@ async function loadDictionaries() {
             const categories = await catRes.json();
             categorySelect.innerHTML =
                 `<option value="">Выберите категорию</option>` +
-                categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+                categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
         }
     } catch (err) {
         console.warn("Не удалось загрузить категории:", err);
@@ -107,7 +108,7 @@ async function loadDictionaries() {
         if (ingRes.ok) {
             existingIngredients = await ingRes.json();
             ingredientsDatalist.innerHTML = existingIngredients
-                .map((i) => `<option value="${i.name}"></option>`)
+                .map((i) => `<option value="${esc(i.name)}"></option>`)
                 .join("");
         }
     } catch (err) {

@@ -1,4 +1,5 @@
 FROM nginx:1.28-alpine
+RUN apk upgrade --no-cache
 RUN rm -rf /usr/share/nginx/html/*
 COPY src/ /usr/share/nginx/html/src/
 COPY index.html /usr/share/nginx/html/index.html

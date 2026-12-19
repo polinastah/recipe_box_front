@@ -28,6 +28,12 @@
 
   &__columns {
     @include flex-row($spacing-xxl);
+    flex-wrap: wrap;
+
+    @media (max-width: 600px) {
+      gap: $spacing-lg;
+      width: 100%;
+    }
   }
 
   &__column {
