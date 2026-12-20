@@ -30,11 +30,15 @@ async function loadStats() {
                 <div style="font-size: 24px; font-weight:700;">${stats.total_users}</div>
             </div>
             <div class="profile__form-card" style="padding: 16px 20px;">
-                <div style="font-size: 12px; color:#8A7B72;">Рецептов</div>
-                <div style="font-size: 24px; font-weight:700;">${stats.total_recipes}</div>
+                <div style="font-size: 12px; color:#8A7B72;">Публичных рецептов</div>
+                <div style="font-size: 24px; font-weight:700;">${stats.public_recipes}</div>
             </div>
             <div class="profile__form-card" style="padding: 16px 20px;">
-                <div style="font-size: 12px; color:#8A7B72;">В избранном (всего)</div>
+                <div style="font-size: 12px; color:#8A7B72;">Приватных рецептов</div>
+                <div style="font-size: 24px; font-weight:700;">${stats.private_recipes}</div>
+            </div>
+            <div class="profile__form-card" style="padding: 16px 20px;">
+                <div style="font-size: 12px; color:#8A7B72;">Сохранений в избранное</div>
                 <div style="font-size: 24px; font-weight:700;">${stats.total_favorites}</div>
             </div>
         `;

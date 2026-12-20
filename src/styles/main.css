@@ -143,9 +143,6 @@ input, select {
   min-width: 0;
   color: #2B1F1A;
 }
-.header__search input::-moz-placeholder {
-  color: #8A7B72;
-}
 .header__search input::placeholder {
   color: #8A7B72;
 }
@@ -649,7 +646,7 @@ input, select {
   display: flex;
   flex-direction: row;
   gap: 8px;
-  align-items: center;
+  align-items: flex-start;
   font-size: 14px;
   cursor: pointer;
   color: #2B1F1A;
@@ -659,6 +656,8 @@ input, select {
   height: 16px;
   accent-color: #E8613C;
   cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 4px;
 }
 
 .toggle {
@@ -671,9 +670,7 @@ input, select {
   padding: 4px 0;
 }
 .toggle input[type=checkbox] {
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   width: 36px;
   height: 20px;
   background: #DDD2C8;
@@ -856,16 +853,14 @@ input, select {
 .recipe-detail__cover img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 
 .recipe-detail__author-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   background: #E8DED5;
   flex-shrink: 0;
 }
@@ -905,8 +900,7 @@ input, select {
 .category-card img {
   width: 100%;
   height: 120px;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   background: #E8DED5;
 }
 .category-card__body {
@@ -1120,6 +1114,344 @@ input, select {
   background: #C85528;
   border-color: #C85528;
   color: #fff;
+}
+
+.history-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.history-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.history-modal--active {
+  display: flex;
+}
+.history-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 31, 26, 0.5);
+  backdrop-filter: blur(4px);
+}
+.history-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(43, 31, 26, 0.22);
+  padding: 28px 24px 24px;
+  border: 1px solid #E8DED5;
+}
+.history-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #8A7B72;
+  cursor: pointer;
+}
+.history-modal__title {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.history-modal__subtitle {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #8A7B72;
+}
+.history-modal__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.history-modal__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #E8DED5;
+  border-radius: 12px;
+  background: #FDF8F3;
+}
+.history-modal__version {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.history-modal__view {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #E8DED5;
+  background: #FFFFFF;
+  color: #2B1F1A;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.history-modal__view:hover {
+  border-color: #E8613C;
+  color: #E8613C;
+}
+.history-modal__meta {
+  font-size: 12px;
+  color: #8A7B72;
+  margin-top: 2px;
+}
+.history-modal__comment {
+  display: block;
+  font-size: 12px;
+  color: #5C4E46;
+  margin-top: 4px;
+}
+.history-modal__restore {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #E8613C;
+  background: #FFFFFF;
+  color: #E8613C;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.history-modal__restore:hover {
+  background: #E8613C;
+  color: #FFFFFF;
+}
+.history-modal__restore:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.history-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.history-preview__back-btn {
+  background: none;
+  border: none;
+  color: #E8613C;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.history-preview__back-btn:hover {
+  text-decoration: underline;
+}
+.history-preview__header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #E8DED5;
+}
+.history-preview__version {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2B1F1A;
+}
+.history-preview__meta {
+  font-size: 12px;
+  color: #8A7B72;
+  margin-top: 2px;
+}
+.history-preview__comment {
+  font-size: 12px;
+  color: #5C4E46;
+  margin-top: 4px;
+}
+.history-preview__diff {
+  background: #FFF8E1;
+  border: 1px solid #F5E1A4;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #5C4E46;
+}
+.history-preview__diff-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.history-preview__diff-empty {
+  color: #2e6b34;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.history-preview__title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #2B1F1A;
+  margin: 4px 0 0;
+}
+.history-preview__desc {
+  font-size: 14px;
+  color: #5C4E46;
+  line-height: 1.5;
+  margin: 0;
+}
+.history-preview__meta-row, .history-preview__cat {
+  font-size: 13px;
+  color: #8A7B72;
+}
+.history-preview__cover {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #E8DED5;
+}
+.history-preview__section {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2B1F1A;
+  margin: 8px 0 0;
+}
+.history-preview__ings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: #2B1F1A;
+}
+.history-preview__step {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #2B1F1A;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #E8DED5;
+  background: #FDF8F3;
+}
+.history-preview__step-img {
+  display: block;
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.history-preview__empty {
+  font-size: 13px;
+  color: #8A7B72;
+  margin: 0;
+}
+.history-preview__loading, .history-preview__error {
+  font-size: 14px;
+  color: #8A7B72;
+  padding: 16px 0;
+}
+.history-preview__error {
+  color: #b83232;
+}
+.history-preview__footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.history-preview .is-changed {
+  background: #FFF4CC;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.history-preview__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: #8A7B72;
+}
+
+.history-preview__meta-item {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FDF8F3;
+  border: 1px solid #E8DED5;
+}
+.history-preview__meta-item.is-changed {
+  background: #FFF4CC;
+  border-color: #F5E1A4;
+}
+
+.history-preview__cover--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: #8A7B72;
+  font-size: 14px;
+  border: 1px dashed #E8DED5;
+  background: #FDF8F3;
+}
+
+.history-preview__cover.is-changed,
+.history-preview__cover--empty.is-changed {
+  outline: 3px solid #F5E1A4;
+  outline-offset: 2px;
+}
+
+.history-preview__step-text.is-changed {
+  background: #FFF4CC;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.history-preview__step-img.is-changed {
+  outline: 3px solid #F5E1A4;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.history-preview__step-img--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #8A7B72;
+  border: 1px dashed #E8DED5;
+  background: #FDF8F3;
+  border-radius: 10px;
+}
+
+.history-preview__privacy {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FDF8F3;
+  border: 1px solid #E8DED5;
+  color: #8A7B72;
+}
+.history-preview__privacy.is-changed {
+  background: #FFF4CC;
+  border-color: #F5E1A4;
+  color: #5C4E46;
 }
 
 .breadcrumbs {
@@ -1376,8 +1708,7 @@ input, select {
 .profile__avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .profile__name {
   font-size: 18px;
@@ -1699,8 +2030,7 @@ input, select {
 .recipe-card__image img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .recipe-card__image-favorite {
   position: absolute;
@@ -1787,8 +2117,7 @@ input, select {
 .header__user-avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .header__user-name {
   font-size: 14px;
@@ -1920,7 +2249,7 @@ input, select {
   border-color: #E8DED5;
 }
 .delete-modal__btn--cancel:hover {
-  background: rgb(250.0857142857, 237.8, 225.5142857143);
+  background: rgb(98.0728291317%, 93.2549019608%, 88.4369747899%);
 }
 .delete-modal__btn--danger {
   background: #C0392B;
@@ -2143,9 +2472,6 @@ input, select {
   color: #2B1F1A;
   outline: none;
 }
-.chat-widget__input::-moz-placeholder {
-  color: #8A7B72;
-}
 .chat-widget__input::placeholder {
   color: #8A7B72;
 }
@@ -2303,8 +2629,7 @@ input, select {
 .recipe-chat__avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .recipe-chat__content {
   display: flex;
@@ -2363,9 +2688,6 @@ input, select {
 }
 .recipe-chat__input:focus {
   border-color: #E8613C;
-}
-.recipe-chat__input::-moz-placeholder {
-  color: #8A7B72;
 }
 .recipe-chat__input::placeholder {
   color: #8A7B72;
@@ -2426,8 +2748,7 @@ input, select {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   flex-shrink: 0;
 }
 
@@ -2455,7 +2776,7 @@ input, select {
   transition: background 0.2s;
 }
 .recipe-detail__action-btn--secondary:hover {
-  background: rgb(250.0857142857, 237.8, 225.5142857143);
+  background: rgb(98.0728291317%, 93.2549019608%, 88.4369747899%);
 }
 .recipe-detail__action-btn--danger {
   color: #b83232;
@@ -2588,7 +2909,7 @@ input, select {
   border-color: #E8DED5;
 }
 .contacts-modal__btn--secondary:hover {
-  background: rgb(250.0857142857, 237.8, 225.5142857143);
+  background: rgb(98.0728291317%, 93.2549019608%, 88.4369747899%);
 }
 
 .recipe-access {
@@ -2882,4 +3203,6 @@ input, select {
 }
 .chat-widget__reply-clear:hover {
   color: #2B1F1A;
-}/*# sourceMappingURL=main.css.map */
+}
+
+/*# sourceMappingURL=main.css.map */

@@ -436,8 +436,21 @@ async function handleSubmit(event, getCroppedBlob) {
             recipeId: targetId,
             title,
         });
-        showStatus(editId ? "Изменения сохранены! Перенаправляем..." : "Рецепт опубликован! Перенаправляем...");
-        window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
+
+        if (editId) {
+            showStatus("Изменения сохранены! Перенаправляем...");
+            window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
+        } else {
+            if (!isPrivate) {
+                alert(
+                    "Рецепт опубликован! Его приватная копия сохранена в разделе «Мои рецепты» — при желании её можно удалить."
+                );
+                showStatus("Рецепт опубликован! Перенаправляем...");
+            } else {
+                showStatus("Рецепт сохранён! Перенаправляем...");
+            }
+            window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
+        }
     } catch (error) {
         console.error("Ошибка при сохранении рецепта:", error);
         clientLogger.error("Ошибка сохранения рецепта", error);
