@@ -195,6 +195,7 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = ""
     row.className = "ingredient-row";
     row.style.cssText = "display: flex; gap: 8px; align-items: center; flex-wrap: wrap;";
 
+    // Изменено: текстовое поле для количества с даталистом подсказок
     row.innerHTML = `
         <input type="text" class="ing-name" list="ingredients-datalist" placeholder="${esc(t("addRecipe.ingPh"))}"
             style="flex: 2; min-width: 170px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
@@ -219,6 +220,15 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = ""
     unitInput.value = defaultUnit || t("addRecipe.unitDefault");
     allergenCheckbox.checked = Boolean(defaultAllergen);
 
+    // Автоскрытие поля единиц при нечисловом количестве («по вкусу» и т.п.)
+    function syncUnitVisibility() {
+        const val = String(amountInput.value || "").trim().replace(",", ".");
+        const isNumeric = val === "" || /^\d+(\.\d+)?$/.test(val);
+        unitInput.style.display = isNumeric ? "" : "none";
+    }
+    amountInput.addEventListener("input", syncUnitVisibility);
+    syncUnitVisibility();
+
     nameInput.addEventListener("change", () => {
         const match = existingIngredients.find(
             (i) => i.name.trim().toLowerCase() === nameInput.value.trim().toLowerCase()
@@ -226,6 +236,7 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = ""
         if (match) {
             unitInput.value = match.unit || t("addRecipe.unitDefault");
             allergenCheckbox.checked = Boolean(match.is_allergen);
+            syncUnitVisibility();
         }
     });
 
@@ -236,6 +247,7 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = ""
             nameInput.value = "";
             amountInput.value = "";
             allergenCheckbox.checked = false;
+            syncUnitVisibility();
         }
     });
 
@@ -411,19 +423,33 @@ async function handleSubmit(event, getCroppedBlob) {
 
         for (const row of rows) {
             const name = row.querySelector(".ing-name").value.trim();
-            const amount = Number(row.querySelector(".ing-amount").value);
+            const rawAmount = row.querySelector(".ing-amount").value.trim();
             const unit = row.querySelector(".ing-unit").value.trim() || "г";
             const isAllergen = row.querySelector(".ing-allergen").checked;
 
             if (!name) continue;
-            if (!amount || amount <= 0) {
+            if (!rawAmount) {
                 throw new Error(t("addRecipe.needIngAmount", { name }));
+            }
+
+            const normalizedNum = rawAmount.replace(",", ".");
+            const isNumeric = /^\d+(\.\d+)?$/.test(normalizedNum);
+            let amount = 0;
+            let amountText = null;
+
+            if (isNumeric) {
+                amount = Number(normalizedNum);
+                if (amount <= 0) {
+                    throw new Error(t("addRecipe.needIngAmount", { name }));
+                }
+            } else {
+                amountText = rawAmount;
             }
 
             const ingredientId = await resolveIngredientId(name, unit, isAllergen);
             if (!seenIds.has(ingredientId)) {
                 seenIds.add(ingredientId);
-                ingredients.push({ ingredient_id: ingredientId, amount });
+                ingredients.push({ ingredient_id: ingredientId, amount, amount_text: amountText });
             }
         }
 
@@ -482,6 +508,11 @@ async function handleSubmit(event, getCroppedBlob) {
             title,
         });
         showStatus(editId ? t("addRecipe.updatedRedirect") : t("addRecipe.createdRedirect"));
+      
+        if (!editId && !isPrivate) {
+            alert(t("addRecipe.privateCopyNote"));
+        }
+      
         window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
     } catch (error) {
         console.error("Ошибка при сохранении рецепта:", error);
@@ -496,6 +527,19 @@ onLanguageChange(syncDynamicRowTranslations);
 
 document.addEventListener("DOMContentLoaded", async () => {
     initGlobalErrorLogging();
+
+    // Добавляем datalist для подсказок количества
+    if (!document.getElementById("amount-presets-datalist")) {
+        const dl = document.createElement("datalist");
+        dl.id = "amount-presets-datalist";
+        dl.innerHTML = `
+            <option value="по вкусу"></option>
+            <option value="по желанию"></option>
+            <option value="щепотка"></option>
+        `;
+        document.body.appendChild(dl);
+    }
+
     await loadDictionaries();
 
     if (editId) {

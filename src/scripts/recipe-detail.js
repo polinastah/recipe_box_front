@@ -189,20 +189,22 @@ async function loadRecipeDetail() {
         if (ingredientsList && recipe.ingredients) {
             ingredientsList.innerHTML = recipe.ingredients.length
                 ? recipe.ingredients
-                      .map((ing) => {
-                          const unit = ing.ingredient?.unit || "г";
-                          const name = ing.ingredient?.name || "—";
-                          return `
-                              <li class="recipe-ingredients-card__item">
-                                  <label class="checkbox">
-                                      <input type="checkbox" />
-                                      <span>${name}</span>
-                                  </label>
-                                  <span class="recipe-ingredients-card__qty">${ing.amount} ${unit}</span>
-                              </li>
-                          `;
-                      })
-                      .join("")
+                .map((ing) => {
+                    const qtyText = ing.amount_text
+                        ? esc(ing.amount_text)
+                        : `${ing.amount} ${esc(ing.ingredient?.unit || t("addRecipe.unitDefault"))}`;
+                    const name = esc(ing.ingredient?.name || t("common.ingredient"));
+                    return `
+                        <li class="recipe-ingredients-card__item">
+                            <label class="checkbox">
+                                <input type="checkbox" />
+                                <span>${name}</span>
+                            </label>
+                            <span class="recipe-ingredients-card__qty">${qtyText}</span>
+                        </li>
+                    `;
+                })
+                .join("")
                 : `<li style="color:#8A7B72; font-size:14px;">${t("recipe.noIngredients")}</li>`;
         }
 
@@ -302,6 +304,27 @@ async function loadRecipeDetail() {
                 controls.appendChild(copyBtn);
             }
 
+            let historyBtn = null;
+            if (getToken()) {
+                try {
+                    const vRes = await apiFetch(`/recipes/${recipe.id}/versions`);
+                    if (vRes.ok) {
+                        const versions = await vRes.json();
+                        if (Array.isArray(versions) && versions.length > 1) {
+                            historyBtn = document.createElement("button");
+                            historyBtn.type = "button";
+                            historyBtn.className = "recipe-detail__action-btn recipe-detail__action-btn--secondary";
+                            historyBtn.textContent = "🕘 История изменений";
+                            historyBtn.addEventListener("click", () =>
+                                openHistoryModal(recipe, versions, isOwner || isAdmin)
+                            );
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Не удалось загрузить историю версий:", e);
+                }
+            }
+
             if (isOwner || isAdmin) {
                 const editLink = document.createElement("a");
                 editLink.dataset.editLink = "1";
@@ -309,6 +332,7 @@ async function loadRecipeDetail() {
                 editLink.className = "recipe-detail__action-btn recipe-detail__action-btn--secondary";
                 editLink.textContent = t("recipe.editBtn");
                 controls.appendChild(editLink);
+                if (historyBtn) controls.appendChild(historyBtn);
 
                 const delBtn = document.createElement("button");
                 delBtn.type = "button";
@@ -438,6 +462,10 @@ async function loadRecipeDetail() {
 
                     refreshAccessList();
                 }
+            }
+
+            if (!(isOwner || isAdmin) && historyBtn) {
+                controls.appendChild(historyBtn);
             }
 
             sidebarCard.appendChild(controls);

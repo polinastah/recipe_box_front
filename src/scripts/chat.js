@@ -210,6 +210,13 @@ async function initChatWidget() {
 
   chatInput.addEventListener("input", autoResizeInput);
 
+  function autoResizeInput() {
+    chatInput.style.height = "auto";
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+  }
+
+  chatInput.addEventListener("input", autoResizeInput);
+
   function syncBadgeUI() {
     const isChatOpen = widget.classList.contains("chat-widget--active");
     if (unreadCount > 0 && !isChatOpen) {
