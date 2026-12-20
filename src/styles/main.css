@@ -143,14 +143,14 @@ input, select {
   min-width: 0;
   color: #2B1F1A;
 }
-.header__search input::-moz-placeholder {
-  color: #8A7B72;
-}
 .header__search input::placeholder {
   color: #8A7B72;
 }
 .header__actions {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .header__btn {
   background: #E8613C;
@@ -178,6 +178,47 @@ input, select {
     padding: 8px 16px;
     font-size: 13px;
   }
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 3px;
+  background: #FDF8F3;
+  border: 1px solid #E8DED5;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.lang-switcher__btn {
+  height: 30px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #8A7B72;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+@media (max-width: 480px) {
+  .lang-switcher__btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+.lang-switcher__btn:hover:not(.lang-switcher__btn--active) {
+  color: #2B1F1A;
+  background: rgba(232, 97, 60, 0.08);
+}
+.lang-switcher__btn--active {
+  background: #E8613C;
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(43, 31, 26, 0.12);
 }
 
 .footer {
@@ -671,9 +712,7 @@ input, select {
   padding: 4px 0;
 }
 .toggle input[type=checkbox] {
-  -webkit-appearance: none;
-     -moz-appearance: none;
-          appearance: none;
+  appearance: none;
   width: 36px;
   height: 20px;
   background: #DDD2C8;
@@ -856,16 +895,14 @@ input, select {
 .recipe-detail__cover img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 
 .recipe-detail__author-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   background: #E8DED5;
   flex-shrink: 0;
 }
@@ -905,8 +942,7 @@ input, select {
 .category-card img {
   width: 100%;
   height: 120px;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   background: #E8DED5;
 }
 .category-card__body {
@@ -1376,8 +1412,7 @@ input, select {
 .profile__avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .profile__name {
   font-size: 18px;
@@ -1699,8 +1734,7 @@ input, select {
 .recipe-card__image img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .recipe-card__image-favorite {
   position: absolute;
@@ -1787,8 +1821,7 @@ input, select {
 .header__user-avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .header__user-name {
   font-size: 14px;
@@ -1920,7 +1953,7 @@ input, select {
   border-color: #E8DED5;
 }
 .delete-modal__btn--cancel:hover {
-  background: rgb(250.0857142857, 237.8, 225.5142857143);
+  background: rgb(98.0728291317%, 93.2549019608%, 88.4369747899%);
 }
 .delete-modal__btn--danger {
   background: #C0392B;
@@ -2143,9 +2176,6 @@ input, select {
   color: #2B1F1A;
   outline: none;
 }
-.chat-widget__input::-moz-placeholder {
-  color: #8A7B72;
-}
 .chat-widget__input::placeholder {
   color: #8A7B72;
 }
@@ -2303,8 +2333,7 @@ input, select {
 .recipe-chat__avatar img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
 }
 .recipe-chat__content {
   display: flex;
@@ -2363,9 +2392,6 @@ input, select {
 }
 .recipe-chat__input:focus {
   border-color: #E8613C;
-}
-.recipe-chat__input::-moz-placeholder {
-  color: #8A7B72;
 }
 .recipe-chat__input::placeholder {
   color: #8A7B72;
@@ -2426,8 +2452,7 @@ input, select {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
   flex-shrink: 0;
 }
 
@@ -2455,7 +2480,7 @@ input, select {
   transition: background 0.2s;
 }
 .recipe-detail__action-btn--secondary:hover {
-  background: rgb(250.0857142857, 237.8, 225.5142857143);
+  background: rgb(98.0728291317%, 93.2549019608%, 88.4369747899%);
 }
 .recipe-detail__action-btn--danger {
   color: #b83232;
@@ -2588,7 +2613,7 @@ input, select {
   border-color: #E8DED5;
 }
 .contacts-modal__btn--secondary:hover {
-  background: rgb(250.0857142857, 237.8, 225.5142857143);
+  background: rgb(98.0728291317%, 93.2549019608%, 88.4369747899%);
 }
 
 .recipe-access {
@@ -2882,4 +2907,6 @@ input, select {
 }
 .chat-widget__reply-clear:hover {
   color: #2B1F1A;
-}/*# sourceMappingURL=main.css.map */
+}
+
+/*# sourceMappingURL=main.css.map */

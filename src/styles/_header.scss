@@ -13,6 +13,17 @@
     }
   }
 
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-shrink: 0;
+
+    @media (max-width: 480px) {
+      gap: 10px;
+    }
+  }
+
   &__logo {
     @include flex-row($spacing-sm);
     align-items: center;
@@ -101,6 +112,8 @@
 
   &__actions {
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
   }
 
   &__btn {
@@ -114,6 +127,48 @@
     @media (max-width: 480px) {
       padding: 8px 16px;
       font-size: 13px;
+    }
+  }
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-family: $font-main;
+
+  &__sep {
+    color: $color-border;
+    font-size: 13px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  &__btn {
+    padding: 2px 3px;
+    border: none;
+    background: transparent;
+    color: $color-text-muted;
+    font-family: $font-main;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    @media (max-width: 480px) {
+      font-size: 13px;
+    }
+
+    &:hover:not(&--active) {
+      color: $color-text;
+    }
+
+    &--active {
+      color: $color-primary;
+      font-weight: 700;
     }
   }
 }

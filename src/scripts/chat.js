@@ -1,6 +1,7 @@
+import { API_URL } from "./api.js";
 import { clientLogger } from "./logger.js";
+import { onLanguageChange, t } from "./i18n.js";
 
-const API_URL = "http://127.0.0.1:8000";
 const WS_URL = API_URL.replace(/^http/, "ws");
 const STORAGE_HISTORY_KEY = "recipe_box_chat_history";
 const STORAGE_UNREAD_KEY = "recipe_box_chat_unread";
@@ -38,7 +39,7 @@ async function getCurrentChatUser() {
     return {
       id: getOrCreateGuestId(),
       role: "user",
-      username: "Гость",
+      username: null,
       isAuthenticated: false,
     };
   }
@@ -55,7 +56,7 @@ async function getCurrentChatUser() {
       return {
         id: getOrCreateGuestId(),
         role: "user",
-        username: "Гость",
+        username: null,
         isAuthenticated: false,
       };
     }
@@ -64,7 +65,7 @@ async function getCurrentChatUser() {
     return {
       id: Number(userData.id) || getOrCreateGuestId(),
       role: normalizeRole(userData),
-      username: userData.username || "Вы",
+      username: userData.username || null,
       isAuthenticated: true,
     };
   } catch (error) {
@@ -74,7 +75,7 @@ async function getCurrentChatUser() {
     return {
       id: getOrCreateGuestId(),
       role: "user",
-      username: "Гость",
+      username: null,
       isAuthenticated: false,
     };
   }
@@ -109,22 +110,18 @@ function parseSupportSender(text) {
 }
 
 async function initChatWidget() {
-  if (
-    document.querySelector("#auth-form") ||
-    window.location.pathname.includes("/login/")
-  ) {
-    return;
-  }
-
   if (document.getElementById("chat-widget")) return;
 
   const currentUser = await getCurrentChatUser();
+  const displayUsername = () =>
+    currentUser.username || (currentUser.isAuthenticated ? t("common.you") : t("common.guest"));
+
   const userHistoryKey = `${STORAGE_HISTORY_KEY}_${currentUser.id}`;
   const userUnreadKey = `${STORAGE_UNREAD_KEY}_${currentUser.id}`;
   const isStaff = currentUser.role === "admin" || currentUser.role === "moderator";
 
   const fabHTML = `
-    <button class="chat-fab" id="chat-fab" aria-label="Открыть чат">
+    <button class="chat-fab" id="chat-fab" aria-label="${t("chat.open")}">
       💬
       <span class="chat-fab__badge" id="chat-badge" hidden>0</span>
     </button>
@@ -135,20 +132,20 @@ async function initChatWidget() {
     ? `
       <div class="chat-widget__tabs" id="chat-tabs">
         <button type="button" class="chat-widget__tab" data-mode="support">
-          💬 Поддержка
+          ${t("chat.tabSupport")}
         </button>
         <button type="button" class="chat-widget__tab" data-mode="broadcast">
-          📢 Рассылка всем
+          ${t("chat.tabBroadcast")}
         </button>
       </div>
     `
-    : `<div class="chat-widget__subheader">Чат со службой поддержки</div>`;
+    : `<div class="chat-widget__subheader" id="chat-subheader">${t("chat.subheader")}</div>`;
 
   const chatHTML = `
     <div class="chat-widget" id="chat-widget">
       <div class="chat-widget__header">
         <div class="chat-widget__header-left">
-          <button class="chat-widget__back" id="chat-close" aria-label="Закрыть чат">←</button>
+          <button class="chat-widget__back" id="chat-close" aria-label="${t("chat.close")}">←</button>
           <div class="chat-widget__avatar" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
@@ -156,8 +153,8 @@ async function initChatWidget() {
             </svg>
           </div>
           <div class="chat-widget__info">
-            <h3 class="chat-widget__title">Служба поддержки</h3>
-            <span class="chat-widget__status chat-widget__status--connecting" id="chat-status">Подключение...</span>
+            <h3 class="chat-widget__title" id="chat-widget-title">${t("chat.title")}</h3>
+            <span class="chat-widget__status chat-widget__status--connecting" id="chat-status">${t("chat.connecting")}</span>
           </div>
         </div>
       </div>
@@ -166,11 +163,11 @@ async function initChatWidget() {
       <div class="chat-widget__footer">
         <div class="chat-widget__reply-bar" id="chat-reply-bar" hidden>
           <span id="chat-reply-label"></span>
-          <button type="button" class="chat-widget__reply-clear" id="chat-reply-clear" title="Отменить ответ">✕</button>
+          <button type="button" class="chat-widget__reply-clear" id="chat-reply-clear" title="${t("chat.replyCancel")}">✕</button>
         </div>
         <div class="chat-widget__input-group">
-          <input type="text" class="chat-widget__input" id="chat-input" placeholder="Напишите ваш вопрос...">
-          <button class="chat-widget__send" id="chat-send" aria-label="Отправить">➤</button>
+          <textarea class="chat-widget__input" id="chat-input" rows="1" placeholder="${t("chat.phQuestion")}"></textarea>
+          <button class="chat-widget__send" id="chat-send" aria-label="${t("chat.send")}">➤</button>
         </div>
       </div>
     </div>
@@ -181,6 +178,8 @@ async function initChatWidget() {
   const badge = document.getElementById("chat-badge");
   const widget = document.getElementById("chat-widget");
   const closeBtn = document.getElementById("chat-close");
+  const titleEl = document.getElementById("chat-widget-title");
+  const subheaderEl = document.getElementById("chat-subheader");
   const statusEl = document.getElementById("chat-status");
   const chatInput = document.getElementById("chat-input");
   const chatSend = document.getElementById("chat-send");
@@ -201,6 +200,15 @@ async function initChatWidget() {
   let socket = null;
   let reconnectTimer = null;
   let isPageHidden = false;
+  let lastStatusState = "connecting";
+  let lastStatusKey = "chat.connecting";
+
+  function autoResizeInput() {
+    chatInput.style.height = "auto";
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+  }
+
+  chatInput.addEventListener("input", autoResizeInput);
 
   function syncBadgeUI() {
     const isChatOpen = widget.classList.contains("chat-widget--active");
@@ -216,7 +224,10 @@ async function initChatWidget() {
   function updateInputAndReplyUI() {
     if (replyBar && replyLabel) {
       if (isStaff && sendMode === "support" && replyTarget) {
-        replyLabel.textContent = `Ответ пользователю ${replyTarget.name} (#${replyTarget.id})`;
+        replyLabel.textContent = t("chat.replyLabel", {
+          name: replyTarget.name,
+          id: replyTarget.id,
+        });
         replyBar.hidden = false;
       } else {
         replyBar.hidden = true;
@@ -225,14 +236,17 @@ async function initChatWidget() {
 
     if (isStaff) {
       if (sendMode === "broadcast") {
-        chatInput.placeholder = "Текст рассылки всем онлайн-пользователям...";
+        chatInput.placeholder = t("chat.phBroadcast");
       } else if (replyTarget) {
-        chatInput.placeholder = `Ответ для ${replyTarget.name} (#${replyTarget.id})...`;
+        chatInput.placeholder = t("chat.phReply", {
+          name: replyTarget.name,
+          id: replyTarget.id,
+        });
       } else {
-        chatInput.placeholder = "Нажмите «Ответить» на обращении...";
+        chatInput.placeholder = t("chat.phStaffIdle");
       }
     } else {
-      chatInput.placeholder = "Напишите ваш вопрос...";
+      chatInput.placeholder = t("chat.phQuestion");
     }
   }
 
@@ -288,7 +302,7 @@ async function initChatWidget() {
       const replyBtn = document.createElement("button");
       replyBtn.type = "button";
       replyBtn.className = "chat-message__reply-btn";
-      replyBtn.textContent = "↩ Ответить";
+      replyBtn.textContent = t("chat.reply");
       replyBtn.addEventListener("click", () => setReplyTarget(parsedSender));
       msgEl.appendChild(replyBtn);
     }
@@ -303,26 +317,24 @@ async function initChatWidget() {
   }
 
   function renderFeed() {
-    chatBody.innerHTML = `<div class="chat-widget__date">Сегодня</div>`;
+    chatBody.innerHTML = `<div class="chat-widget__date">${t("chat.today")}</div>`;
 
     if (isStaff && sendMode === "broadcast") {
       chatBody.appendChild(
         createMessageNode({
           type: "announcement",
-          author: "📢 Групповая рассылка",
-          text: "Напишите объявление — его увидят все пользователи, которые сейчас онлайн.",
-          time: "Инфо",
+          author: t("chat.broadcastAuthor"),
+          text: t("chat.broadcastIntro"),
+          time: t("chat.info"),
         })
       );
     } else {
       chatBody.appendChild(
         createMessageNode({
           type: "support",
-          author: "Служба поддержки",
-          text: isStaff
-            ? "Здесь отображаются обращения пользователей. Нажмите «↩ Ответить» под сообщением, чтобы ответить конкретному пользователю."
-            : "Здравствуйте! Здесь вы можете написать в поддержку или получить важные объявления.",
-          time: "Сейчас",
+          author: t("chat.title"),
+          text: isStaff ? t("chat.staffIntro") : t("chat.guestIntro"),
+          time: t("chat.now"),
         })
       );
     }
@@ -342,8 +354,17 @@ async function initChatWidget() {
     if (chatTabs) {
       chatTabs.querySelectorAll(".chat-widget__tab").forEach((el) => {
         el.classList.toggle("chat-widget__tab--active", el.dataset.mode === sendMode);
+        el.textContent = el.dataset.mode === "broadcast" ? t("chat.tabBroadcast") : t("chat.tabSupport");
       });
     }
+    if (titleEl) titleEl.textContent = t("chat.title");
+    if (subheaderEl) subheaderEl.textContent = t("chat.subheader");
+    if (fab) fab.setAttribute("aria-label", t("chat.open"));
+    if (closeBtn) closeBtn.setAttribute("aria-label", t("chat.close"));
+    if (chatSend) chatSend.setAttribute("aria-label", t("chat.send"));
+    if (replyClear) replyClear.title = t("chat.replyCancel");
+    statusEl.textContent = t(lastStatusKey);
+
     updateInputAndReplyUI();
     renderFeed();
   }
@@ -375,6 +396,7 @@ async function initChatWidget() {
   }
 
   syncModeUI();
+  onLanguageChange(syncModeUI);
 
   function openChat() {
     widget.classList.add("chat-widget--active");
@@ -403,9 +425,11 @@ async function initChatWidget() {
     syncBadgeUI();
   }
 
-  function setStatus(state, text) {
+  function setStatus(state, key) {
+    lastStatusState = state;
+    lastStatusKey = key;
     statusEl.className = `chat-widget__status chat-widget__status--${state}`;
-    statusEl.textContent = text;
+    statusEl.textContent = t(key);
   }
 
   function connectWebSocket() {
@@ -417,7 +441,7 @@ async function initChatWidget() {
       return;
     }
 
-    setStatus("connecting", "Подключение...");
+    setStatus("connecting", "chat.connecting");
     const token = localStorage.getItem("access_token");
     const tokenParam = token ? `&token=${encodeURIComponent(token)}` : "";
     const wsEndpoint = `${WS_URL}/ws/chat/${currentUser.id}?role=${encodeURIComponent(
@@ -426,7 +450,7 @@ async function initChatWidget() {
     socket = new WebSocket(wsEndpoint);
 
     socket.addEventListener("open", () => {
-      setStatus("online", "В сети");
+      setStatus("online", "chat.online");
       clientLogger.info("WebSocket чата подключен", {
         userId: currentUser.id,
         role: currentUser.role,
@@ -449,7 +473,7 @@ async function initChatWidget() {
         appendMessage({
           channel: "broadcast",
           type: "announcement",
-          author: "📢 Объявление от администратора",
+          author: t("chat.broadcastAuthor"),
           text: announcementText,
           time: formatTime(),
         });
@@ -459,7 +483,7 @@ async function initChatWidget() {
         appendMessage({
           channel: "support",
           type: "support",
-          author: "📩 Обращение в поддержку",
+          author: t("chat.appealAuthor"),
           text: complaintText,
           time: formatTime(),
           replyToId: sender?.id || null,
@@ -470,7 +494,7 @@ async function initChatWidget() {
         appendMessage({
           channel: "support",
           type: "support",
-          author: "🎧 Служба поддержки",
+          author: t("chat.replyAuthor"),
           text: replyText,
           time: formatTime(),
         });
@@ -478,7 +502,7 @@ async function initChatWidget() {
         appendMessage({
           channel: "support",
           type: "support",
-          author: "Служба поддержки",
+          author: t("chat.title"),
           text: rawText,
           time: formatTime(),
         });
@@ -493,14 +517,14 @@ async function initChatWidget() {
 
     socket.addEventListener("close", () => {
       if (isPageHidden) return;
-      setStatus("offline", "Не в сети");
+      setStatus("offline", "chat.offline");
       clearTimeout(reconnectTimer);
       reconnectTimer = setTimeout(connectWebSocket, 3000);
     });
 
     socket.addEventListener("error", (error) => {
       if (isPageHidden) return;
-      setStatus("offline", "Ошибка связи");
+      setStatus("offline", "chat.connError");
       clientLogger.error("Ошибка WebSocket в чате", error);
     });
   }
@@ -533,8 +557,8 @@ async function initChatWidget() {
         {
           channel: sendMode,
           type: "support",
-          author: "Система",
-          text: "Нет соединения с сервером. Пытаемся переподключиться...",
+          author: t("chat.system"),
+          text: t("chat.reconnecting"),
           time: formatTime(),
         },
         false
@@ -549,7 +573,7 @@ async function initChatWidget() {
         appendMessage({
           channel: "support",
           type: "mine",
-          author: currentUser.username,
+          author: displayUsername(),
           text,
           time: formatTime(),
         });
@@ -560,7 +584,7 @@ async function initChatWidget() {
       appendMessage({
         channel: "broadcast",
         type: "announcement",
-        author: "📢 Объявление от администратора",
+        author: t("chat.broadcastAuthor"),
         text,
         time: formatTime(),
       });
@@ -570,8 +594,8 @@ async function initChatWidget() {
           {
             channel: "support",
             type: "support",
-            author: "Подсказка",
-            text: "Сначала нажмите «↩ Ответить» под обращением пользователя (или введите: !reply ID текст).",
+            author: t("chat.hint"),
+            text: t("chat.needReplyTarget"),
             time: formatTime(),
           },
           false
@@ -582,7 +606,7 @@ async function initChatWidget() {
       appendMessage({
         channel: "support",
         type: "mine",
-        author: `Вы → ${replyTarget.name} (#${replyTarget.id})`,
+        author: t("chat.toUser", { name: replyTarget.name, id: replyTarget.id }),
         text,
         time: formatTime(),
       });
@@ -591,18 +615,22 @@ async function initChatWidget() {
       appendMessage({
         channel: "support",
         type: "mine",
-        author: currentUser.username,
+        author: displayUsername(),
         text,
         time: formatTime(),
       });
     }
 
     chatInput.value = "";
+    autoResizeInput();
   }
 
   chatSend.addEventListener("click", sendMessage);
-  chatInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") sendMessage();
+  chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
   });
 }
 

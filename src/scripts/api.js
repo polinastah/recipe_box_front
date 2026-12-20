@@ -1,7 +1,18 @@
-export const API_URL = "http://127.0.0.1:8000";
+const host =
+    typeof window !== "undefined" && window.location.hostname === "localhost"
+        ? "localhost"
+        : "127.0.0.1";
+
+export const API_URL = `http://${host}:8000`;
 
 export function getToken() {
-    return localStorage.getItem("access_token");
+    try {
+        return typeof localStorage !== "undefined" && localStorage
+            ? localStorage.getItem("access_token")
+            : null;
+    } catch {
+        return null;
+    }
 }
 
 export function apiFetch(path, options = {}) {
@@ -10,5 +21,9 @@ export function apiFetch(path, options = {}) {
     if (token) {
         headers["Authorization"] = `Bearer ${token}`;
     }
-    return fetch(`${API_URL}${path}`, { ...options, headers });
+    return fetch(`${API_URL}${path}`, {
+        credentials: "include",
+        ...options,
+        headers,
+    });
 }
