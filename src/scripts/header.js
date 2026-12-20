@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+import { API_URL } from "./config.js";
 const SUPPORT_EMAIL = "recipes.support@gmail.com";
 
 const DEFAULT_AVATAR =

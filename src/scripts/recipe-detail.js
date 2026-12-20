@@ -1,4 +1,5 @@
 import { API_URL, apiFetch, getToken } from "./api.js";
+import { esc } from "./cards.js";
 
 function resolveMediaUrl(url) {
     if (!url) return "";
@@ -57,12 +58,12 @@ async function loadRecipeDetail() {
 
         // Фото рецепта
         const NO_IMAGE =
-        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><rect width='800' height='450' fill='%23d9d9d9'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='36' fill='%23888'>No Image</text></svg>";
+            "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='450' viewBox='0 0 800 450'><rect width='800' height='450' fill='%23d9d9d9'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-size='36' fill='%23888'>No Image</text></svg>";
 
         const coverImg = document.querySelector(".recipe-detail__cover img");
         if (coverImg) {
-        coverImg.src = recipe.image_url ? resolveMediaUrl(recipe.image_url) : NO_IMAGE;
-        coverImg.alt = recipe.title || "Изображение рецепта";
+            coverImg.src = recipe.image_url ? resolveMediaUrl(recipe.image_url) : NO_IMAGE;
+            coverImg.alt = recipe.title || "Изображение рецепта";
         }
 
         // Автор рецепта
@@ -127,20 +128,22 @@ async function loadRecipeDetail() {
         if (ingredientsList && recipe.ingredients) {
             ingredientsList.innerHTML = recipe.ingredients.length
                 ? recipe.ingredients
-                    .map((ing) => {
-                        const unit = ing.ingredient?.unit || "г";
-                        const name = ing.ingredient?.name || "Ингредиент";
-                        return `
-                            <li class="recipe-ingredients-card__item">
-                                <label class="checkbox">
-                                    <input type="checkbox" />
-                                    <span>${name}</span>
-                                </label>
-                                <span class="recipe-ingredients-card__qty">${ing.amount} ${unit}</span>
-                            </li>
-                        `;
-                    })
-                    .join("")
+                .map((ing) => {
+                    const qtyText = ing.amount_text
+                        ? esc(ing.amount_text)
+                        : `${ing.amount} ${esc(ing.ingredient?.unit || "г")}`;
+                    const name = esc(ing.ingredient?.name || "Ингредиент");
+                    return `
+                        <li class="recipe-ingredients-card__item">
+                            <label class="checkbox">
+                                <input type="checkbox" />
+                                <span>${name}</span>
+                            </label>
+                            <span class="recipe-ingredients-card__qty">${qtyText}</span>
+                        </li>
+                    `;
+                })
+                .join("")
                 : `<li style="color:#8A7B72; font-size:14px;">Ингредиенты не указаны</li>`;
         }
 

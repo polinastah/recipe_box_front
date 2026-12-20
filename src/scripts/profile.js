@@ -1,8 +1,7 @@
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { openCropper } from './cropper.js';
 
-const API_URL = "http://127.0.0.1:8000";
-
+import { API_URL } from "./config.js";
 const ALLERGEN_LABELS = {
     gluten: "Без глютена",
     lactose: "Без лактозы",

@@ -2,7 +2,7 @@ import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { validateAuthFields } from "./authValidation.js";
 import { openLegalModal } from "./header.js";
 
-const API_URL = "http://127.0.0.1:8000";
+import { API_URL } from "./config.js";
 
 export function initAuth(navigate = (url) => { window.location.href = url; }) {
     const loginTab = document.querySelector("#login-tab");
