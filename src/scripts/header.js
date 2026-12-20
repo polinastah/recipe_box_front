@@ -80,6 +80,15 @@ async function loadHeaderUserInfo() {
         if (response.ok) {
             const userData = await response.json();
 
+            const adminLink = document.getElementById('header-admin-link');
+            if (adminLink) {
+                if (userData.role_id === 3) {
+                    adminLink.style.display = 'inline-block';
+                } else {
+                    adminLink.style.display = 'none';
+                }
+            }
+
             if (loginBtn) loginBtn.style.display = 'none';
             if (userProfileLink) userProfileLink.style.display = 'flex';
 

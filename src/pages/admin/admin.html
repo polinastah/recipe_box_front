@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Админ-панель — Сборник рецептов</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+
+<body>
+
+    <!-- Шапка -->
+    <header class="header">
+        <div class="container header__inner">
+            <a href="/index.html" class="header__logo">
+                <span class="header__logo-icon">🍳</span>
+                Сборник рецептов
+            </a>
+            <nav class="header__nav">
+                <a href="/index.html">Главная</a>
+                <a href="/src/pages/catalog/catalog.html">Каталог</a>
+                <a href="/src/pages/categories/categories.html">Категории</a>
+                <a href="/src/pages/admin/admin.html" id="header-admin-link" class="active" style="display: none;">Админ-панель</a>
+            </nav>
+            <div class="header__search">
+                <span>🔍</span>
+                <input type="text" id="header-search" placeholder="Найти рецепт..." aria-label="Поиск рецептов" />
+            </div>
+            <div class="header__actions">
+                <a id="login-btn" href="/src/pages/login/login.html" class="header__btn"
+                    style="text-decoration: none; display: none;">Войти</a>
+                <a id="user-profile-link" href="/src/pages/profile/profile.html" class="header__user"
+                    style="text-decoration: none; color: inherit;">
+                    <div class="header__user-avatar">
+                        <img id="header-avatar-img" src="https://i.pravatar.cc/64?img=47" alt="Аватар" />
+                    </div>
+                    <span id="header-user-name" class="header__user-name">Профиль</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="catalog">
+        <div class="container">
+            <div class="catalog__head">
+                <h1>Админ-панель</h1>
+                <p>Управление пользователями и статистика платформы.</p>
+            </div>
+
+            <!-- Сообщение об ошибке/успехе -->
+            <div id="admin-message"
+                style="display: none; margin-bottom: 16px; padding: 12px 16px; border-radius: 10px;"></div>
+
+            <!-- Блок статистики -->
+            <section class="results" style="margin-bottom: 32px;">
+                <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">Статистика</h2>
+                <div id="admin-stats"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;">
+                </div>
+            </section>
+
+            <!-- Таблица пользователей -->
+            <section class="results">
+                <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px;">Пользователи</h2>
+                <div class="profile__form-card" style="padding: 0; overflow-x: auto;">
+                    <table id="admin-users-table" style="width: 100%; border-collapse: collapse; min-width: 720px;">
+                        <thead>
+                            <tr style="text-align: left; border-bottom: 1px solid #E8DED5;">
+                                <th style="padding: 12px 16px;">ID</th>
+                                <th style="padding: 12px 16px;">Email</th>
+                                <th style="padding: 12px 16px;">Имя</th>
+                                <th style="padding: 12px 16px;">Роль</th>
+                                <th style="padding: 12px 16px;">Статус</th>
+                                <th style="padding: 12px 16px;">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-body">
+                            <tr>
+                                <td colspan="6" style="padding: 24px; text-align: center; color: #8A7B72;">Загрузка...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="container footer__inner">
+        <div class="footer__brand">
+            <h3>Сборник рецептов</h3>
+            <p>Ваш надёжный кулинарный путеводитель. Тысячи проверенных домашних и изысканных рецептов с подробными шагами.</p>
+        </div>
+        <div class="footer__columns">
+            <div class="footer__column">
+            <h4>Разделы</h4>
+            <ul>
+                <li><a href="/src/pages/catalog/catalog.html">Каталог рецептов</a></li>
+                <li><a href="/index.html">Популярное</a></li>
+                <li><a href="/src/pages/categories/categories.html">Категории блюд</a></li>
+            </ul>
+            </div>
+            <div class="footer__column">
+            <h4>Полезное</h4>
+            <ul>
+                <li><a href="#">Контакты</a></li>
+            </ul>
+            </div>
+        </div>
+        </div>
+        <div class="container footer__bottom">
+        <span>© 2026 Сборник Рецептов. Создано с любовью и теплом</span>
+        <span><a href="#">Политика конфиденциальности</a> • <a href="#">Пользовательское соглашение</a></span>
+        </div>
+    </footer>
+
+    <script type="module" src="/src/scripts/chat.js"></script>
+    <script src="/src/scripts/header.js" defer></script>
+    <script type="module" src="/src/scripts/admin.js"></script>
+</body>
+
+</html>
