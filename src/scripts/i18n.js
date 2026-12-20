@@ -12,6 +12,7 @@ function resolveApiUrl() {
 export const DICT = {
   ru: {
     "common.user": "Пользователь",
+    "common.ingredient": "Ингредиент",
     "common.profile": "Профиль",
     "common.guest": "Гость",
     "common.you": "Вы",
@@ -263,6 +264,7 @@ export const DICT = {
 
   be: {
     "common.user": "Карыстальнік",
+    "common.ingredient": "Інгрэдыент",
     "common.profile": "Профіль",
     "common.guest": "Госць",
     "common.you": "Вы",
@@ -514,6 +516,7 @@ export const DICT = {
 
   en: {
     "common.user": "User",
+    "common.ingredient": "Ingredient",
     "common.profile": "Profile",
     "common.guest": "Guest",
     "common.you": "You",
