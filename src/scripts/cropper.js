@@ -1,5 +1,3 @@
-import { onLanguageChange, t } from "./i18n.js";
-
 let cropper = null;
 let cropperAssetsPromise = null;
 
@@ -26,18 +24,6 @@ function loadCropperAssets() {
     return cropperAssetsPromise;
 }
 
-function syncCropperButtons(modal) {
-    if (!modal) return;
-    const cancelBtn = modal.querySelector("#cropper-cancel");
-    const saveBtn = modal.querySelector("#cropper-save");
-    if (cancelBtn) cancelBtn.textContent = t("common.cancel");
-    if (saveBtn) saveBtn.textContent = t("common.save");
-}
-
-onLanguageChange(() => {
-    syncCropperButtons(document.getElementById("cropper-modal"));
-});
-
 export async function openCropper(imageFile, aspectRatio, onCropCallback) {
     const loaded = await loadCropperAssets();
     if (!loaded || !window.Cropper) {
@@ -61,15 +47,13 @@ export async function openCropper(imageFile, aspectRatio, onCropCallback) {
                     <img id="cropper-image" src="" style="max-width: 100%; display: block;" />
                 </div>
                 <div style="display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end;">
-                    <button type="button" id="cropper-cancel" style="padding: 10px 20px; border: none; background: #ccc; border-radius: 8px; cursor: pointer;">${t("common.cancel")}</button>
-                    <button type="button" id="cropper-save" style="padding: 10px 20px; border: none; background: #E8613C; color: white; border-radius: 8px; cursor: pointer;">${t("common.save")}</button>
+                    <button type="button" id="cropper-cancel" style="padding: 10px 20px; border: none; background: #ccc; border-radius: 8px; cursor: pointer;">Отмена</button>
+                    <button type="button" id="cropper-save" style="padding: 10px 20px; border: none; background: #E8613C; color: white; border-radius: 8px; cursor: pointer;">Сохранить</button>
                 </div>
             </div>
         `;
         document.body.appendChild(modal);
     }
-
-    syncCropperButtons(modal);
 
     const image = modal.querySelector("#cropper-image");
     const reader = new FileReader();

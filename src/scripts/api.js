@@ -1,14 +1,7 @@
 import { API_URL } from "./config.js";
 export { API_URL };
-
 export function getToken() {
-    try {
-        return typeof localStorage !== "undefined" && localStorage
-            ? localStorage.getItem("access_token")
-            : null;
-    } catch {
-        return null;
-    }
+    return localStorage.getItem("access_token");
 }
 
 export function apiFetch(path, options = {}) {
@@ -17,9 +10,5 @@ export function apiFetch(path, options = {}) {
     if (token) {
         headers["Authorization"] = `Bearer ${token}`;
     }
-    return fetch(`${API_URL}${path}`, {
-        credentials: "include",
-        ...options,
-        headers,
-    });
+    return fetch(`${API_URL}${path}`, { ...options, headers });
 }
