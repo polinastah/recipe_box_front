@@ -418,6 +418,7 @@ async function loadRecipeDetail() {
     }
 }
 
+onLanguageChange(renderRecipeLabels);
 
 function normText(s) {
     return String(s ?? "").trim().replace(/\s+/g, " ");

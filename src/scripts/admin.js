@@ -17,7 +17,40 @@ function hideMessage() {
     if (messageEl) messageEl.style.display = "none";
 }
 
-const ROLE_LABELS = { 1: "Гость", 2: "Пользователь", 3: "Администратор" };
+function getRoleLabel(roleId) {
+    if (roleId === 1) return t("admin.role1");
+    if (roleId === 2) return t("admin.role2");
+    if (roleId === 3) return t("admin.role3");
+    return t("admin.roleFallback", { id: roleId });
+}
+
+function renderStats() {
+    if (!statsEl) return;
+    if (statsError) {
+        statsEl.innerHTML = `<div style="color:#C0392B;">${t("admin.statsErr")}</div>`;
+        return;
+    }
+    if (!cachedStats) return;
+
+    statsEl.innerHTML = `
+        <div class="profile__form-card" style="padding: 16px 20px;">
+            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsUsers")}</div>
+            <div style="font-size: 24px; font-weight:700;">${cachedStats.total_users}</div>
+        </div>
+        <div class="profile__form-card" style="padding: 16px 20px;">
+            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsPublic")}</div>
+            <div style="font-size: 24px; font-weight:700;">${cachedStats.public_recipes ?? 0}</div>
+        </div>
+        <div class="profile__form-card" style="padding: 16px 20px;">
+            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsPrivate")}</div>
+            <div style="font-size: 24px; font-weight:700;">${cachedStats.private_recipes ?? 0}</div>
+        </div>
+        <div class="profile__form-card" style="padding: 16px 20px;">
+            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsFavs")}</div>
+            <div style="font-size: 24px; font-weight:700;">${cachedStats.total_favorites}</div>
+        </div>
+    `;
+}
 
 async function loadStats() {
     try {
