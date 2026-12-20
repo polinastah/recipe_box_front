@@ -1,9 +1,5 @@
-const host =
-    typeof window !== "undefined" && window.location.hostname === "localhost"
-        ? "localhost"
-        : "127.0.0.1";
-
-export const API_URL = `http://${host}:8000`;
+import { API_URL } from "./config.js";
+export { API_URL };
 
 export function getToken() {
     try {
