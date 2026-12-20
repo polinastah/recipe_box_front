@@ -1,5 +1,4 @@
-import { API_URL } from "./api.js";
-import { t } from "./i18n.js";
+import { API_URL } from "./config.js";
 
 const form = document.querySelector("#reset-form");
 const passwordInput = document.querySelector("#new-password");
@@ -17,7 +16,7 @@ if (form) {
     function showMessage(text, isError = false) {
         message.style.display = "flex";
         message.hidden = false;
-        messageTitle.textContent = isError ? t("common.error") : t("common.message");
+        messageTitle.textContent = isError ? "Ошибка" : "Сообщение";
         messageText.textContent = text;
         message.classList.toggle("login__error", isError);
     }
@@ -28,7 +27,7 @@ if (form) {
     }
 
     if (!token) {
-        showMessage(t("reset.noToken"), true);
+        showMessage("Ссылка для сброса пароля недействительна: отсутствует токен.", true);
         submitButton.disabled = true;
     }
 
@@ -39,12 +38,12 @@ if (form) {
         const confirmPassword = confirmInput.value;
 
         if (newPassword.length < 6) {
-            showMessage(t("reset.minLen"), true);
+            showMessage("Пароль должен содержать минимум 6 символов.", true);
             return;
         }
 
         if (newPassword !== confirmPassword) {
-            showMessage(t("reset.mismatch"), true);
+            showMessage("Пароли не совпадают.", true);
             return;
         }
 
@@ -52,11 +51,10 @@ if (form) {
         hideMessage();
 
         try {
-            showMessage(t("reset.saving"));
+            showMessage("Сохраняем новый пароль...");
 
             const response = await fetch(`${API_URL}/auth/reset-password`, {
                 method: "POST",
-                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json",
@@ -74,11 +72,11 @@ if (form) {
                 throw new Error(
                     typeof result.detail === "string"
                         ? result.detail
-                        : `${t("common.error")}: ${response.status}`
+                        : `Ошибка сервера: ${response.status}`
                 );
             }
 
-            showMessage(t("reset.success"));
+            showMessage("Пароль успешно изменён. Теперь вы можете войти с новым паролем. Сейчас перенаправим на страницу входа…");
 
             setTimeout(() => {
                 window.location.href = "/src/pages/login/login.html";
@@ -87,9 +85,9 @@ if (form) {
             console.error("Ошибка сброса пароля:", error);
 
             if (error instanceof TypeError) {
-                showMessage(t("auth.backendCheck"), true);
+                showMessage("Не удалось связаться с сервером. Проверьте, что бэкенд запущен.", true);
             } else {
-                showMessage(error.message || t("auth.unknownError"), true);
+                showMessage(error.message || "Произошла неизвестная ошибка.", true);
             }
         } finally {
             submitButton.disabled = false;
