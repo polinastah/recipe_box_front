@@ -1,10 +1,16 @@
 import { API_URL, getToken } from "./api.js";
-import { getLang, initI18n, onLanguageChange, setLang, SUPPORTED_LANGS, t } from "./i18n.js";
+import { getLang, initI18n, onLanguageChange, setLang, t } from "./i18n.js";
 
 const SUPPORT_EMAIL = "recipes.support@gmail.com";
 
 const DEFAULT_AVATAR =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238A7B72"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+
+const LANG_ITEMS = [
+    { code: "be", label: "BY" },
+    { code: "en", label: "EN" },
+    { code: "ru", label: "RU" },
+];
 
 const LEGAL_TEXTS = {
     ru: {
@@ -144,16 +150,9 @@ const LEGAL_TEXTS = {
     },
 };
 
-const LANG_ITEMS = [
-    { code: "be", label: "BY" },
-    { code: "en", label: "EN" },
-    { code: "ru", label: "RU" },
-];
-
 function injectLanguageSwitcher() {
-    const inner = document.querySelector(".header__inner");
-    const logo = document.querySelector(".header__logo");
-    if (!inner || !logo || inner.querySelector(".lang-switcher")) return;
+    const actions = document.querySelector(".header__actions");
+    if (!actions || actions.querySelector(".lang-switcher")) return;
 
     const wrap = document.createElement("div");
     wrap.className = "lang-switcher";
@@ -183,11 +182,7 @@ function injectLanguageSwitcher() {
         wrap.appendChild(btn);
     });
 
-    const brand = document.createElement("div");
-    brand.className = "header__brand";
-    inner.insertBefore(brand, logo);
-    brand.appendChild(wrap);
-    brand.appendChild(logo);
+    actions.appendChild(wrap);
 }
 
 let hasCustomHeaderUsername = false;
@@ -198,7 +193,7 @@ async function loadHeaderUserInfo() {
     const userProfileLink = document.getElementById("user-profile-link");
 
     if (!token) {
-        if (loginBtn) loginBtn.style.display = "inline-block";
+        if (loginBtn) loginBtn.style.display = "inline-flex";
         if (userProfileLink) userProfileLink.style.display = "none";
         return;
     }
@@ -213,7 +208,7 @@ async function loadHeaderUserInfo() {
 
             const adminLink = document.getElementById("header-admin-link");
             if (adminLink) {
-                adminLink.style.display = userData.role_id === 3 ? "inline-block" : "none";
+                adminLink.style.display = userData.role_id === 3 ? "inline-flex" : "none";
             }
 
             if (loginBtn) loginBtn.style.display = "none";
@@ -238,7 +233,7 @@ async function loadHeaderUserInfo() {
             }
         } else {
             try { localStorage?.removeItem("access_token"); } catch {}
-            if (loginBtn) loginBtn.style.display = "inline-block";
+            if (loginBtn) loginBtn.style.display = "inline-flex";
             if (userProfileLink) userProfileLink.style.display = "none";
         }
     } catch (error) {
@@ -439,6 +434,7 @@ document.addEventListener("click", (e) => {
 });
 
 function initHeader() {
+    document.querySelector(".header__search")?.remove();
     injectLanguageSwitcher();
     initI18n();
     loadHeaderUserInfo();
@@ -472,14 +468,5 @@ if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
         try { localStorage?.removeItem("access_token"); } catch {}
         window.location.href = "/index.html";
-    });
-}
-
-const headerSearch = document.getElementById("header-search");
-if (headerSearch) {
-    headerSearch.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && headerSearch.value.trim()) {
-            window.location.href = `/src/pages/catalog/catalog.html?search=${encodeURIComponent(headerSearch.value.trim())}`;
-        }
     });
 }
