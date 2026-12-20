@@ -43,9 +43,21 @@ function applyUserToUI(userData) {
         ? (userData.avatar_url.startsWith("http") ? userData.avatar_url : `${API_URL}${userData.avatar_url}`)
         : DEFAULT_AVATAR;
 
-    if (userAvatarImg) userAvatarImg.src = avatarSrc;
-    const headerAvatar = document.getElementById("header-avatar-img");
-    if (headerAvatar) headerAvatar.src = avatarSrc;
+if (userAvatarImg) {
+    userAvatarImg.onerror = () => {
+        userAvatarImg.onerror = null;
+        userAvatarImg.src = DEFAULT_AVATAR;
+    };
+    userAvatarImg.src = avatarSrc;
+}
+const headerAvatar = document.getElementById("header-avatar-img");
+if (headerAvatar) {
+    headerAvatar.onerror = () => {
+        headerAvatar.onerror = null;
+        headerAvatar.src = DEFAULT_AVATAR;
+    };
+    headerAvatar.src = avatarSrc;
+}
 
     const nameInput = document.getElementById("name");
     const emailInput = document.getElementById("email");
@@ -416,6 +428,10 @@ async function loadUserProfile() {
             if (nameDisplay) nameDisplay.textContent = author.username;
 
             if (userAvatarImg) {
+                userAvatarImg.onerror = () => {
+                    userAvatarImg.onerror = null;
+                    userAvatarImg.src = DEFAULT_AVATAR;
+                };
                 userAvatarImg.src = author.avatar_url
                     ? (author.avatar_url.startsWith("http") ? author.avatar_url : `${API_URL}${author.avatar_url}`)
                     : DEFAULT_AVATAR;

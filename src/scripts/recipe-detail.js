@@ -164,6 +164,10 @@ async function loadRecipeDetail() {
 
         const authorAvatar = document.querySelector(".recipe-detail__author-avatar");
         if (authorAvatar) {
+            authorAvatar.onerror = () => {
+                authorAvatar.onerror = null;
+                authorAvatar.src = DEFAULT_AVATAR;
+            };
             authorAvatar.src = recipe.author?.avatar_url
                 ? resolveMediaUrl(recipe.author.avatar_url)
                 : DEFAULT_AVATAR;
