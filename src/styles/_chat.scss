@@ -218,20 +218,26 @@
 
   &__input-group {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: $spacing-sm;
   }
 
   &__input {
     flex: 1;
-    height: 48px;
+    min-height: 44px;
+    max-height: 120px;
+    height: 44px;
     background: $color-bg;
     border: none;
     border-radius: $radius-md;
-    padding: 0 $spacing-md;
+    padding: 11px $spacing-md;
     font-size: 14px;
+    line-height: 1.4;
+    font-family: inherit;
     color: $color-text;
     outline: none;
+    resize: none;
+    overflow-y: auto;
 
     &::placeholder {
       color: $color-text-muted;
@@ -275,6 +281,10 @@
     font-size: 11px;
     font-weight: 600;
     margin-bottom: 2px;
+  }
+  &__text {
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   &__meta {

@@ -2129,19 +2129,25 @@ input, select {
 }
 .chat-widget__input-group {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
 }
 .chat-widget__input {
   flex: 1;
-  height: 48px;
+  min-height: 44px;
+  max-height: 120px;
+  height: 44px;
   background: #FDF8F3;
   border: none;
   border-radius: 12px;
-  padding: 0 16px;
+  padding: 11px 16px;
   font-size: 14px;
+  line-height: 1.4;
+  font-family: inherit;
   color: #2B1F1A;
   outline: none;
+  resize: none;
+  overflow-y: auto;
 }
 .chat-widget__input::-moz-placeholder {
   color: #8A7B72;
@@ -2181,6 +2187,10 @@ input, select {
   font-size: 11px;
   font-weight: 600;
   margin-bottom: 2px;
+}
+.chat-message__text {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 .chat-message__meta {
   display: flex;
