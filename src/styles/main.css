@@ -253,7 +253,7 @@ input, select {
   justify-content: center;
   align-items: center;
   padding: 48px 24px;
-  background-image: url("https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1600&q=80");
+  background-image: url("/static/utils/background.jpg");
   background-size: cover;
   background-position: center;
 }

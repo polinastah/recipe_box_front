@@ -3,7 +3,7 @@
   min-height: 720px;
   @include flex-center;
   padding: $spacing-xxl $spacing-lg;
-  background-image: url('https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1600&q=80');
+  background-image: url('/static/utils/background.jpg');
   background-size: cover;
   background-position: center;
 
