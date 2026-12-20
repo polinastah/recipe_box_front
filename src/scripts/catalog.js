@@ -145,17 +145,13 @@ function resetAllFilters() {
 function renderPagination(page, totalPages) {
     if (!els.pagination) return;
 
-    if (totalPages <= 1) {
-        els.pagination.style.display = "none";
-        els.pagination.innerHTML = "";
-        return;
-    }
-
     const items = [];
+
     items.push(
         `<button type="button" class="pagination__btn" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""} aria-label="Предыдущая страница">←</button>`
     );
 
+    // Всегда показываем номера страниц (от 1 до totalPages)
     let start = 1;
     let end = totalPages;
     if (totalPages > 5) {
