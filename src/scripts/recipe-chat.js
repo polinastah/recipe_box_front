@@ -1,6 +1,8 @@
+import { API_URL } from "./api.js";
 import { clientLogger } from "./logger.js";
+import { onLanguageChange, t } from "./i18n.js";
 
-import { API_URL, WS_URL } from "./config.js";
+const WS_URL = API_URL.replace(/^http/, "ws");
 
 function getRecipeIdFromUrl() {
   const params = new URLSearchParams(window.location.search);
@@ -48,7 +50,7 @@ function createAvatarElement(username, avatarUrl) {
   if (avatarUrl) {
     const img = document.createElement("img");
     img.src = avatarUrl.startsWith("http") ? avatarUrl : `${API_URL}${avatarUrl}`;
-    img.alt = username || "Пользователь";
+    img.alt = username || t("common.user");
     wrap.appendChild(img);
   } else {
     const letter = (username || "?").trim().charAt(0).toUpperCase() || "?";
@@ -61,7 +63,6 @@ async function initRecipeChat() {
   const section = document.getElementById("recipe-chat");
   if (!section) return;
 
-  // Сразу скрываем секцию до проверки, чтобы комментарии не мелькали на приватных рецептах
   section.style.display = "none";
 
   const recipeId = getRecipeIdFromUrl();
@@ -81,7 +82,7 @@ async function initRecipeChat() {
       }
     }
   } catch {
-    // Если сервер временно не ответил на проверку рецепта, не ломаем страницу
+    // Продолжаем работу, если проверка временно недоступна
   }
 
   section.style.display = "";
@@ -91,14 +92,12 @@ async function initRecipeChat() {
   section.innerHTML = `
     <div class="recipe-chat__header">
       <div>
-        <h2 class="recipe-chat__title">Комментарии</h2>
-        <p class="recipe-chat__subtitle">Готовим вместе: задавайте вопросы и делитесь советами</p>
+        <h2 class="recipe-chat__title" id="recipe-chat-title">${t("recipeChat.title")}</h2>
+        <p class="recipe-chat__subtitle" id="recipe-chat-subtitle">${t("recipeChat.subtitle")}</p>
       </div>
     </div>
     <div class="recipe-chat__messages" id="recipe-chat-messages">
-      <div class="recipe-chat__empty" id="recipe-chat-empty">
-        Пока нет комментариев. Задайте первый вопрос по рецепту!
-      </div>
+      <div class="recipe-chat__empty" id="recipe-chat-empty">${t("recipeChat.empty")}</div>
     </div>
     <div class="recipe-chat__footer" id="recipe-chat-footer"></div>
   `;
@@ -107,7 +106,6 @@ async function initRecipeChat() {
   const emptyEl = document.getElementById("recipe-chat-empty");
   const footerEl = document.getElementById("recipe-chat-footer");
 
-  // Настраиваем нижнюю панель (для вошедших — форма, для гостей — предложение войти)
   let inputEl = null;
   let sendBtn = null;
 
@@ -119,13 +117,13 @@ async function initRecipeChat() {
     inputEl = document.createElement("input");
     inputEl.type = "text";
     inputEl.className = "recipe-chat__input";
-    inputEl.placeholder = "Написать комментарий...";
+    inputEl.placeholder = t("recipeChat.ph");
     inputEl.autocomplete = "off";
 
     sendBtn = document.createElement("button");
     sendBtn.type = "submit";
     sendBtn.className = "recipe-chat__submit";
-    sendBtn.textContent = "Отправить";
+    sendBtn.textContent = t("recipeChat.submit");
 
     form.appendChild(myAvatar);
     form.appendChild(inputEl);
@@ -139,11 +137,32 @@ async function initRecipeChat() {
   } else {
     footerEl.innerHTML = `
       <div class="recipe-chat__guest-notice">
-        <span>Оставлять комментарии могут только зарегистрированные пользователи.</span>
-        <a href="/src/pages/login/login.html" class="recipe-chat__login-link">Войти</a>
+        <span id="recipe-chat-guest-text">${t("recipeChat.guestNotice")}</span>
+        <a href="/src/pages/login/login.html" class="recipe-chat__login-link" id="recipe-chat-login-link">${t("recipeChat.login")}</a>
       </div>
     `;
   }
+
+  function syncRecipeChatTexts() {
+    const titleEl = document.getElementById("recipe-chat-title");
+    const subtitleEl = document.getElementById("recipe-chat-subtitle");
+    const guestText = document.getElementById("recipe-chat-guest-text");
+    const loginLink = document.getElementById("recipe-chat-login-link");
+
+    if (titleEl) titleEl.textContent = t("recipeChat.title");
+    if (subtitleEl) subtitleEl.textContent = t("recipeChat.subtitle");
+    if (emptyEl) emptyEl.textContent = t("recipeChat.empty");
+    if (inputEl) inputEl.placeholder = t("recipeChat.ph");
+    if (sendBtn) sendBtn.textContent = t("recipeChat.submit");
+    if (guestText) guestText.textContent = t("recipeChat.guestNotice");
+    if (loginLink) loginLink.textContent = t("recipeChat.login");
+
+    section.querySelectorAll(".recipe-chat__item--mine .recipe-chat__author").forEach((el) => {
+      el.textContent = t("common.you");
+    });
+  }
+
+  onLanguageChange(syncRecipeChatTexts);
 
   const renderedIds = new Set();
 
@@ -169,7 +188,9 @@ async function initRecipeChat() {
 
     const authorSpan = document.createElement("span");
     authorSpan.className = "recipe-chat__author";
-    authorSpan.textContent = isMine ? "Вы" : item.username || `Пользователь #${item.user_id}`;
+    authorSpan.textContent = isMine
+      ? t("common.you")
+      : item.username || `${t("common.user")} #${item.user_id}`;
 
     const timeSpan = document.createElement("span");
     timeSpan.className = "recipe-chat__time";
@@ -202,7 +223,6 @@ async function initRecipeChat() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  // 1. Загружаем сохранённую историю комментариев
   try {
     const res = await fetch(`${API_URL}/recipes/${recipeId}/comments`, {
       headers: { "ngrok-skip-browser-warning": "true" },
@@ -218,7 +238,6 @@ async function initRecipeChat() {
     });
   }
 
-  // 2. Подключаемся к WebSocket-комнате рецепта (гости с user_id = 0 только читают)
   let socket = null;
   let reconnectTimer = null;
   let isPageHidden = false;
