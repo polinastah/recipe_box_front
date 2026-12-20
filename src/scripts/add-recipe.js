@@ -13,6 +13,8 @@ const ingredientsDatalist = document.getElementById("ingredients-datalist");
 const stepsRowsEl = document.getElementById("steps-rows");
 const addStepBtn = document.getElementById("add-step-btn");
 const privateCheckbox = document.getElementById("recipe-private");
+const saveCopyLabel = document.getElementById("save-copy-label");
+const saveCopyCheckbox = document.getElementById("save-private-copy");
 const pageTitleEl = document.querySelector("main h1");
 
 const editId = new URLSearchParams(window.location.search).get("edit");
@@ -426,6 +428,7 @@ async function handleSubmit(event, getCroppedBlob) {
             });
         }
 
+        const saveCopy = saveCopyCheckbox ? saveCopyCheckbox.checked : false;
         const payload = {
             title,
             description: description || null,
@@ -435,6 +438,7 @@ async function handleSubmit(event, getCroppedBlob) {
             category_id: categoryId,
             image_url: imageUrl,
             is_private: isPrivate,
+            save_private_copy: !isPrivate && saveCopy,
             ingredients,
             steps,
         };
@@ -468,9 +472,13 @@ async function handleSubmit(event, getCroppedBlob) {
             window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
         } else {
             if (!isPrivate) {
-                alert(
-                    "Рецепт опубликован! Его приватная копия сохранена в разделе «Мои рецепты» — при желании её можно удалить."
-                );
+                if (saveCopy) {
+                    alert(
+                        "Рецепт опубликован! Его приватная копия сохранена в разделе «Мои рецепты» — при желании её можно удалить."
+                    );
+                } else {
+                    alert("Рецепт опубликован!");
+                }
                 showStatus("Рецепт опубликован! Перенаправляем...");
             } else {
                 showStatus("Рецепт сохранён! Перенаправляем...");
@@ -488,6 +496,34 @@ async function handleSubmit(event, getCroppedBlob) {
 
 document.addEventListener("DOMContentLoaded", async () => {
     initGlobalErrorLogging();
+
+    function syncSubmitButtonText() {
+        if (!submitBtn || !privateCheckbox) return;
+        // В режиме редактирования текст не меняем — там всегда «Сохранить изменения»
+        if (editId) return;
+        submitBtn.textContent = privateCheckbox.checked
+            ? "Сохранить рецепт"
+            : "Опубликовать рецепт";
+    }
+    if (privateCheckbox) {
+        privateCheckbox.addEventListener("change", syncSubmitButtonText);
+        syncSubmitButtonText();
+    }
+
+    function syncSaveCopyVisibility() {
+        if (!saveCopyLabel || !privateCheckbox) return;
+        // При редактировании чекбокс не нужен — всегда скрываем
+        if (editId) {
+            saveCopyLabel.style.display = "none";
+            return;
+        }
+        // Показываем чекбокс только если рецепт НЕ приватный
+        saveCopyLabel.style.display = privateCheckbox.checked ? "none" : "flex";
+    }
+    if (privateCheckbox) {
+        privateCheckbox.addEventListener("change", syncSaveCopyVisibility);
+        syncSaveCopyVisibility();
+    }
 
     // Добавляем datalist для подсказок количества
     if (!document.getElementById("amount-presets-datalist")) {
