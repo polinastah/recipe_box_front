@@ -45,8 +45,12 @@ function renderStats() {
             <div style="font-size: 24px; font-weight:700;">${cachedStats.total_users}</div>
         </div>
         <div class="profile__form-card" style="padding: 16px 20px;">
-            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsRecipes")}</div>
-            <div style="font-size: 24px; font-weight:700;">${cachedStats.total_recipes}</div>
+            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsPublic")}</div>
+            <div style="font-size: 24px; font-weight:700;">${cachedStats.public_recipes ?? 0}</div>
+        </div>
+        <div class="profile__form-card" style="padding: 16px 20px;">
+            <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsPrivate")}</div>
+            <div style="font-size: 24px; font-weight:700;">${cachedStats.private_recipes ?? 0}</div>
         </div>
         <div class="profile__form-card" style="padding: 16px 20px;">
             <div style="font-size: 12px; color:#8A7B72;">${t("admin.statsFavs")}</div>
