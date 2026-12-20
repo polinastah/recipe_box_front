@@ -1,5 +1,5 @@
-export const API_URL = "http://127.0.0.1:8000";
-
+import { API_URL } from "./config.js";
+export { API_URL };
 export function getToken() {
     return localStorage.getItem("access_token");
 }

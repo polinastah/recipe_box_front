@@ -1,7 +1,6 @@
 import { clientLogger } from "./logger.js";
 
-const API_URL = "http://127.0.0.1:8000";
-const WS_URL = API_URL.replace(/^http/, "ws");
+import { API_URL, WS_URL } from "./config.js";
 const STORAGE_HISTORY_KEY = "recipe_box_chat_history";
 const STORAGE_UNREAD_KEY = "recipe_box_chat_unread";
 const STORAGE_OPEN_KEY = "recipe_box_chat_open";
