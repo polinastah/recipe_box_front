@@ -109,13 +109,6 @@ function parseSupportSender(text) {
 }
 
 async function initChatWidget() {
-  if (
-    document.querySelector("#auth-form") ||
-    window.location.pathname.includes("/login/")
-  ) {
-    return;
-  }
-
   if (document.getElementById("chat-widget")) return;
 
   const currentUser = await getCurrentChatUser();
@@ -169,7 +162,7 @@ async function initChatWidget() {
           <button type="button" class="chat-widget__reply-clear" id="chat-reply-clear" title="Отменить ответ">✕</button>
         </div>
         <div class="chat-widget__input-group">
-          <input type="text" class="chat-widget__input" id="chat-input" placeholder="Напишите ваш вопрос...">
+          <textarea class="chat-widget__input" id="chat-input" rows="1" placeholder="Напишите ваш вопрос..."></textarea>
           <button class="chat-widget__send" id="chat-send" aria-label="Отправить">➤</button>
         </div>
       </div>
@@ -201,6 +194,13 @@ async function initChatWidget() {
   let socket = null;
   let reconnectTimer = null;
   let isPageHidden = false;
+
+  function autoResizeInput() {
+    chatInput.style.height = "auto";
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+  }
+
+  chatInput.addEventListener("input", autoResizeInput);
 
   function syncBadgeUI() {
     const isChatOpen = widget.classList.contains("chat-widget--active");
@@ -321,7 +321,7 @@ async function initChatWidget() {
           author: "Служба поддержки",
           text: isStaff
             ? "Здесь отображаются обращения пользователей. Нажмите «↩ Ответить» под сообщением, чтобы ответить конкретному пользователю."
-            : "Здравствуйте! Здесь вы можете написать в поддержку или получить важные объявления.",
+            : "Здравствуйте! Задайте ваш вопрос — даже если вы не вошли в аккаунт, мы поможем разобраться.",
           time: "Сейчас",
         })
       );
@@ -449,7 +449,7 @@ async function initChatWidget() {
         appendMessage({
           channel: "broadcast",
           type: "announcement",
-          author: "📢 Объявление от администратора",
+          author: "📢 Групповая рассылка",
           text: announcementText,
           time: formatTime(),
         });
@@ -560,7 +560,7 @@ async function initChatWidget() {
       appendMessage({
         channel: "broadcast",
         type: "announcement",
-        author: "📢 Объявление от администратора",
+        author: "📢 Групповая рассылка",
         text,
         time: formatTime(),
       });
@@ -598,11 +598,15 @@ async function initChatWidget() {
     }
 
     chatInput.value = "";
+    autoResizeInput();
   }
 
   chatSend.addEventListener("click", sendMessage);
-  chatInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") sendMessage();
+  chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
   });
 }
 
