@@ -1,6 +1,9 @@
 const API_URL = "http://127.0.0.1:8000";
 const SUPPORT_EMAIL = "recipes.support@gmail.com";
 
+const DEFAULT_AVATAR =
+    'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238A7B72"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
+
 const PRIVACY_POLICY_HTML = `
     <p class="legal-modal__updated">Дата последнего обновления: 20.12.2026</p>
     <h4>1. Общие положения</h4>
@@ -86,9 +89,11 @@ async function loadHeaderUserInfo() {
             const headerAvatarImg = document.getElementById('header-avatar-img');
             if (headerAvatarImg) {
                 if (userData.avatar_url) {
-                    headerAvatarImg.src = `${API_URL}${userData.avatar_url}`;
+                    headerAvatarImg.src = userData.avatar_url.startsWith("http")
+                        ? userData.avatar_url
+                        : `${API_URL}${userData.avatar_url}`;
                 } else {
-                    headerAvatarImg.src = "https://i.pravatar.cc/64?img=47";
+                    headerAvatarImg.src = DEFAULT_AVATAR;
                 }
             }
         } else {
