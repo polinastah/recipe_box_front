@@ -1,6 +1,6 @@
 import { API_URL, apiFetch, getToken } from "./api.js";
 import { getDateLocale, onLanguageChange, t } from "./i18n.js";
-
+import { esc } from "./cards.js";
 function resolveMediaUrl(url) {
     if (!url) return "";
     return url.startsWith("http") || url.startsWith("data:") ? url : `${API_URL}${url}`;
