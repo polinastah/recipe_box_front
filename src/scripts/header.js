@@ -179,7 +179,7 @@ function openContactsModal() {
     modal.classList.add('contacts-modal--active');
 }
 
-function openLegalModal(initialTab = 'privacy') {
+export function openLegalModal(initialTab = 'privacy') {
     let modal = document.getElementById('legal-modal');
     if (!modal) {
         modal = document.createElement('div');

@@ -1,5 +1,6 @@
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { validateAuthFields } from "./authValidation.js";
+import { openLegalModal } from "./header.js";
 
 const API_URL = "http://127.0.0.1:8000";
 
@@ -28,6 +29,25 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
     if (!form) return;
 
     let isRegisterMode = false;
+    let pendingRulesAcceptance = false;
+
+    const rulesField = document.querySelector("#rules-field");
+    const acceptRules = document.querySelector("#accept-rules");
+    const openTerms = document.querySelector("#open-terms-link");
+    const openPrivacy = document.querySelector("#open-privacy-link");
+
+    if (openTerms) {
+        openTerms.addEventListener("click", (e) => {
+            e.preventDefault();
+            openLegalModal("terms");
+        });
+    }
+    if (openPrivacy) {
+        openPrivacy.addEventListener("click", (e) => {
+            e.preventDefault();
+            openLegalModal("privacy");
+        });
+    }
 
     function showMessage(text, isError = false) {
         message.style.display = "flex";
@@ -46,6 +66,13 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
 
     function setMode(registerMode) {
         isRegisterMode = registerMode;
+
+        if (rulesField) {
+            rulesField.style.display = registerMode ? "flex" : "none";
+        }
+        if (acceptRules && !registerMode && !pendingRulesAcceptance) {
+            acceptRules.checked = false;
+        }
 
         loginTab.classList.toggle("login__tab--active", !registerMode);
         registerTab.classList.toggle("login__tab--active", registerMode);
@@ -170,6 +197,11 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
             return;
         }
 
+        if (isRegisterMode && acceptRules && !acceptRules.checked) {
+            showMessage("Подтвердите, что вы согласны с условиями сервиса и политикой конфиденциальности.", true);
+            return;
+        }
+
         submitButton.disabled = true;
         hideMessage();
 
@@ -185,12 +217,36 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
                         "Accept": "application/json",
                         "ngrok-skip-browser-warning": "true",
                     },
-                    body: JSON.stringify({ email, password, username }),
+                    body: JSON.stringify({ email, password, username, accepted_rules: acceptRules?.checked ?? false  }),
                 });
             } else {
                 const body = new URLSearchParams();
                 body.set("username", email);
                 body.set("password", password);
+
+                if (isRegisterMode === false && pendingRulesAcceptance && acceptRules?.checked) {
+                    const acceptRes = await fetch(`${API_URL}/auth/accept-rules`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                            "Accept": "application/json",
+                            "ngrok-skip-browser-warning": "true",
+                        },
+                        body: new URLSearchParams({ username: email, password }),
+                    });
+
+                    const acceptResult = await acceptRes.json().catch(() => ({}));
+                    if (!acceptRes.ok) {
+                        throw new Error(acceptResult.detail || "Не удалось принять правила");
+                    }
+
+                    pendingRulesAcceptance = false;
+                    if (acceptResult.access_token) {
+                        localStorage.setItem("access_token", acceptResult.access_token);
+                        navigate("/src/pages/profile/profile.html");
+                        return;
+                    }
+                }
 
                 response = await fetch(`${API_URL}/auth/login`, {
                     method: "POST",
@@ -207,7 +263,16 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
 
             if (!response.ok) {
                 if (response.status === 401) throw new Error("Неверная электронная почта или пароль.");
-                if (response.status === 403) throw new Error("Доступ запрещён. Возможно, аккаунт заблокирован.");
+                if (response.status === 403) {
+                    if (result.detail === "RULES_NOT_ACCEPTED") {
+                        pendingRulesAcceptance = true;
+                        showMessage("Чтобы войти, подтвердите, что вы согласны с условиями сервиса и политикой конфиденциальности. Поставьте галочку и нажмите «Войти в аккаунт» ещё раз.", true);
+                        if (rulesField) rulesField.style.display = "flex";
+                        if (acceptRules) acceptRules.checked = false;
+                        return;
+                    }
+                    throw new Error("Доступ запрещён. Возможно, аккаунт заблокирован.");
+                }
                 if (response.status === 422) throw new Error("Проверь заполнение полей. Сервер не принял данные.");
                 throw new Error(
                     typeof result.detail === "string"

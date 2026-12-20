@@ -45,7 +45,7 @@ async function loadStats() {
 
 function renderUsers(users, currentUserId) {
     if (!users.length) {
-        usersBody.innerHTML = `<tr><td colspan="6" style="padding: 24px; text-align: center; color: #8A7B72;">Пользователей нет.</td></tr>`;
+        usersBody.innerHTML = `<tr><td colspan="7" style="padding: 24px; text-align: center; color: #8A7B72;">Пользователей нет.</td></tr>`;
         return;
     }
 
@@ -54,6 +54,10 @@ function renderUsers(users, currentUserId) {
         const roleLabel = ROLE_LABELS[u.role_id] || `Роль ${u.role_id}`;
         const status = u.is_blocked ? "Заблокирован" : "Активен";
         const statusColor = u.is_blocked ? "#C0392B" : "#2E5A34";
+        const acceptedAt = u.accepted_rules_at
+            ? new Date(u.accepted_rules_at).toLocaleString("ru-RU")
+            : "Не приняты";
+        const acceptedColor = u.accepted_rules_at ? "#2E5A34" : "#8A7B72";
 
         return `
             <tr style="border-bottom: 1px solid #F1E8E0;">
@@ -62,6 +66,7 @@ function renderUsers(users, currentUserId) {
                 <td style="padding: 12px 16px;">${u.username}</td>
                 <td style="padding: 12px 16px;">${roleLabel}</td>
                 <td style="padding: 12px 16px; color:${statusColor}; font-weight:600;">${status}</td>
+                <td style="padding: 12px 16px; color:${acceptedColor}; font-weight:600;">${acceptedAt}</td>
                 <td style="padding: 12px 16px;">
                     <button type="button" class="header__btn" data-block="${u.id}" ${isSelf ? "disabled" : ""} style="padding:8px 14px; font-size:13px;">
                         ${u.is_blocked ? "Разблокировать" : "Заблокировать"}

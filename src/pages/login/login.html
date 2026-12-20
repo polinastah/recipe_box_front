@@ -20,7 +20,7 @@
         <a href="/index.html">Главная</a>
         <a href="/src/pages/catalog/catalog.html">Каталог</a>
         <a href="/src/pages/categories/categories.html">Категории</a>
-        <a href="/src/pages/admin/admin.html" id="header-admin-link" class="active" style="display: none;">Админ-панель</a>
+        <a href="/src/pages/admin/admin.html" id="header-admin-link" style="display: none;">Админ-панель</a>
       </nav>
 
       <div class="header__search">
@@ -139,6 +139,17 @@
           </a>
         </div>
 
+        <!-- Согласие с правилами (только при регистрации) -->
+        <label id="rules-field" class="checkbox" style="display: none; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4;">
+          <input type="checkbox" id="accept-rules" />
+          <span>
+            Я прочитал(а) и согласен(на) с
+            <a href="#" id="open-terms-link" style="color:#E8613C; font-weight:600;">Пользовательским соглашением</a>
+            и
+            <a href="#" id="open-privacy-link" style="color:#E8613C; font-weight:600;">Политикой конфиденциальности</a>
+          </span>
+        </label>
+
         <!-- Кнопка отправки формы -->
         <button
           type="submit"
@@ -205,7 +216,9 @@
       </span>
     </div>
   </footer>
-  <script src="/src/scripts/header.js" defer></script>
+
+  <script type="module" src="/src/scripts/chat.js"></script>
+  <script type="module" src="/src/scripts/header.js"></script>
   <script type="module" src="/src/scripts/auth.js"></script>
 </body>
 </html>
