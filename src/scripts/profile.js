@@ -1,14 +1,7 @@
+import { API_URL } from "./api.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
-import { openCropper } from './cropper.js';
-
-import { API_URL } from "./config.js";
-const ALLERGEN_LABELS = {
-    gluten: "Без глютена",
-    lactose: "Без лактозы",
-    nuts: "Без орехов",
-    eggs: "Без яиц",
-    less_sugar: "Меньше сахара",
-};
+import { openCropper } from "./cropper.js";
+import { onLanguageChange, t } from "./i18n.js";
 
 const DEFAULT_AVATAR =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238A7B72"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
@@ -26,15 +19,22 @@ const saveStatus = document.getElementById("profile-save-status");
 const badgesContainer = document.getElementById("profile-allergen-badges");
 
 let savedUserData = null;
+let viewedAuthorName = null;
+let viewedAuthorMissing = false;
+
+function getAllergenLabel(key) {
+    const known = ["gluten", "lactose", "nuts", "eggs", "less_sugar"];
+    return known.includes(key) ? t(`profile.allergen.${key}`) : key;
+}
 
 function renderAllergenBadges(allergens = []) {
     if (!badgesContainer) return;
     if (!allergens.length) {
-        badgesContainer.innerHTML = `<span style="font-size: 13px; color: #8A7B72;">Ограничения не выбраны</span>`;
+        badgesContainer.innerHTML = `<span style="font-size: 13px; color: #8A7B72;">${t("profile.noLimits")}</span>`;
         return;
     }
     badgesContainer.innerHTML = allergens
-        .map((key) => `<span class="badge badge--orange">${ALLERGEN_LABELS[key] || key}</span>`)
+        .map((key) => `<span class="badge badge--orange">${getAllergenLabel(key)}</span>`)
         .join("");
 }
 
@@ -110,11 +110,11 @@ if (avatarInput) {
 
         openCropper(file, 1, async (croppedBlob) => {
             const formData = new FormData();
-            formData.append('file', croppedBlob, 'avatar.jpg'); // Отправляем уже обрезанный файл
+            formData.append("file", croppedBlob, "avatar.jpg");
 
             const token = localStorage.getItem("access_token");
             if (!token) {
-                alert("Вы не авторизованы");
+                alert(t("profile.notAuth"));
                 return;
             }
 
@@ -133,14 +133,14 @@ if (avatarInput) {
                     if (headerAvatar) headerAvatar.src = fullUrl;
                     if (savedUserData) savedUserData.avatar_url = data.avatar_url;
                     clientLogger.info("Аватарка пользователя успешно обновлена", { avatar_url: data.avatar_url });
-                    alert("Аватарка успешно обновлена!");
+                    alert(t("profile.avatarUpdated"));
                 } else {
-                    alert(data.detail || "Ошибка при загрузке аватарки");
+                    alert(data.detail || t("profile.avatarError"));
                 }
             } catch (error) {
                 console.error("Ошибка:", error);
                 clientLogger.error("Сетевая ошибка при загрузке аватарки", error);
-                alert("Не удалось связаться с сервером");
+                alert(t("common.networkError"));
             }
         });
     });
@@ -151,6 +151,18 @@ if (logoutBtn) {
         localStorage.removeItem("access_token");
         window.location.href = "/src/pages/login/login.html";
     });
+}
+
+function syncDeleteModalTexts(modal) {
+    if (!modal) return;
+    const titleEl = modal.querySelector(".delete-modal__title");
+    const textEl = modal.querySelector(".delete-modal__text");
+    const cancelModalBtn = modal.querySelector("#cancel-delete-account");
+    const confirmBtn = modal.querySelector("#confirm-delete-account");
+    if (titleEl) titleEl.textContent = t("profile.deleteTitle");
+    if (textEl) textEl.textContent = t("profile.deleteText");
+    if (cancelModalBtn) cancelModalBtn.textContent = t("common.cancel");
+    if (confirmBtn && !confirmBtn.disabled) confirmBtn.textContent = t("common.delete");
 }
 
 function openDeleteAccountModal() {
@@ -165,17 +177,15 @@ function openDeleteAccountModal() {
             <div class="delete-modal__backdrop" data-close-delete></div>
             <div class="delete-modal__dialog">
                 <div class="delete-modal__icon">⚠️</div>
-                <h3 class="delete-modal__title">Удаление аккаунта</h3>
-                <p class="delete-modal__text">
-                    Аккаунт будет удалён навсегда. Вы уверены, что хотите удалить его?
-                </p>
+                <h3 class="delete-modal__title">${t("profile.deleteTitle")}</h3>
+                <p class="delete-modal__text">${t("profile.deleteText")}</p>
                 <small class="delete-modal__error" id="delete-account-error" style="display: none;"></small>
                 <div class="delete-modal__actions">
                     <button type="button" class="delete-modal__btn delete-modal__btn--cancel" id="cancel-delete-account" data-close-delete>
-                        Отмена
+                        ${t("common.cancel")}
                     </button>
                     <button type="button" class="delete-modal__btn delete-modal__btn--danger" id="confirm-delete-account">
-                        Удалить
+                        ${t("common.delete")}
                     </button>
                 </div>
             </div>
@@ -205,7 +215,7 @@ function openDeleteAccountModal() {
             }
 
             confirmBtn.disabled = true;
-            confirmBtn.textContent = "Удаление...";
+            confirmBtn.textContent = t("profile.deleting");
             if (errorEl) errorEl.style.display = "none";
 
             try {
@@ -223,24 +233,25 @@ function openDeleteAccountModal() {
                 } else {
                     const data = await res.json().catch(() => ({}));
                     if (errorEl) {
-                        errorEl.textContent = data.detail || "Не удалось удалить аккаунт.";
+                        errorEl.textContent = data.detail || t("profile.deleteFail");
                         errorEl.style.display = "block";
                     }
                     confirmBtn.disabled = false;
-                    confirmBtn.textContent = "Удалить";
+                    confirmBtn.textContent = t("common.delete");
                 }
             } catch (err) {
                 console.error("Ошибка удаления аккаунта:", err);
                 if (errorEl) {
-                    errorEl.textContent = "Не удалось связаться с сервером.";
+                    errorEl.textContent = t("common.networkError");
                     errorEl.style.display = "block";
                 }
                 confirmBtn.disabled = false;
-                confirmBtn.textContent = "Удалить";
+                confirmBtn.textContent = t("common.delete");
             }
         });
     }
 
+    syncDeleteModalTexts(modal);
     const errorEl = document.getElementById("delete-account-error");
     if (errorEl) errorEl.style.display = "none";
     modal.classList.add("delete-modal--active");
@@ -255,17 +266,16 @@ if (editForm) {
         e.preventDefault();
         const token = localStorage.getItem("access_token");
         if (!token) {
-            showFormError("Необходимо войти в аккаунт.");
+            showFormError(t("profile.needLogin"));
             return;
         }
 
         const rawName = document.getElementById("name")?.value.trim() || "";
         const username = rawName || savedUserData?.username || "";
         if (username.length < 2) {
-            showFormError("Имя должно содержать минимум 2 символа.");
+            showFormError(t("profile.nameMin"));
             return;
         }
-        
 
         const allergens = [
             ...document.querySelectorAll(".profile__allergens input[data-allergen]:checked"),
@@ -283,17 +293,17 @@ if (editForm) {
 
             const data = await response.json().catch(() => ({}));
             if (!response.ok) {
-                showFormError(data.detail || "Не удалось сохранить изменения.");
+                showFormError(data.detail || t("profile.saveFail"));
                 return;
             }
 
             savedUserData = data;
             applyUserToUI(data);
             clientLogger.info("Профиль пользователя обновлён", { username: data.username, allergens });
-            showFormSuccess("Изменения сохранены!");
+            showFormSuccess(t("profile.saved"));
         } catch (error) {
             console.error("Ошибка сохранения профиля:", error);
-            showFormError("Не удалось связаться с сервером.");
+            showFormError(t("common.networkError"));
         }
     });
 }
@@ -306,7 +316,6 @@ if (cancelBtn) {
     });
 }
 
-// Логика смены Email
 const changeEmailBtn = document.getElementById("change-email-btn");
 const newEmailInput = document.getElementById("new-email");
 const emailStatus = document.getElementById("email-change-status");
@@ -315,18 +324,18 @@ if (changeEmailBtn) {
     changeEmailBtn.addEventListener("click", async () => {
         const newEmail = newEmailInput.value.trim();
         if (!newEmail) {
-            emailStatus.textContent = "Введите новый email.";
+            emailStatus.textContent = t("profile.enterNewEmail");
             emailStatus.style.color = "red";
             return;
         }
 
         const token = localStorage.getItem("access_token");
         if (!token) {
-            alert("Вы не авторизованы");
+            alert(t("profile.notAuth"));
             return;
         }
 
-        emailStatus.textContent = "Отправка запроса...";
+        emailStatus.textContent = t("auth.sending");
         emailStatus.style.color = "#8A7B72";
 
         try {
@@ -341,18 +350,28 @@ if (changeEmailBtn) {
 
             const data = await response.json().catch(() => ({}));
             if (response.ok) {
-                emailStatus.textContent = "Email изменен! Проверьте консоль сервера для получения ссылки подтверждения.";
+                emailStatus.textContent = t("profile.emailChanged");
                 emailStatus.style.color = "green";
             } else {
-                emailStatus.textContent = data.detail || "Ошибка смены email.";
+                emailStatus.textContent = data.detail || t("profile.emailFail");
                 emailStatus.style.color = "red";
             }
         } catch (error) {
             console.error("Ошибка:", error);
-            emailStatus.textContent = "Не удалось связаться с сервером.";
+            emailStatus.textContent = t("common.networkError");
             emailStatus.style.color = "red";
         }
     });
+}
+
+function updateViewedAuthorHeader() {
+    const titleEl = document.querySelector(".profile__title");
+    if (viewedAuthorMissing && titleEl) {
+        titleEl.textContent = t("profile.userNotFound");
+    } else if (viewedAuthorName && titleEl) {
+        titleEl.textContent = t("profile.authorPrefix", { name: viewedAuthorName });
+        document.title = t("profile.authorDocTitle", { name: viewedAuthorName });
+    }
 }
 
 async function loadUserProfile() {
@@ -377,7 +396,6 @@ async function loadUserProfile() {
         viewUserId && (!currentUser || Number(viewUserId) !== Number(currentUser.id));
 
     if (isViewingOther) {
-        // Режим просмотра чужого публичного профиля: скрываем всё личное
         const formCard = document.querySelector(".profile__form-card");
         const limitsBox = document.querySelector(".profile__limits");
         const emailDisplay = document.querySelector(".profile__email");
@@ -398,15 +416,13 @@ async function loadUserProfile() {
         try {
             const res = await fetch(`${API_URL}/auth/users/${viewUserId}/public`);
             if (!res.ok) {
-                const titleEl = document.querySelector(".profile__title");
-                if (titleEl) titleEl.textContent = "Пользователь не найден";
+                viewedAuthorMissing = true;
+                updateViewedAuthorHeader();
                 return;
             }
             const author = await res.json();
-
-            const titleEl = document.querySelector(".profile__title");
-            if (titleEl) titleEl.textContent = `Профиль автора: ${author.username}`;
-            document.title = `${author.username} — Опубликованные рецепты`;
+            viewedAuthorName = author.username;
+            updateViewedAuthorHeader();
 
             const nameDisplay = document.querySelector(".profile__name");
             if (nameDisplay) nameDisplay.textContent = author.username;
@@ -436,12 +452,21 @@ async function loadUserProfile() {
     clientLogger.info("Профиль пользователя загружен", { username: currentUser.username });
 }
 
+onLanguageChange(() => {
+    if (savedUserData) {
+        renderAllergenBadges(Array.isArray(savedUserData.allergens) ? savedUserData.allergens : []);
+    } else if (badgesContainer && !badgesContainer.querySelector(".badge")) {
+        badgesContainer.innerHTML = `<span style="font-size: 13px; color: #8A7B72;">${t("profile.noLimits")}</span>`;
+    }
+    updateViewedAuthorHeader();
+    syncDeleteModalTexts(document.getElementById("delete-account-modal"));
+});
+
 document.addEventListener("DOMContentLoaded", () => {
     initGlobalErrorLogging();
     loadUserProfile();
 });
 
-// Логика смены пароля
 const changePasswordBtn = document.getElementById("change-password-btn");
 const currentPasswordInput = document.getElementById("current-password");
 const newPasswordInput = document.getElementById("new-password");
@@ -455,37 +480,37 @@ if (changePasswordBtn) {
         const confirmPassword = confirmPasswordInput.value;
 
         if (!currentPassword) {
-            passwordStatus.textContent = "Введите текущий пароль.";
+            passwordStatus.textContent = t("profile.enterCurrPass");
             passwordStatus.style.color = "red";
             return;
         }
 
         if (newPassword.length < 6) {
-            passwordStatus.textContent = "Новый пароль должен содержать минимум 6 символов.";
+            passwordStatus.textContent = t("reset.minLen");
             passwordStatus.style.color = "red";
             return;
         }
 
         if (newPassword !== confirmPassword) {
-            passwordStatus.textContent = "Новые пароли не совпадают.";
+            passwordStatus.textContent = t("reset.mismatch");
             passwordStatus.style.color = "red";
             return;
         }
 
         if (currentPassword === newPassword) {
-            passwordStatus.textContent = "Новый пароль должен отличаться от текущего.";
+            passwordStatus.textContent = t("profile.passSame");
             passwordStatus.style.color = "red";
             return;
         }
 
         const token = localStorage.getItem("access_token");
         if (!token) {
-            passwordStatus.textContent = "Вы не авторизованы.";
+            passwordStatus.textContent = t("profile.notAuth");
             passwordStatus.style.color = "red";
             return;
         }
 
-        passwordStatus.textContent = "Сохранение...";
+        passwordStatus.textContent = t("profile.savingShort");
         passwordStatus.style.color = "#8A7B72";
         changePasswordBtn.disabled = true;
 
@@ -505,7 +530,7 @@ if (changePasswordBtn) {
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                passwordStatus.textContent = data.detail || "Не удалось сменить пароль.";
+                passwordStatus.textContent = data.detail || t("profile.passFail");
                 passwordStatus.style.color = "red";
                 return;
             }
@@ -518,12 +543,12 @@ if (changePasswordBtn) {
             newPasswordInput.value = "";
             confirmPasswordInput.value = "";
 
-            passwordStatus.textContent = "Пароль успешно изменён!";
+            passwordStatus.textContent = t("profile.passChanged");
             passwordStatus.style.color = "green";
             clientLogger.info("Пользователь сменил пароль");
         } catch (error) {
             console.error("Ошибка смены пароля:", error);
-            passwordStatus.textContent = "Не удалось связаться с сервером.";
+            passwordStatus.textContent = t("common.networkError");
             passwordStatus.style.color = "red";
         } finally {
             changePasswordBtn.disabled = false;

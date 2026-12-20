@@ -2,6 +2,7 @@ import { API_URL, apiFetch, getToken } from "./api.js";
 import { esc } from "./cards.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { openCropper } from "./cropper.js";
+import { onLanguageChange, t } from "./i18n.js";
 
 const statusEl = document.getElementById("add-recipe-status");
 const form = document.getElementById("add-recipe-form");
@@ -20,6 +21,7 @@ const pageTitleEl = document.querySelector("main h1");
 const editId = new URLSearchParams(window.location.search).get("edit");
 let existingIngredients = [];
 let existingImageUrl = null;
+let loadedEditTitle = null;
 
 function showStatus(text, isError = false) {
     if (!statusEl) return;
@@ -46,8 +48,51 @@ function updateStepNumbers() {
     if (!stepsRowsEl) return;
     [...stepsRowsEl.querySelectorAll(".step-row")].forEach((row, idx) => {
         const label = row.querySelector(".step-num-label");
-        if (label) label.textContent = `Шаг ${idx + 1}`;
+        if (label) label.textContent = t("addRecipe.step", { n: idx + 1 });
     });
+}
+
+function syncDynamicRowTranslations() {
+    if (stepsRowsEl) {
+        updateStepNumbers();
+        stepsRowsEl.querySelectorAll(".step-row").forEach((row) => {
+            const removeBtn = row.querySelector(".step-remove");
+            const descInput = row.querySelector(".step-desc");
+            const photoBtn = row.querySelector(".step-photo-btn");
+            const clearBtn = row.querySelector(".step-photo-clear");
+            const previewImg = row.querySelector(".step-preview-img");
+            if (removeBtn) removeBtn.title = t("addRecipe.delStep");
+            if (descInput) descInput.placeholder = t("addRecipe.stepPh");
+            if (photoBtn) photoBtn.textContent = t("addRecipe.stepPhoto");
+            if (clearBtn) clearBtn.textContent = t("addRecipe.stepPhotoClear");
+            if (previewImg) previewImg.alt = t("addRecipe.stepPreviewAlt");
+        });
+    }
+
+    if (ingredientsRowsEl) {
+        ingredientsRowsEl.querySelectorAll(".ingredient-row").forEach((row) => {
+            const nameInput = row.querySelector(".ing-name");
+            const amountInput = row.querySelector(".ing-amount");
+            const unitInput = row.querySelector(".ing-unit");
+            const allergenLabel = row.querySelector(".ing-allergen-text");
+            const removeBtn = row.querySelector(".ing-remove");
+            if (nameInput) nameInput.placeholder = t("addRecipe.ingPh");
+            if (amountInput) amountInput.placeholder = t("addRecipe.qtyPh");
+            if (unitInput) unitInput.placeholder = t("addRecipe.unitPh");
+            if (allergenLabel) allergenLabel.textContent = t("addRecipe.allergen");
+            if (removeBtn) removeBtn.title = t("common.delete");
+        });
+    }
+
+    if (categorySelect && categorySelect.options.length && categorySelect.options[0].value === "") {
+        categorySelect.options[0].textContent = t("addRecipe.chooseCat");
+    }
+
+    if (editId && loadedEditTitle) {
+        if (pageTitleEl) pageTitleEl.textContent = t("addRecipe.editTitle");
+        if (submitBtn) submitBtn.textContent = t("addRecipe.saveChanges");
+        document.title = t("addRecipe.editDocTitle", { title: loadedEditTitle });
+    }
 }
 
 function addStepRow(defaultDescription = "", defaultImageUrl = null) {
@@ -59,19 +104,19 @@ function addStepRow(defaultDescription = "", defaultImageUrl = null) {
 
     row.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center;">
-            <strong class="step-num-label" style="font-size: 14px; color: #E8613C;">Шаг</strong>
-            <button type="button" class="step-remove" title="Удалить шаг"
+            <strong class="step-num-label" style="font-size: 14px; color: #E8613C;">${t("addRecipe.stepWord")}</strong>
+            <button type="button" class="step-remove" title="${esc(t("addRecipe.delStep"))}"
                 style="border: none; background: #f3eae2; color: #2b1f1a; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;">✕</button>
         </div>
-        <textarea class="step-desc" rows="2" placeholder="Опишите этот шаг приготовления..."
+        <textarea class="step-desc" rows="2" placeholder="${esc(t("addRecipe.stepPh"))}"
             style="width: 100%; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical; background: #FFF;"></textarea>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <input type="file" class="step-image-input" accept="image/jpeg,image/png,image/webp" style="display: none;" />
-            <button type="button" class="step-photo-btn profile__add-btn" style="padding: 6px 12px; font-size: 13px;">📷 Фото шага</button>
-            <button type="button" class="step-photo-clear" style="display: none; border: none; background: transparent; color: #b83232; font-size: 12px; cursor: pointer;">✕ Убрать фото</button>
+            <button type="button" class="step-photo-btn profile__add-btn" style="padding: 6px 12px; font-size: 13px;">${t("addRecipe.stepPhoto")}</button>
+            <button type="button" class="step-photo-clear" style="display: none; border: none; background: transparent; color: #b83232; font-size: 12px; cursor: pointer;">${t("addRecipe.stepPhotoClear")}</button>
         </div>
         <div class="step-preview-wrap" style="display: none;">
-            <img class="step-preview-img" src="" alt="Превью шага" style="max-width: 220px; border-radius: 8px; border: 1px solid #E8DED5; display: block;" />
+            <img class="step-preview-img" src="" alt="${esc(t("addRecipe.stepPreviewAlt"))}" style="max-width: 220px; border-radius: 8px; border: 1px solid #E8DED5; display: block;" />
         </div>
     `;
 
@@ -147,23 +192,23 @@ function addStepRow(defaultDescription = "", defaultImageUrl = null) {
     updateStepNumbers();
 }
 
-function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "г", defaultAllergen = false) {
+function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "", defaultAllergen = false) {
     const row = document.createElement("div");
     row.className = "ingredient-row";
     row.style.cssText = "display: flex; gap: 8px; align-items: center; flex-wrap: wrap;";
 
     // Изменено: текстовое поле для количества с даталистом подсказок
     row.innerHTML = `
-        <input type="text" class="ing-name" list="ingredients-datalist" placeholder="Ингредиент (напр. Картофель)"
+        <input type="text" class="ing-name" list="ingredients-datalist" placeholder="${esc(t("addRecipe.ingPh"))}"
             style="flex: 2; min-width: 170px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
-        <input type="text" class="ing-amount" list="amount-presets-datalist" placeholder="Кол-во / по вкусу"
-            style="width: 140px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
-        <input type="text" class="ing-unit" placeholder="Ед."
+        <input type="number" class="ing-amount" min="0.1" step="0.1" placeholder="${esc(t("addRecipe.qtyPh"))}"
+            style="width: 100px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+        <input type="text" class="ing-unit" placeholder="${esc(t("addRecipe.unitPh"))}"
             style="width: 80px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
         <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #8A7B72; white-space: nowrap;">
-            <input type="checkbox" class="ing-allergen" /> Аллерген
+            <input type="checkbox" class="ing-allergen" /> <span class="ing-allergen-text">${t("addRecipe.allergen")}</span>
         </label>
-        <button type="button" class="ing-remove" title="Удалить"
+        <button type="button" class="ing-remove" title="${esc(t("common.delete"))}"
             style="border: none; background: #f3eae2; color: #2b1f1a; width: 34px; height: 34px; border-radius: 8px; cursor: pointer;">✕</button>
     `;
 
@@ -174,7 +219,7 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "�
 
     nameInput.value = defaultName;
     amountInput.value = defaultAmount;
-    unitInput.value = defaultUnit || "г";
+    unitInput.value = defaultUnit || t("addRecipe.unitDefault");
     allergenCheckbox.checked = Boolean(defaultAllergen);
 
     // Автоскрытие поля единиц при нечисловом количестве («по вкусу» и т.п.)
@@ -191,7 +236,7 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "�
             (i) => i.name.trim().toLowerCase() === nameInput.value.trim().toLowerCase()
         );
         if (match) {
-            unitInput.value = match.unit || "г";
+            unitInput.value = match.unit || t("addRecipe.unitDefault");
             allergenCheckbox.checked = Boolean(match.is_allergen);
             syncUnitVisibility();
         }
@@ -217,7 +262,7 @@ async function loadDictionaries() {
         if (catRes.ok) {
             const categories = await catRes.json();
             categorySelect.innerHTML =
-                `<option value="">Выберите категорию</option>` +
+                `<option value="">${esc(t("addRecipe.chooseCat"))}</option>` +
                 categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
         }
     } catch (err) {
@@ -241,14 +286,15 @@ async function loadRecipeForEdit(recipeId) {
     try {
         const res = await apiFetch(`/recipes/${recipeId}`);
         if (!res.ok) {
-            showStatus("Не удалось загрузить рецепт для редактирования.", true);
+            showStatus(t("addRecipe.loadEditErr"), true);
             return;
         }
         const recipe = await res.json();
+        loadedEditTitle = recipe.title;
 
-        if (pageTitleEl) pageTitleEl.textContent = "Редактирование рецепта";
-        if (submitBtn) submitBtn.textContent = "Сохранить изменения";
-        document.title = `Редактирование: ${recipe.title} — Сборник рецептов`;
+        if (pageTitleEl) pageTitleEl.textContent = t("addRecipe.editTitle");
+        if (submitBtn) submitBtn.textContent = t("addRecipe.saveChanges");
+        document.title = t("addRecipe.editDocTitle", { title: recipe.title });
 
         document.getElementById("recipe-title").value = recipe.title || "";
         document.getElementById("recipe-description").value = recipe.description || "";
@@ -275,8 +321,8 @@ async function loadRecipeForEdit(recipeId) {
             recipe.ingredients.forEach((item) => {
                 addIngredientRow(
                     item.ingredient?.name || "",
-                    item.amount_text || item.amount || "",
-                    item.ingredient?.unit || "г",
+                    item.amount ?? "",
+                    item.ingredient?.unit || t("addRecipe.unitDefault"),
                     Boolean(item.ingredient?.is_allergen)
                 );
             });
@@ -292,7 +338,7 @@ async function loadRecipeForEdit(recipeId) {
         }
     } catch (err) {
         console.error("Ошибка загрузки рецепта:", err);
-        showStatus("Не удалось загрузить данные рецепта.", true);
+        showStatus(t("addRecipe.loadDataErr"), true);
     }
 }
 
@@ -307,7 +353,7 @@ async function uploadRecipeImage(blob) {
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-        throw new Error(data.detail || "Не удалось загрузить изображение");
+        throw new Error(data.detail || t("addRecipe.uploadErr"));
     }
     return data.url;
 }
@@ -331,7 +377,7 @@ async function resolveIngredientId(name, unit, isAllergen) {
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-        throw new Error(data.detail || `Не удалось создать ингредиент «${name}»`);
+        throw new Error(data.detail || t("addRecipe.ingCreateErr", { name }));
     }
     existingIngredients.push(data);
     return data.id;
@@ -341,7 +387,7 @@ async function handleSubmit(event, getCroppedBlob) {
     event.preventDefault();
 
     if (!getToken()) {
-        showStatus("Чтобы опубликовать рецепт, сначала войдите в аккаунт.", true);
+        showStatus(t("addRecipe.needAuthPublish"), true);
         return;
     }
 
@@ -357,12 +403,12 @@ async function handleSubmit(event, getCroppedBlob) {
     const isPrivate = privateCheckbox ? privateCheckbox.checked : false;
 
     if (!title || !cookingTime || cookingTime <= 0) {
-        showStatus("Заполните название и корректное время приготовления.", true);
+        showStatus(t("addRecipe.fillTitleTime"), true);
         return;
     }
 
     submitBtn.disabled = true;
-    showStatus("Сохраняем рецепт...");
+    showStatus(t("addRecipe.saving"));
 
     try {
         let imageUrl = existingImageUrl;
@@ -385,7 +431,7 @@ async function handleSubmit(event, getCroppedBlob) {
 
             if (!name) continue;
             if (!rawAmount) {
-                throw new Error(`Укажите количество или «по вкусу» для ингредиента «${name}».`);
+                throw new Error(t("addRecipe.needIngAmount", { name }));
             }
 
             const normalizedNum = rawAmount.replace(",", ".");
@@ -396,7 +442,7 @@ async function handleSubmit(event, getCroppedBlob) {
             if (isNumeric) {
                 amount = Number(normalizedNum);
                 if (amount <= 0) {
-                    throw new Error(`Количество для ингредиента «${name}» должно быть больше 0.`);
+                    throw new Error(t("addRecipe.needIngAmount", { name }));
                 }
             } else {
                 amountText = rawAmount;
@@ -409,7 +455,6 @@ async function handleSubmit(event, getCroppedBlob) {
             }
         }
 
-        // Собираем шаги и при необходимости загружаем фото каждого шага
         const stepRows = [...stepsRowsEl.querySelectorAll(".step-row")];
         const steps = [];
         for (const sRow of stepRows) {
@@ -457,7 +502,7 @@ async function handleSubmit(event, getCroppedBlob) {
             throw new Error(
                 typeof result.detail === "string"
                     ? result.detail
-                    : `Ошибка сервера: ${response.status}`
+                    : `${t("common.error")}: ${response.status}`
             );
         }
 
@@ -468,31 +513,31 @@ async function handleSubmit(event, getCroppedBlob) {
         });
 
         if (editId) {
-            showStatus("Изменения сохранены! Перенаправляем...");
+            showStatus(t("addRecipe.updatedRedirect"));
             window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
         } else {
             if (!isPrivate) {
                 if (saveCopy) {
-                    alert(
-                        "Рецепт опубликован! Его приватная копия сохранена в разделе «Мои рецепты» — при желании её можно удалить."
-                    );
+                    alert(t("addRecipe.privateCopyNote"));
                 } else {
-                    alert("Рецепт опубликован!");
+                    alert(t("addRecipe.published"));
                 }
-                showStatus("Рецепт опубликован! Перенаправляем...");
+                showStatus(t("addRecipe.createdRedirect"));
             } else {
-                showStatus("Рецепт сохранён! Перенаправляем...");
+                showStatus(t("addRecipe.createdRedirect"));
             }
             window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
         }
     } catch (error) {
         console.error("Ошибка при сохранении рецепта:", error);
         clientLogger.error("Ошибка сохранения рецепта", error);
-        showStatus(error.message || "Не удалось сохранить рецепт.", true);
+        showStatus(error.message || t("addRecipe.saveErr"), true);
     } finally {
         submitBtn.disabled = false;
     }
 }
+
+onLanguageChange(syncDynamicRowTranslations);
 
 document.addEventListener("DOMContentLoaded", async () => {
     initGlobalErrorLogging();
@@ -547,7 +592,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (!getToken()) {
-        showStatus("Для публикации рецепта необходимо войти в аккаунт.", true);
+        showStatus(t("addRecipe.needAuth"), true);
     }
 
     const imageInput = document.getElementById("recipe-image");
