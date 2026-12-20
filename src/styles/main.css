@@ -2835,4 +2835,51 @@ input, select {
 }
 .legal-modal__ok:hover {
   background: #D14E2A;
+}
+
+.chat-message__reply-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 97, 60, 0.35);
+  background: #FFFFFF;
+  color: #E8613C;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.chat-message__reply-btn:hover {
+  background: #E8613C;
+  color: #FFFFFF;
+}
+
+.chat-widget__reply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: rgba(232, 97, 60, 0.1);
+  color: #D14E2A;
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat-widget__reply-bar[hidden] {
+  display: none;
+}
+
+.chat-widget__reply-clear {
+  border: none;
+  background: transparent;
+  color: #8A7B72;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.chat-widget__reply-clear:hover {
+  color: #2B1F1A;
 }/*# sourceMappingURL=main.css.map */

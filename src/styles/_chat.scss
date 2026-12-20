@@ -1017,3 +1017,53 @@
     }
   }
 }
+// Кнопка "Ответить" и плашка выбранного получателя для админа
+.chat-message__reply-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  border: 1px solid rgba($color-primary, 0.35);
+  background: $color-white;
+  color: $color-primary;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: $color-primary;
+    color: $color-white;
+  }
+}
+
+.chat-widget__reply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: $radius-md;
+  background: rgba($color-primary, 0.1);
+  color: $color-primary-dark;
+  font-size: 12px;
+  font-weight: 600;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.chat-widget__reply-clear {
+  border: none;
+  background: transparent;
+  color: $color-text-muted;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 4px;
+
+  &:hover {
+    color: $color-text;
+  }
+}
