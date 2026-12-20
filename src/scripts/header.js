@@ -97,14 +97,18 @@ async function loadHeaderUserInfo() {
 
             const headerAvatarImg = document.getElementById('header-avatar-img');
             if (headerAvatarImg) {
+                headerAvatarImg.onerror = () => {
+                    headerAvatarImg.onerror = null;
+                    headerAvatarImg.src = DEFAULT_AVATAR;
+                };
                 if (userData.avatar_url) {
                     headerAvatarImg.src = userData.avatar_url.startsWith("http")
                         ? userData.avatar_url
                         : `${API_URL}${userData.avatar_url}`;
-                } else {
-                    headerAvatarImg.src = DEFAULT_AVATAR;
-                }
+            } else {
+                headerAvatarImg.src = DEFAULT_AVATAR;
             }
+        }
         } else {
             localStorage.removeItem('access_token');
             if (loginBtn) loginBtn.style.display = 'inline-block';
