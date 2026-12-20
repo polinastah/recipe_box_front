@@ -10,6 +10,8 @@ const categorySelect = document.getElementById("recipe-category");
 const ingredientsRowsEl = document.getElementById("ingredients-rows");
 const addIngredientBtn = document.getElementById("add-ingredient-btn");
 const ingredientsDatalist = document.getElementById("ingredients-datalist");
+const stepsRowsEl = document.getElementById("steps-rows");
+const addStepBtn = document.getElementById("add-step-btn");
 const privateCheckbox = document.getElementById("recipe-private");
 const pageTitleEl = document.querySelector("main h1");
 
@@ -36,6 +38,111 @@ function showPreview(srcUrl) {
     if (previewContainer) {
         previewContainer.style.display = "block";
     }
+}
+
+function updateStepNumbers() {
+    if (!stepsRowsEl) return;
+    [...stepsRowsEl.querySelectorAll(".step-row")].forEach((row, idx) => {
+        const label = row.querySelector(".step-num-label");
+        if (label) label.textContent = `Шаг ${idx + 1}`;
+    });
+}
+
+function addStepRow(defaultDescription = "", defaultImageUrl = null) {
+    if (!stepsRowsEl) return;
+    const row = document.createElement("div");
+    row.className = "step-row";
+    row.style.cssText =
+        "padding: 12px; border: 1px solid #E8DED5; border-radius: 10px; background: #FDF8F3; display: flex; flex-direction: column; gap: 10px;";
+
+    row.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong class="step-num-label" style="font-size: 14px; color: #E8613C;">Шаг</strong>
+            <button type="button" class="step-remove" title="Удалить шаг"
+                style="border: none; background: #f3eae2; color: #2b1f1a; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;">✕</button>
+        </div>
+        <textarea class="step-desc" rows="2" placeholder="Опишите этот шаг приготовления..."
+            style="width: 100%; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical; background: #FFF;"></textarea>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <input type="file" class="step-image-input" accept="image/jpeg,image/png,image/webp" style="display: none;" />
+            <button type="button" class="step-photo-btn profile__add-btn" style="padding: 6px 12px; font-size: 13px;">📷 Фото шага</button>
+            <button type="button" class="step-photo-clear" style="display: none; border: none; background: transparent; color: #b83232; font-size: 12px; cursor: pointer;">✕ Убрать фото</button>
+        </div>
+        <div class="step-preview-wrap" style="display: none;">
+            <img class="step-preview-img" src="" alt="Превью шага" style="max-width: 220px; border-radius: 8px; border: 1px solid #E8DED5; display: block;" />
+        </div>
+    `;
+
+    const descInput = row.querySelector(".step-desc");
+    const fileInput = row.querySelector(".step-image-input");
+    const photoBtn = row.querySelector(".step-photo-btn");
+    const clearPhotoBtn = row.querySelector(".step-photo-clear");
+    const previewWrap = row.querySelector(".step-preview-wrap");
+    const previewImg = row.querySelector(".step-preview-img");
+
+    let stepBlob = null;
+    let savedImageUrl = defaultImageUrl || null;
+
+    descInput.value = String(defaultDescription || "").replace(/^\d+[\.\)]\s*/, "");
+
+    function syncStepPreview(src) {
+        if (src) {
+            previewImg.src = src;
+            previewWrap.style.display = "block";
+            clearPhotoBtn.style.display = "inline-block";
+        } else {
+            previewImg.src = "";
+            previewWrap.style.display = "none";
+            clearPhotoBtn.style.display = "none";
+        }
+    }
+
+    if (savedImageUrl) {
+        const fullUrl = savedImageUrl.startsWith("http") ? savedImageUrl : `${API_URL}${savedImageUrl}`;
+        syncStepPreview(fullUrl);
+    }
+
+    photoBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        openCropper(file, 16 / 9, (blob) => {
+            stepBlob = blob;
+            savedImageUrl = null;
+            syncStepPreview(URL.createObjectURL(blob));
+        });
+    });
+
+    clearPhotoBtn.addEventListener("click", () => {
+        stepBlob = null;
+        savedImageUrl = null;
+        fileInput.value = "";
+        syncStepPreview("");
+    });
+
+    row.querySelector(".step-remove").addEventListener("click", () => {
+        if (stepsRowsEl.children.length > 1) {
+            row.remove();
+            updateStepNumbers();
+        } else {
+            descInput.value = "";
+            stepBlob = null;
+            savedImageUrl = null;
+            fileInput.value = "";
+            syncStepPreview("");
+        }
+    });
+
+    row._getStepData = () => ({
+        description: descInput.value.trim(),
+        blob: stepBlob,
+        existingUrl: savedImageUrl,
+    });
+
+    stepsRowsEl.appendChild(row);
+    updateStepNumbers();
 }
 
 function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "г", defaultAllergen = false) {
@@ -163,10 +270,12 @@ async function loadRecipeForEdit(recipeId) {
             addIngredientRow();
         }
 
-        const stepsText = (recipe.steps || [])
-            .map((s) => String(s.description || "").replace(/^\d+[\.\)]\s*/, ""))
-            .join("\n");
-        document.getElementById("recipe-steps").value = stepsText;
+        stepsRowsEl.innerHTML = "";
+        if (recipe.steps && recipe.steps.length) {
+            recipe.steps.forEach((s) => addStepRow(s.description, s.image_url));
+        } else {
+            addStepRow();
+        }
     } catch (err) {
         console.error("Ошибка загрузки рецепта:", err);
         showStatus("Не удалось загрузить данные рецепта.", true);
@@ -214,18 +323,6 @@ async function resolveIngredientId(name, unit, isAllergen) {
     return data.id;
 }
 
-function parseSteps(rawText) {
-    const lines = rawText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
-
-    return lines.map((line, index) => ({
-        step_number: index + 1,
-        description: line.replace(/^\d+[\.\)]\s*/, ""),
-    }));
-}
-
 async function handleSubmit(event, getCroppedBlob) {
     event.preventDefault();
 
@@ -243,7 +340,6 @@ async function handleSubmit(event, getCroppedBlob) {
     const categoryVal = categorySelect.value;
     const categoryId = categoryVal ? Number(categoryVal) : null;
     const fileInput = document.getElementById("recipe-image");
-    const stepsText = document.getElementById("recipe-steps").value;
     const isPrivate = privateCheckbox ? privateCheckbox.checked : false;
 
     if (!title || !cookingTime || cookingTime <= 0) {
@@ -285,7 +381,24 @@ async function handleSubmit(event, getCroppedBlob) {
             }
         }
 
-        const steps = parseSteps(stepsText);
+        // Собираем шаги и при необходимости загружаем фото каждого шага
+        const stepRows = [...stepsRowsEl.querySelectorAll(".step-row")];
+        const steps = [];
+        for (const sRow of stepRows) {
+            const stepData = sRow._getStepData();
+            if (!stepData.description) continue;
+
+            let stepImgUrl = stepData.existingUrl;
+            if (stepData.blob) {
+                stepImgUrl = await uploadRecipeImage(stepData.blob);
+            }
+
+            steps.push({
+                step_number: steps.length + 1,
+                description: stepData.description,
+                image_url: stepImgUrl || null,
+            });
+        }
 
         const payload = {
             title,
@@ -342,6 +455,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         await loadRecipeForEdit(editId);
     } else {
         addIngredientRow();
+        addStepRow();
     }
 
     if (!getToken()) {
@@ -365,6 +479,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (addIngredientBtn) {
         addIngredientBtn.addEventListener("click", () => addIngredientRow());
+    }
+
+    if (addStepBtn) {
+        addStepBtn.addEventListener("click", () => addStepRow());
     }
 
     if (form) {
