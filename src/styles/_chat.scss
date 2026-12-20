@@ -827,3 +827,193 @@
     padding: 2px 6px;
   }
 }
+// ==========================================
+// 6. Модальное окно Политики и Соглашения (с ползунком)
+// ==========================================
+.legal-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10055;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+
+  &--active {
+    display: flex;
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(43, 31, 26, 0.55);
+    backdrop-filter: blur(4px);
+  }
+
+  &__dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    background: $color-white;
+    border-radius: $radius-lg;
+    box-shadow: 0 20px 50px rgba(43, 31, 26, 0.25);
+    border: 1px solid $color-border;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    @media (max-width: 600px) {
+      max-height: 90vh;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px 14px;
+    border-bottom: 1px solid $color-border;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: $color-text;
+  }
+
+  &__close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: $color-text-muted;
+    cursor: pointer;
+    padding: 4px 8px;
+
+    &:hover {
+      color: $color-text;
+    }
+  }
+
+  &__tabs {
+    display: flex;
+    gap: 8px;
+    padding: 10px 24px;
+    background: $color-bg;
+    border-bottom: 1px solid $color-border;
+    flex-wrap: wrap;
+  }
+
+  &__tab {
+    border: 1px solid $color-border;
+    background: $color-white;
+    color: $color-text-muted;
+    padding: 7px 14px;
+    border-radius: $radius-md;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &--active {
+      background: $color-primary;
+      border-color: $color-primary;
+      color: $color-white;
+    }
+  }
+
+  &__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.6;
+    color: $color-text;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: $color-bg;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: $color-border;
+      border-radius: 999px;
+
+      &:hover {
+        background: $color-text-muted;
+      }
+    }
+
+    h4 {
+      margin: 16px 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: $color-text;
+    }
+
+    p {
+      margin: 0 0 10px;
+    }
+
+    ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+
+      li {
+        margin-bottom: 6px;
+      }
+    }
+
+    a {
+      color: $color-primary;
+      font-weight: 600;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    code {
+      background: $color-bg;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+  }
+
+  &__updated {
+    font-size: 12px;
+    color: $color-text-muted;
+    margin-bottom: 12px !important;
+  }
+
+  &__footer {
+    padding: 14px 24px;
+    border-top: 1px solid $color-border;
+    background: $color-white;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  &__ok {
+    padding: 10px 24px;
+    border: none;
+    border-radius: $radius-md;
+    background: $color-primary;
+    color: $color-white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      background: $color-primary-dark;
+    }
+  }
+}
