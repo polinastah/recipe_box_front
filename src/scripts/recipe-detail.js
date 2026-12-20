@@ -166,6 +166,15 @@ async function loadRecipeDetail() {
 
                 contentEl.appendChild(stepTitleEl);
                 contentEl.appendChild(textEl);
+                if (step.image_url) {
+                    const photoDiv = document.createElement("div");
+                    photoDiv.className = "recipe-step__photo";
+                    const img = document.createElement("img");
+                    img.src = resolveMediaUrl(step.image_url);
+                    img.alt = `Шаг ${step.step_number}`;
+                    photoDiv.appendChild(img);
+                    contentEl.appendChild(photoDiv);
+                }
                 stepEl.appendChild(contentEl);
                 stepsContainer.appendChild(stepEl);
             });

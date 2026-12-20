@@ -105,11 +105,13 @@
                         <div id="ingredients-rows" style="display: flex; flex-direction: column; gap: 10px;"></div>
                     </div>
 
+                    <!-- ✅ ИЗМЕНЕНО: динамические шаги -->
                     <div>
-                        <label for="recipe-steps" style="font-weight: 600; font-size: 14px; margin-bottom: 8px; display: block;">Шаги приготовления</label>
-                        <textarea id="recipe-steps" placeholder="1. Почистите овощи...&#10;2. Сварите бульон..." rows="6"
-                            style="width: 100%; padding: 12px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical;"></textarea>
-                        <small style="color: #8A7B72; display: block; margin-top: 4px;">Каждый шаг пишите с новой строки.</small>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <label style="font-weight: 600; font-size: 14px;">Шаги приготовления</label>
+                            <button type="button" id="add-step-btn" class="profile__add-btn" style="padding: 6px 12px; font-size: 13px;">+ Добавить шаг</button>
+                        </div>
+                        <div id="steps-rows" style="display: flex; flex-direction: column; gap: 12px;"></div>
                     </div>
 
                     <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer;">
