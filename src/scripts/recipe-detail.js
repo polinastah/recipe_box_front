@@ -490,23 +490,33 @@ function diffSnapshots(current, snapshot) {
         (snapshot.ingredients || []).map((i) => [Number(i.ingredient_id), i])
     );
 
-    for (const [id, ing] of snapIngs) {
+        for (const [id, ing] of snapIngs) {
         const cur = curIngs.get(id);
         if (!cur) {
             changes.push({
                 type: "ingredient_added",
                 name: ing.name,
                 amount: ing.amount,
+                amount_text: ing.amount_text,
                 unit: ing.unit,
             });
-        } else if (Number(cur.amount) !== Number(ing.amount)) {
-            changes.push({
-                type: "ingredient_changed",
-                name: ing.name,
-                oldVal: cur.amount,
-                newVal: ing.amount,
-                unit: ing.unit,
-            });
+        } else {
+            const curAmount = Number(cur.amount ?? 0);
+            const newAmount = Number(ing.amount ?? 0);
+            const curText = cur.amount_text || null;
+            const newText = ing.amount_text || null;
+
+            if (curAmount !== newAmount || curText !== newText) {
+                changes.push({
+                    type: "ingredient_changed",
+                    name: ing.name,
+                    oldVal: curAmount,
+                    newVal: newAmount,
+                    oldText: curText,
+                    newText: newText,
+                    unit: ing.unit,
+                });
+            }
         }
     }
     for (const [id, cur] of curIngs) {
@@ -515,6 +525,7 @@ function diffSnapshots(current, snapshot) {
                 type: "ingredient_removed",
                 name: cur.ingredient?.name || `#${id}`,
                 amount: cur.amount,
+                amount_text: cur.amount_text,
                 unit: cur.ingredient?.unit || "гр",
             });
         }
@@ -546,14 +557,22 @@ function diffSnapshots(current, snapshot) {
     return changes;
 }
 
+function formatAmount(amount, text, unit) {
+    if (text) return text;
+    return `${amount} ${unit || ""}`.trim();
+}
+
 function renderDiffSummary(changes) {
     if (!changes.length) return `<div class="history-preview__diff-empty">Отличий от текущей версии нет.</div>`;
     const parts = changes.map((c) => {
         switch (c.type) {
             case "field": return `<li>Поле <b>«${c.label}»</b> изменено</li>`;
-            case "ingredient_added": return `<li>Добавлен ингредиент <b>${c.name}</b> (${c.amount} ${c.unit})</li>`;
-            case "ingredient_removed": return `<li>Удалён ингредиент <b>${c.name}</b> (${c.amount} ${c.unit})</li>`;
-            case "ingredient_changed": return `<li>Изменено количество <b>${c.name}</b>: ${c.oldVal} → ${c.newVal} ${c.unit}</li>`;
+            case "ingredient_changed":
+                return `<li>Изменено количество <b>${c.name}</b>: ${formatAmount(c.oldVal, c.oldText, c.unit)} → ${formatAmount(c.newVal, c.newText, c.unit)}</li>`;
+            case "ingredient_added":
+                return `<li>Добавлен ингредиент <b>${c.name}</b> (${formatAmount(c.amount, c.amount_text, c.unit)})</li>`;
+            case "ingredient_removed":
+                return `<li>Удалён ингредиент <b>${c.name}</b> (${formatAmount(c.amount, c.amount_text, c.unit)})</li>`;
             case "step_added": return `<li>Добавлен шаг ${c.step_number}</li>`;
             case "step_removed": return `<li>Удалён шаг ${c.step_number}</li>`;
             case "step_changed": return `<li>Изменён текст шага ${c.step_number}</li>`;
@@ -648,17 +667,15 @@ function openHistoryModal(recipe, versions, canRestore) {
 
             // Ингредиенты
             const ingHtml = (snap.ingredients || []).length
-            ? `<ul class="history-preview__ings">${snap.ingredients.map(i => {
-                const changed = changes.some(c =>
-                    c.type.startsWith("ingredient") &&
-                    ((c.type === "ingredient_changed" && c.name === i.name && Number(c.newVal) === Number(i.amount)) ||
-                    (c.type === "ingredient_added" && c.name === i.name && Number(c.amount) === Number(i.amount)))
-                );
-                return `<li class="${changed ? "is-changed" : ""}">
-                    ${i.name} — ${i.amount} ${i.unit}
-                </li>`;
-            }).join("")}</ul>`
-            : `<p class="history-preview__empty">Ингредиенты не указаны</p>`;
+                ? `<ul class="history-preview__ings">${snap.ingredients.map(i => {
+                    const changed = changes.some(c =>
+                        (c.type === "ingredient_changed" && c.name === i.name) ||
+                        (c.type === "ingredient_added" && c.name === i.name)
+                    );
+                    const display = i.amount_text ? i.amount_text : `${i.amount} ${i.unit || ""}`.trim();
+                    return `<li class="${changed ? "is-changed" : ""}">${i.name} — ${display}</li>`;
+                }).join("")}</ul>`
+                : `<p class="history-preview__empty">Ингредиенты не указаны</p>`;
 
             // Шаги
             const stepHtml = (snap.steps || []).length
