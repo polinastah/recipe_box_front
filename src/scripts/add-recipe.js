@@ -14,6 +14,8 @@ const ingredientsDatalist = document.getElementById("ingredients-datalist");
 const stepsRowsEl = document.getElementById("steps-rows");
 const addStepBtn = document.getElementById("add-step-btn");
 const privateCheckbox = document.getElementById("recipe-private");
+const saveCopyLabel = document.getElementById("save-copy-label");
+const saveCopyCheckbox = document.getElementById("save-private-copy");
 const pageTitleEl = document.querySelector("main h1");
 
 const editId = new URLSearchParams(window.location.search).get("edit");
@@ -471,6 +473,7 @@ async function handleSubmit(event, getCroppedBlob) {
             });
         }
 
+        const saveCopy = saveCopyCheckbox ? saveCopyCheckbox.checked : false;
         const payload = {
             title,
             description: description || null,
@@ -480,6 +483,7 @@ async function handleSubmit(event, getCroppedBlob) {
             category_id: categoryId,
             image_url: imageUrl,
             is_private: isPrivate,
+            save_private_copy: !isPrivate && saveCopy,
             ingredients,
             steps,
         };
@@ -507,13 +511,23 @@ async function handleSubmit(event, getCroppedBlob) {
             recipeId: targetId,
             title,
         });
-        showStatus(editId ? t("addRecipe.updatedRedirect") : t("addRecipe.createdRedirect"));
-      
-        if (!editId && !isPrivate) {
-            alert(t("addRecipe.privateCopyNote"));
+
+        if (editId) {
+            showStatus(t("addRecipe.updatedRedirect"));
+            window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
+        } else {
+            if (!isPrivate) {
+                if (saveCopy) {
+                    alert(t("addRecipe.privateCopyNote"));
+                } else {
+                    alert(t("addRecipe.published"));
+                }
+                showStatus(t("addRecipe.createdRedirect"));
+            } else {
+                showStatus(t("addRecipe.createdRedirect"));
+            }
+            window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
         }
-      
-        window.location.href = `/src/pages/recipe/recipe.html?id=${targetId}`;
     } catch (error) {
         console.error("Ошибка при сохранении рецепта:", error);
         clientLogger.error("Ошибка сохранения рецепта", error);
@@ -527,6 +541,34 @@ onLanguageChange(syncDynamicRowTranslations);
 
 document.addEventListener("DOMContentLoaded", async () => {
     initGlobalErrorLogging();
+
+    function syncSubmitButtonText() {
+        if (!submitBtn || !privateCheckbox) return;
+        // В режиме редактирования текст не меняем — там всегда «Сохранить изменения»
+        if (editId) return;
+        submitBtn.textContent = privateCheckbox.checked
+            ? "Сохранить рецепт"
+            : "Опубликовать рецепт";
+    }
+    if (privateCheckbox) {
+        privateCheckbox.addEventListener("change", syncSubmitButtonText);
+        syncSubmitButtonText();
+    }
+
+    function syncSaveCopyVisibility() {
+        if (!saveCopyLabel || !privateCheckbox) return;
+        // При редактировании чекбокс не нужен — всегда скрываем
+        if (editId) {
+            saveCopyLabel.style.display = "none";
+            return;
+        }
+        // Показываем чекбокс только если рецепт НЕ приватный
+        saveCopyLabel.style.display = privateCheckbox.checked ? "none" : "flex";
+    }
+    if (privateCheckbox) {
+        privateCheckbox.addEventListener("change", syncSaveCopyVisibility);
+        syncSaveCopyVisibility();
+    }
 
     // Добавляем datalist для подсказок количества
     if (!document.getElementById("amount-presets-datalist")) {

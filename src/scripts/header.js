@@ -258,6 +258,17 @@ function updateContactsModalTexts(modal) {
 
 function openContactsModal() {
     let modal = document.getElementById("contacts-modal");
+    const subject = t("header.supportSubject") || "Обращение в поддержку «Сборник рецептов»";
+    const body =
+        "Здравствуйте!\n\n" +
+        "Опишите, пожалуйста, ваш вопрос или проблему:\n\n" +
+        "— Что вы делали:\n" +
+        "— Что ожидали:\n" +
+        "— Что произошло (если есть ошибка — текст ошибки и скриншот):\n\n" +
+        "С уважением,\n" +
+        "пользователь «Сборника рецептов»";
+    const mailto = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "contacts-modal";
@@ -273,13 +284,13 @@ function openContactsModal() {
                 <h3 class="contacts-modal__title" id="contacts-modal-title">${t("header.contactsTitle")}</h3>
                 <p class="contacts-modal__text">${t("header.contactsText")}</p>
                 <div class="contacts-modal__email-box">
-                    <a href="mailto:${SUPPORT_EMAIL}" class="contacts-modal__email">${SUPPORT_EMAIL}</a>
+                    <a href="${mailto}" target="_blank" rel="noopener noreferrer" class="contacts-modal__email">${SUPPORT_EMAIL}</a>
                 </div>
                 <div class="contacts-modal__actions">
                     <button type="button" class="contacts-modal__btn contacts-modal__btn--primary" id="copy-support-email">
                         ${t("header.copyEmail")}
                     </button>
-                    <a href="mailto:${SUPPORT_EMAIL}" class="contacts-modal__btn contacts-modal__btn--secondary">
+                    <a href="${mailto}" target="_blank" rel="noopener noreferrer" class="contacts-modal__btn contacts-modal__btn--secondary">
                         ${t("header.writeEmail")}
                     </a>
                 </div>
