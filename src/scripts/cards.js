@@ -1,5 +1,5 @@
 import { API_URL, apiFetch, getToken } from "./api.js";
-import { t } from "./i18n.js";
+import { t, translateCategoryName } from "./i18n.js";
 
 const PLACEHOLDER = "https://via.placeholder.com/600x400?text=No+Image";
 const LOGIN_URL = "/src/pages/login/login.html";
@@ -29,7 +29,7 @@ export function renderRecipeCard(recipe, { style = "", showDescription = false }
                         aria-label="${esc(fav ? t("card.favRemove") : t("card.favAdd"))}">${fav ? "❤️" : "🤍"}</button>
             </div>
             <div class="recipe-card__body">
-                <span class="recipe-card__category">${esc(recipe.category ? recipe.category.name : t("common.noCategory"))}${privateBadge}${sharedBadge}</span>
+                <span class="recipe-card__category">${esc(recipe.category ? translateCategoryName(recipe.category.name) : t("common.noCategory"))}</span>
                 <h3 class="recipe-card__title">
                     <a href="/src/pages/recipe/recipe.html?id=${recipe.id}" class="recipe-card__title-link">${esc(recipe.title)}</a>
                 </h3>

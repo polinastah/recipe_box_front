@@ -1,6 +1,6 @@
 import { apiFetch } from "./api.js";
 import { esc, resolveImageUrl } from "./cards.js";
-import { onLanguageChange, t } from "./i18n.js";
+import { onLanguageChange, t, translateCategoryName, translateCategoryDescription } from "./i18n.js";
 
 function getCategoryIcon(name) {
     const lowerName = name.toLowerCase();
@@ -42,15 +42,16 @@ function renderCategoriesGrid() {
 
 function renderCategoryCard(category) {
     const icon = getCategoryIcon(category.name);
-    const description = category.description || FALLBACK_DESCRIPTIONS[category.name.trim().toLowerCase()] || "";
+    const rawDesc = category.description || FALLBACK_DESCRIPTIONS[category.name.trim().toLowerCase()] || "";
+    const description = translateCategoryDescription(rawDesc);
 
     return `
         <a href="/src/pages/catalog/catalog.html?category_id=${category.id}" class="category-card">
             ${category.image_url
-                ? `<img src="${resolveImageUrl(category.image_url)}" alt="${esc(category.name)}" />`
+                ? `<img src="${resolveImageUrl(category.image_url)}" alt="${esc(translateCategoryName(category.name))}" />`
                 : `<div style="height: 120px; display: flex; align-items: center; justify-content: center; font-size: 64px; background: #E8DED5;">${icon}</div>`}
             <div class="category-card__body">
-                <h3>${esc(category.name)}</h3>
+                <h3>${esc(translateCategoryName(category.name))}</h3>
                 <p>${esc(description)}</p>
             </div>
         </a>

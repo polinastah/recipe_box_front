@@ -1,6 +1,6 @@
 import { apiFetch } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons, esc } from "./cards.js";
-import { getLang, onLanguageChange, t } from "./i18n.js";
+import { getLang, onLanguageChange, t, translateCategoryName } from "./i18n.js";
 
 const CATEGORIES_PATH = "/categories";
 const PAGE_SIZE = 6;
@@ -262,7 +262,7 @@ async function loadCategories(preselected) {
         els.categories.innerHTML = categories.map((c) => `
             <label class="checkbox">
                 <input type="checkbox" value="${c.id}" ${preselected.includes(String(c.id)) ? "checked" : ""} />
-                ${esc(c.name)}
+                ${esc(translateCategoryName(c.name))}
             </label>
         `).join("");
     } catch (error) {
@@ -333,5 +333,7 @@ async function init() {
     loadRecipes();
 }
 
-onLanguageChange(renderLastCatalogState);
+onLanguageChange(() => {
+    loadCategories();
+});
 document.addEventListener("DOMContentLoaded", init);

@@ -1,5 +1,5 @@
 import { API_URL, apiFetch, getToken } from "./api.js";
-import { getDateLocale, onLanguageChange, t } from "./i18n.js";
+import { getDateLocale, onLanguageChange, t, translateCategoryName, applyTranslations } from "./i18n.js";
 import { esc } from "./cards.js";
 function resolveMediaUrl(url) {
     if (!url) return "";
@@ -72,7 +72,7 @@ function renderRecipeLabels() {
 
     const badgeCategory = document.querySelector(".recipe-detail__main > .badge");
     if (badgeCategory) {
-        badgeCategory.textContent = recipe.category?.name || t("common.noCategory");
+        badgeCategory.textContent = recipe.category ? translateCategoryName(recipe.category.name) : t("common.noCategory");
     }
 
     const tagsEl = document.querySelector(".recipe-detail__tags");
@@ -150,7 +150,7 @@ async function loadRecipeDetail() {
 
         const breadcrumbCat = document.querySelector(".breadcrumbs > a:nth-of-type(2)");
         const breadcrumbLast = document.querySelector(".breadcrumbs > span:last-child");
-        if (breadcrumbCat && recipe.category?.name) breadcrumbCat.textContent = recipe.category.name;
+        if (breadcrumbCat && recipe.category?.name) breadcrumbCat.textContent = translateCategoryName(recipe.category.name);
         if (breadcrumbLast) breadcrumbLast.textContent = recipe.title;
 
         const NO_IMAGE =
@@ -686,8 +686,9 @@ function openHistoryModal(recipe, versions, canRestore) {
         </div>
     `;
     document.body.appendChild(modal);
+    applyTranslations(modal);
     requestAnimationFrame(() => modal.classList.add("history-modal--active"));
-
+    
     const close = () => {
         modal.classList.remove("history-modal--active");
         setTimeout(() => modal.remove(), 200);
@@ -820,6 +821,8 @@ function openHistoryModal(recipe, versions, canRestore) {
                 </div>
             `;
 
+            applyTranslations(previewEl);
+            
             previewEl.querySelector(".history-preview__back-btn").addEventListener("click", renderList);
         } catch (e) {
             previewEl.innerHTML = `<div class="history-preview__error">Не удалось загрузить версию: ${e.message}</div>`;

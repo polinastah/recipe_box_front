@@ -1,6 +1,6 @@
 import { apiFetch, API_URL } from "./api.js";
 import { renderRecipeCard, bindFavoriteButtons, resolveImageUrl, esc } from "./cards.js";
-import { onLanguageChange, pluralLang } from "./i18n.js";
+import { onLanguageChange, pluralLang, translateCategoryName } from "./i18n.js";
 
 let cachedCategories = [];
 let cachedRecipes = [];
@@ -24,7 +24,7 @@ function renderHomeCategories() {
                 class="category-card category-card--home"
                 style="${img ? `background-image: url('${img}')` : ""}">
                 <div class="category-card--home__overlay">
-                    <h3>${esc(cat.name)}</h3>
+                    <h3>${esc(translateCategoryName(cat.name))}</h3>
                     <p>${count} ${word}</p>
                 </div>
             </a>

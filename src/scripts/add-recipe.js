@@ -2,7 +2,7 @@ import { API_URL, apiFetch, getToken } from "./api.js";
 import { esc } from "./cards.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { openCropper } from "./cropper.js";
-import { onLanguageChange, t } from "./i18n.js";
+import { onLanguageChange, t, translateCategoryName } from "./i18n.js";
 
 const statusEl = document.getElementById("add-recipe-status");
 const form = document.getElementById("add-recipe-form");
@@ -261,9 +261,7 @@ async function loadDictionaries() {
         const catRes = await apiFetch("/categories");
         if (catRes.ok) {
             const categories = await catRes.json();
-            categorySelect.innerHTML =
-                `<option value="">${esc(t("addRecipe.chooseCat"))}</option>` +
-                categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+            categorySelect.innerHTML = categories.map((c) => `<option value="${esc(c.id)}">${esc(translateCategoryName(c.name))}</option>`).join("");
         }
     } catch (err) {
         console.warn("Не удалось загрузить категории:", err);
@@ -621,4 +619,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (form) {
         form.addEventListener("submit", (e) => handleSubmit(e, () => croppedImageBlob));
     }
+});
+
+onLanguageChange(() => {
+    loadCategories();
 });
