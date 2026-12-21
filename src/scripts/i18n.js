@@ -16,6 +16,7 @@ export const DICT = {
     "common.profile": "Профиль",
     "common.guest": "Гость",
     "common.you": "Вы",
+    "common.category": "Категория",
     "common.noCategory": "Без категории",
     "common.min": "мин",
     "common.kcal": "ккал",
@@ -268,6 +269,7 @@ export const DICT = {
     "common.profile": "Профіль",
     "common.guest": "Госць",
     "common.you": "Вы",
+    "common.category": "Катэгорыя",
     "common.noCategory": "Без катэгорыі",
     "common.min": "хв",
     "common.kcal": "ккал",
@@ -520,6 +522,7 @@ export const DICT = {
     "common.profile": "Profile",
     "common.guest": "Guest",
     "common.you": "You",
+    "common.category": "Category",
     "common.noCategory": "Uncategorized",
     "common.min": "min",
     "common.kcal": "kcal",
@@ -1023,6 +1026,24 @@ const STATIC_TEXT_MAP = {
   "Подтверждение Email": { be: "Пацвярджэнне Email", en: "Email Verification" },
   "Проверяем токен...": { be: "Правяраем токен...", en: "Verifying token..." },
   "На главную": { be: "На галоўную", en: "Go to home" },
+
+  // Модалка истории версий
+  "История изменений": { be: "Гісторыя змен", en: "Change history" },
+  "Закрыть": { be: "Закрыць", en: "Close" },
+  "Восстановить": { be: "Аднавіць", en: "Restore" },
+  "Сохранить к себе": { be: "Захаваць сабе", en: "Save to my recipes" },
+  "👁 Просмотр": { be: "👁 Прагляд", en: "👁 View" },
+  "← Назад к списку": { be: "← Назад да спісу", en: "← Back to list" },
+  "Загрузка версии…": { be: "Загрузка версіі…", en: "Loading version…" },
+  "Отличия от текущей версии:": { be: "Адрозненні ад бягучай версіі:", en: "Differences from current version:" },
+  "Отличий от текущей версии нет.": { be: "Адрозненняў ад бягучай версіі няма.", en: "No differences from current version." },
+  "Ингредиенты не указаны": { be: "Інгрэдыенты не ўказаны", en: "No ingredients specified" },
+  "Шаги не указаны": { be: "Крокі не ўказаны", en: "No steps specified" },
+  "Фото отсутствует": { be: "Фота адсутнічае", en: "No photo" },
+  "Без названия": { be: "Без назвы", en: "Untitled" },
+  "Описание отсутствует": { be: "Апісанне адсутнічае", en: "No description" },"🔒 Приватный рецепт": { be: "🔒 Прыватны рэцэпт", en: "🔒 Private recipe" },
+  "🌍 Публичный рецепт": { be: "🌍 Публічны рэцэпт", en: "🌍 Public recipe" },
+  "Восстановить эту версию": { be: "Аднавіць гэтую версію", en: "Restore this version" },
 };
 
 let currentLang = loadInitialLang();
@@ -1282,4 +1303,36 @@ if (typeof window !== "undefined") {
       }
     }
   });
+}
+
+const CATEGORY_TRANSLATIONS = {
+  "Завтраки": { be: "Сняданкі", en: "Breakfasts" },
+  "Обеды":    { be: "Абеды",   en: "Lunches" },
+  "Супы":     { be: "Супы",    en: "Soups" },
+  "Десерты":  { be: "Дэсерты", en: "Desserts" },
+  "Салаты":   { be: "Салаты",  en: "Salads" },
+  "Выпечка":  { be: "Выпечка", en: "Bakery" },
+};
+
+const CATEGORY_DESC_TRANSLATIONS = {
+  "Утренняя еда":           { be: "Ранішняя ежа",        en: "Morning food" },
+  "Дневная еда":            { be: "Дзённая ежа",         en: "Daytime food" },
+  "Первые блюда":           { be: "Першыя стравы",       en: "First courses" },
+  "Сладкое":                { be: "Салодкае",            en: "Sweets" },
+  "Холодные закуски":       { be: "Халодныя закускі",    en: "Cold appetizers" },
+  "Хлебобулочные изделия":  { be: "Хлебабулачныя вырабы", en: "Bakery products" },
+};
+
+export function translateCategoryName(name) {
+  if (!name) return name;
+  if (currentLang === "ru") return name;
+  const entry = CATEGORY_TRANSLATIONS[name.trim()];
+  return entry ? entry[currentLang] : name;
+}
+
+export function translateCategoryDescription(desc) {
+  if (!desc) return desc;
+  if (currentLang === "ru") return desc;
+  const entry = CATEGORY_DESC_TRANSLATIONS[desc.trim()];
+  return entry ? entry[currentLang] : desc;
 }
