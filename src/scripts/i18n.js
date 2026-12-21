@@ -2,10 +2,10 @@ export const SUPPORTED_LANGS = ["ru", "be", "en"];
 export const DEFAULT_LANG = "ru";
 const STORAGE_KEY = "recipe_box_lang";
 
+import { API_URL } from "./config.js";
+
 function resolveApiUrl() {
-  if (typeof window === "undefined") return "http://127.0.0.1:8000";
-  const host = window.location.hostname === "localhost" ? "localhost" : "127.0.0.1";
-  return `http://${host}:8000`;
+  return API_URL;
 }
 
 // Словари для динамических JS-компонентов (t("..."))
