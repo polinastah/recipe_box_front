@@ -105,56 +105,6 @@
             });
     }
   </script>
-  <script type="module">
-    import { API_URL } from "/src/scripts/api.js";
-    import { onLanguageChange, t } from "/src/scripts/i18n.js";
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const token = urlParams.get("token");
-    const statusMessage = document.getElementById("status-message");
-
-    let verifyKey = null;
-    let customDetail = null;
-
-    function renderStatus() {
-      if (!statusMessage) return;
-      if (customDetail) {
-        statusMessage.textContent = customDetail;
-      } else if (verifyKey) {
-        statusMessage.textContent = t(verifyKey);
-      }
-    }
-
-    onLanguageChange(renderStatus);
-
-    if (!token) {
-      verifyKey = "verify.noToken";
-      statusMessage.style.color = "#C0392B";
-      renderStatus();
-    } else {
-      fetch(`${API_URL}/auth/verify-email?token=${encodeURIComponent(token)}`)
-        .then((response) => response.json().then((data) => ({ status: response.status, body: data })))
-        .then((res) => {
-          if (res.status === 200) {
-            verifyKey = "verify.success";
-            statusMessage.style.color = "#2E5A34";
-          } else {
-            if (res.body.detail) {
-              customDetail = res.body.detail;
-            } else {
-              verifyKey = "verify.fail";
-            }
-            statusMessage.style.color = "#C0392B";
-          }
-          renderStatus();
-        })
-        .catch(() => {
-          verifyKey = "common.networkError";
-          statusMessage.style.color = "#C0392B";
-          renderStatus();
-        });
-    }
-  </script>
   <script type="module" src="/src/scripts/header.js"></script>
 </body>
 </html>

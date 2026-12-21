@@ -1,8 +1,8 @@
-import { API_URL } from "./api.js";
 import { clientLogger, initGlobalErrorLogging } from "./logger.js";
 import { validateAuthFields } from "./authValidation.js";
 import { openLegalModal } from "./header.js";
-import { onLanguageChange, t } from "./i18n.js";
+
+import { API_URL } from "./config.js";
 
 export function initAuth(navigate = (url) => { window.location.href = url; }) {
     const loginTab = document.querySelector("#login-tab");
@@ -52,7 +52,7 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
     function showMessage(text, isError = false) {
         message.style.display = "flex";
         message.hidden = false;
-        messageTitle.textContent = isError ? t("common.error") : t("common.message");
+        messageTitle.textContent = isError ? "Ошибка" : "Сообщение";
         messageText.textContent = text;
         message.classList.toggle("login__error", isError);
     }
@@ -62,17 +62,6 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         message.hidden = true;
         messageTitle.textContent = "";
         messageText.textContent = "";
-    }
-
-    function updateModeLabels() {
-        title.textContent = isRegisterMode ? t("auth.registerTitle") : t("auth.loginTitle");
-        subtitle.textContent = isRegisterMode
-            ? t("auth.registerSubtitle")
-            : t("auth.loginSubtitle");
-
-        submitButton.textContent = isRegisterMode ? t("auth.registerSubmit") : t("auth.loginSubmit");
-        switchText.textContent = isRegisterMode ? t("auth.hasAccount") : t("auth.noAccount");
-        switchLink.textContent = isRegisterMode ? t("auth.switchLogin") : t("auth.switchRegister");
     }
 
     function setMode(registerMode) {
@@ -91,7 +80,14 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         loginTab.setAttribute("aria-selected", String(!registerMode));
         registerTab.setAttribute("aria-selected", String(registerMode));
 
-        updateModeLabels();
+        title.textContent = registerMode ? "Создать аккаунт" : "С возвращением!";
+        subtitle.textContent = registerMode
+            ? "Зарегистрируйтесь, чтобы сохранять любимые рецепты."
+            : "Войдите, чтобы сохранять любимые рецепты и учитывать свои ограничения.";
+
+        submitButton.textContent = registerMode ? "Зарегистрироваться" : "Войти в аккаунт";
+        switchText.textContent = registerMode ? "Есть аккаунт? " : "Нет аккаунта? ";
+        switchLink.textContent = registerMode ? "Войти" : "Зарегистрироваться";
 
         usernameField.style.display = "flex";
         usernameInput.disabled = false;
@@ -101,8 +97,6 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
 
         hideMessage();
     }
-
-    onLanguageChange(updateModeLabels);
 
     loginTab.addEventListener("click", () => {
         setMode(false);
@@ -125,13 +119,13 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         const email = emailInput.value.trim();
 
         if (!email) {
-            showMessage(t("auth.forgotNoEmail"), true);
+            showMessage("Введите электронную почту, чтобы восстановить пароль.", true);
             emailInput.focus();
             return;
         }
 
         if (!emailInput.validity.valid) {
-            showMessage(t("auth.forgotBadEmail"), true);
+            showMessage("Введите корректный адрес электронной почты.", true);
             emailInput.focus();
             return;
         }
@@ -142,11 +136,10 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         hideMessage();
 
         try {
-            showMessage(t("auth.sending"));
+            showMessage("Отправляем запрос...");
 
             const response = await fetch(`${API_URL}/auth/forgot-password`, {
                 method: "POST",
-                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                     "Accept": "application/json",
@@ -161,19 +154,19 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
                 throw new Error(
                     typeof result.detail === "string"
                         ? result.detail
-                        : `${t("common.error")}: ${response.status}`
+                        : `Ошибка сервера: ${response.status}`
                 );
             }
 
-            showMessage(t("auth.forgotSent"));
+            showMessage("Если электронная почта зарегистрирована, письмо со ссылкой для сброса пароля отправлено. Проверьте почту.");
         } catch (error) {
             console.error("Ошибка восстановления пароля:", error);
             clientLogger.error("Ошибка восстановления пароля", error, { email });
 
             if (error instanceof TypeError) {
-                showMessage(t("auth.backendCheck"), true);
+                showMessage("Не удалось связаться с сервером. Проверьте, что бэкенд запущен.", true);
             } else {
-                showMessage(error.message || t("auth.unknownError"), true);
+                showMessage(error.message || "Произошла неизвестная ошибка.", true);
             }
         } finally {
             submitButton.disabled = false;
@@ -205,7 +198,7 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         }
 
         if (isRegisterMode && acceptRules && !acceptRules.checked) {
-            showMessage(t("auth.acceptRules"), true);
+            showMessage("Подтвердите, что вы согласны с условиями сервиса и политикой конфиденциальности.", true);
             return;
         }
 
@@ -213,24 +206,18 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
         hideMessage();
 
         try {
-            showMessage(t("auth.sending"));
+            showMessage("Отправляем запрос...");
             let response;
 
             if (isRegisterMode) {
                 response = await fetch(`${API_URL}/auth/register`, {
                     method: "POST",
-                    credentials: "include",
                     headers: {
                         "Content-Type": "application/json",
                         "Accept": "application/json",
                         "ngrok-skip-browser-warning": "true",
                     },
-                    body: JSON.stringify({
-                        email,
-                        password,
-                        username,
-                        accepted_rules: acceptRules?.checked ?? false,
-                    }),
+                    body: JSON.stringify({ email, password, username, accepted_rules: acceptRules?.checked ?? false  }),
                 });
             } else {
                 const body = new URLSearchParams();
@@ -240,7 +227,6 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
                 if (isRegisterMode === false && pendingRulesAcceptance && acceptRules?.checked) {
                     const acceptRes = await fetch(`${API_URL}/auth/accept-rules`, {
                         method: "POST",
-                        credentials: "include",
                         headers: {
                             "Content-Type": "application/x-www-form-urlencoded",
                             "Accept": "application/json",
@@ -251,7 +237,7 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
 
                     const acceptResult = await acceptRes.json().catch(() => ({}));
                     if (!acceptRes.ok) {
-                        throw new Error(acceptResult.detail || t("auth.acceptRulesFail"));
+                        throw new Error(acceptResult.detail || "Не удалось принять правила");
                     }
 
                     pendingRulesAcceptance = false;
@@ -264,7 +250,6 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
 
                 response = await fetch(`${API_URL}/auth/login`, {
                     method: "POST",
-                    credentials: "include",
                     headers: {
                         "Content-Type": "application/x-www-form-urlencoded",
                         "Accept": "application/json",
@@ -277,22 +262,22 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
             const result = await response.json().catch(() => ({}));
 
             if (!response.ok) {
-                if (response.status === 401) throw new Error(t("auth.badCreds"));
+                if (response.status === 401) throw new Error("Неверная электронная почта или пароль.");
                 if (response.status === 403) {
                     if (result.detail === "RULES_NOT_ACCEPTED") {
                         pendingRulesAcceptance = true;
-                        showMessage(t("auth.rulesNeeded"), true);
+                        showMessage("Чтобы войти, подтвердите, что вы согласны с условиями сервиса и политикой конфиденциальности. Поставьте галочку и нажмите «Войти в аккаунт» ещё раз.", true);
                         if (rulesField) rulesField.style.display = "flex";
                         if (acceptRules) acceptRules.checked = false;
                         return;
                     }
-                    throw new Error(t("auth.forbidden"));
+                    throw new Error("Доступ запрещён. Возможно, аккаунт заблокирован.");
                 }
-                if (response.status === 422) throw new Error(t("auth.validation422"));
+                if (response.status === 422) throw new Error("Проверь заполнение полей. Сервер не принял данные.");
                 throw new Error(
                     typeof result.detail === "string"
                         ? result.detail
-                        : `${t("common.error")}: ${response.status}`
+                        : `Ошибка сервера: ${response.status}`
                 );
             }
 
@@ -301,10 +286,10 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
                 setMode(false);
                 emailInput.value = email;
                 passwordInput.value = "";
-                showMessage(t("auth.registerSuccess"));
+                showMessage("Регистрация прошла успешно! Теперь войдите в аккаунт.");
             } else {
                 if (!result.access_token) {
-                    throw new Error(t("auth.noToken"));
+                    throw new Error("Сервер не вернул токен авторизации.");
                 }
 
                 localStorage.setItem("access_token", result.access_token);
@@ -318,9 +303,9 @@ export function initAuth(navigate = (url) => { window.location.href = url; }) {
             });
 
             if (error instanceof TypeError) {
-                showMessage(t("auth.corsError"), true);
+                showMessage("Не удалось связаться с сервером. Проверь адрес API и настройки CORS.", true);
             } else {
-                showMessage(error.message || t("auth.unknownError"), true);
+                showMessage(error.message || "Произошла неизвестная ошибка.", true);
             }
         } finally {
             submitButton.disabled = false;

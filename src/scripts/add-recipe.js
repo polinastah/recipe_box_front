@@ -21,7 +21,6 @@ const pageTitleEl = document.querySelector("main h1");
 const editId = new URLSearchParams(window.location.search).get("edit");
 let existingIngredients = [];
 let existingImageUrl = null;
-let loadedEditTitle = null;
 
 function showStatus(text, isError = false) {
     if (!statusEl) return;
@@ -52,49 +51,6 @@ function updateStepNumbers() {
     });
 }
 
-function syncDynamicRowTranslations() {
-    if (stepsRowsEl) {
-        updateStepNumbers();
-        stepsRowsEl.querySelectorAll(".step-row").forEach((row) => {
-            const removeBtn = row.querySelector(".step-remove");
-            const descInput = row.querySelector(".step-desc");
-            const photoBtn = row.querySelector(".step-photo-btn");
-            const clearBtn = row.querySelector(".step-photo-clear");
-            const previewImg = row.querySelector(".step-preview-img");
-            if (removeBtn) removeBtn.title = t("addRecipe.delStep");
-            if (descInput) descInput.placeholder = t("addRecipe.stepPh");
-            if (photoBtn) photoBtn.textContent = t("addRecipe.stepPhoto");
-            if (clearBtn) clearBtn.textContent = t("addRecipe.stepPhotoClear");
-            if (previewImg) previewImg.alt = t("addRecipe.stepPreviewAlt");
-        });
-    }
-
-    if (ingredientsRowsEl) {
-        ingredientsRowsEl.querySelectorAll(".ingredient-row").forEach((row) => {
-            const nameInput = row.querySelector(".ing-name");
-            const amountInput = row.querySelector(".ing-amount");
-            const unitInput = row.querySelector(".ing-unit");
-            const allergenLabel = row.querySelector(".ing-allergen-text");
-            const removeBtn = row.querySelector(".ing-remove");
-            if (nameInput) nameInput.placeholder = t("addRecipe.ingPh");
-            if (amountInput) amountInput.placeholder = t("addRecipe.qtyPh");
-            if (unitInput) unitInput.placeholder = t("addRecipe.unitPh");
-            if (allergenLabel) allergenLabel.textContent = t("addRecipe.allergen");
-            if (removeBtn) removeBtn.title = t("common.delete");
-        });
-    }
-
-    if (categorySelect && categorySelect.options.length && categorySelect.options[0].value === "") {
-        categorySelect.options[0].textContent = t("addRecipe.chooseCat");
-    }
-
-    if (editId && loadedEditTitle) {
-        if (pageTitleEl) pageTitleEl.textContent = t("addRecipe.editTitle");
-        if (submitBtn) submitBtn.textContent = t("addRecipe.saveChanges");
-        document.title = t("addRecipe.editDocTitle", { title: loadedEditTitle });
-    }
-}
-
 function addStepRow(defaultDescription = "", defaultImageUrl = null) {
     if (!stepsRowsEl) return;
     const row = document.createElement("div");
@@ -105,10 +61,10 @@ function addStepRow(defaultDescription = "", defaultImageUrl = null) {
     row.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <strong class="step-num-label" style="font-size: 14px; color: #E8613C;">${t("addRecipe.stepWord")}</strong>
-            <button type="button" class="step-remove" title="${esc(t("addRecipe.delStep"))}"
+            <button type="button" class="step-remove" title="${t("addRecipe.delStep")}"
                 style="border: none; background: #f3eae2; color: #2b1f1a; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;">✕</button>
         </div>
-        <textarea class="step-desc" rows="2" placeholder="${esc(t("addRecipe.stepPh"))}"
+        <textarea class="step-desc" rows="2" placeholder="${t("addRecipe.stepPh")}"
             style="width: 100%; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px; resize: vertical; background: #FFF;"></textarea>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
             <input type="file" class="step-image-input" accept="image/jpeg,image/png,image/webp" style="display: none;" />
@@ -116,7 +72,7 @@ function addStepRow(defaultDescription = "", defaultImageUrl = null) {
             <button type="button" class="step-photo-clear" style="display: none; border: none; background: transparent; color: #b83232; font-size: 12px; cursor: pointer;">${t("addRecipe.stepPhotoClear")}</button>
         </div>
         <div class="step-preview-wrap" style="display: none;">
-            <img class="step-preview-img" src="" alt="${esc(t("addRecipe.stepPreviewAlt"))}" style="max-width: 220px; border-radius: 8px; border: 1px solid #E8DED5; display: block;" />
+            <img class="step-preview-img" src="" alt="${t("addRecipe.stepPreviewAlt")}" style="max-width: 220px; border-radius: 8px; border: 1px solid #E8DED5; display: block;" />
         </div>
     `;
 
@@ -192,23 +148,22 @@ function addStepRow(defaultDescription = "", defaultImageUrl = null) {
     updateStepNumbers();
 }
 
-function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "", defaultAllergen = false) {
+function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = "г", defaultAllergen = false) {
     const row = document.createElement("div");
     row.className = "ingredient-row";
     row.style.cssText = "display: flex; gap: 8px; align-items: center; flex-wrap: wrap;";
 
-    // Изменено: текстовое поле для количества с даталистом подсказок
     row.innerHTML = `
-        <input type="text" class="ing-name" list="ingredients-datalist" placeholder="${esc(t("addRecipe.ingPh"))}"
+        <input type="text" class="ing-name" list="ingredients-datalist" placeholder="${t("addRecipe.ingPh")}"
             style="flex: 2; min-width: 170px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
-        <input type="number" class="ing-amount" min="0.1" step="0.1" placeholder="${esc(t("addRecipe.qtyPh"))}"
-            style="width: 100px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
-        <input type="text" class="ing-unit" placeholder="${esc(t("addRecipe.unitPh"))}"
+        <input type="text" class="ing-amount" list="amount-presets-datalist" placeholder="${t("addRecipe.qtyPh")}"
+            style="width: 140px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
+        <input type="text" class="ing-unit" placeholder="${t("addRecipe.unitPh")}"
             style="width: 80px; padding: 10px; border: 1px solid #E8DED5; border-radius: 8px; font-size: 14px;" />
         <label style="display: flex; align-items: center; gap: 4px; font-size: 12px; color: #8A7B72; white-space: nowrap;">
-            <input type="checkbox" class="ing-allergen" /> <span class="ing-allergen-text">${t("addRecipe.allergen")}</span>
+            <input type="checkbox" class="ing-allergen" /> ${t("addRecipe.allergen")}
         </label>
-        <button type="button" class="ing-remove" title="${esc(t("common.delete"))}"
+        <button type="button" class="ing-remove" title="${t("common.delete")}"
             style="border: none; background: #f3eae2; color: #2b1f1a; width: 34px; height: 34px; border-radius: 8px; cursor: pointer;">✕</button>
     `;
 
@@ -219,10 +174,9 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = ""
 
     nameInput.value = defaultName;
     amountInput.value = defaultAmount;
-    unitInput.value = defaultUnit || t("addRecipe.unitDefault");
+    unitInput.value = defaultUnit || "г";
     allergenCheckbox.checked = Boolean(defaultAllergen);
 
-    // Автоскрытие поля единиц при нечисловом количестве («по вкусу» и т.п.)
     function syncUnitVisibility() {
         const val = String(amountInput.value || "").trim().replace(",", ".");
         const isNumeric = val === "" || /^\d+(\.\d+)?$/.test(val);
@@ -236,7 +190,7 @@ function addIngredientRow(defaultName = "", defaultAmount = "", defaultUnit = ""
             (i) => i.name.trim().toLowerCase() === nameInput.value.trim().toLowerCase()
         );
         if (match) {
-            unitInput.value = match.unit || t("addRecipe.unitDefault");
+            unitInput.value = match.unit || "г";
             allergenCheckbox.checked = Boolean(match.is_allergen);
             syncUnitVisibility();
         }
@@ -261,7 +215,9 @@ async function loadDictionaries() {
         const catRes = await apiFetch("/categories");
         if (catRes.ok) {
             const categories = await catRes.json();
-            categorySelect.innerHTML = categories.map((c) => `<option value="${esc(c.id)}">${esc(translateCategoryName(c.name))}</option>`).join("");
+            categorySelect.innerHTML =
+                `<option value="">${t("addRecipe.chooseCat")}</option>` +
+                categories.map((c) => `<option value="${esc(c.id)}">${esc(translateCategoryName(c.name))}</option>`).join("");
         }
     } catch (err) {
         console.warn("Не удалось загрузить категории:", err);
@@ -288,7 +244,6 @@ async function loadRecipeForEdit(recipeId) {
             return;
         }
         const recipe = await res.json();
-        loadedEditTitle = recipe.title;
 
         if (pageTitleEl) pageTitleEl.textContent = t("addRecipe.editTitle");
         if (submitBtn) submitBtn.textContent = t("addRecipe.saveChanges");
@@ -319,7 +274,7 @@ async function loadRecipeForEdit(recipeId) {
             recipe.ingredients.forEach((item) => {
                 addIngredientRow(
                     item.ingredient?.name || "",
-                    item.amount ?? "",
+                    item.amount_text || item.amount || "",
                     item.ingredient?.unit || t("addRecipe.unitDefault"),
                     Boolean(item.ingredient?.is_allergen)
                 );
@@ -368,7 +323,7 @@ async function resolveIngredientId(name, unit, isAllergen) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             name: name.trim(),
-            unit: unit.trim() || "г",
+            unit: unit.trim() || t("addRecipe.unitDefault"),
             is_allergen: Boolean(isAllergen),
         }),
     });
@@ -424,7 +379,7 @@ async function handleSubmit(event, getCroppedBlob) {
         for (const row of rows) {
             const name = row.querySelector(".ing-name").value.trim();
             const rawAmount = row.querySelector(".ing-amount").value.trim();
-            const unit = row.querySelector(".ing-unit").value.trim() || "г";
+            const unit = row.querySelector(".ing-unit").value.trim() || t("addRecipe.unitDefault");
             const isAllergen = row.querySelector(".ing-allergen").checked;
 
             if (!name) continue;
@@ -500,7 +455,7 @@ async function handleSubmit(event, getCroppedBlob) {
             throw new Error(
                 typeof result.detail === "string"
                     ? result.detail
-                    : `${t("common.error")}: ${response.status}`
+                    : `Ошибка сервера: ${response.status}`
             );
         }
 
@@ -516,9 +471,9 @@ async function handleSubmit(event, getCroppedBlob) {
         } else {
             if (!isPrivate) {
                 if (saveCopy) {
-                    alert(t("addRecipe.privateCopyNote"));
+                    alert(t("addRecipe.createdRedirect"));
                 } else {
-                    alert(t("addRecipe.published"));
+                    alert(t("addRecipe.createdRedirect"));
                 }
                 showStatus(t("addRecipe.createdRedirect"));
             } else {
@@ -535,18 +490,15 @@ async function handleSubmit(event, getCroppedBlob) {
     }
 }
 
-onLanguageChange(syncDynamicRowTranslations);
-
 document.addEventListener("DOMContentLoaded", async () => {
     initGlobalErrorLogging();
 
     function syncSubmitButtonText() {
         if (!submitBtn || !privateCheckbox) return;
-        // В режиме редактирования текст не меняем — там всегда «Сохранить изменения»
         if (editId) return;
         submitBtn.textContent = privateCheckbox.checked
-            ? "Сохранить рецепт"
-            : "Опубликовать рецепт";
+            ? t("common.save")
+            : t("addRecipe.saveChanges");
     }
     if (privateCheckbox) {
         privateCheckbox.addEventListener("change", syncSubmitButtonText);
@@ -555,12 +507,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function syncSaveCopyVisibility() {
         if (!saveCopyLabel || !privateCheckbox) return;
-        // При редактировании чекбокс не нужен — всегда скрываем
         if (editId) {
             saveCopyLabel.style.display = "none";
             return;
         }
-        // Показываем чекбокс только если рецепт НЕ приватный
         saveCopyLabel.style.display = privateCheckbox.checked ? "none" : "flex";
     }
     if (privateCheckbox) {
@@ -568,7 +518,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         syncSaveCopyVisibility();
     }
 
-    // Добавляем datalist для подсказок количества
     if (!document.getElementById("amount-presets-datalist")) {
         const dl = document.createElement("datalist");
         dl.id = "amount-presets-datalist";
@@ -622,5 +571,5 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 onLanguageChange(() => {
-    loadCategories();
+    loadDictionaries();
 });

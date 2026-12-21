@@ -2,14 +2,15 @@ import { apiFetch } from "./api.js";
 import { esc, resolveImageUrl } from "./cards.js";
 import { onLanguageChange, t, translateCategoryName, translateCategoryDescription } from "./i18n.js";
 
+// Иконки и запасные описания по названию категории (названия берутся из БД)
 function getCategoryIcon(name) {
     const lowerName = name.toLowerCase();
-    if (lowerName.includes("уп")) return "🍲";
-    if (lowerName.includes("алат")) return "🥗";
-    if (lowerName.includes("есерт")) return "🍰";
-    if (lowerName.includes("автрак")) return "🍳";
-    if (lowerName.includes("ыпечк") || lowerName.includes("леб")) return "🍞";
-    return "🍽️";
+    if (lowerName.includes('уп')) return '🍲';
+    if (lowerName.includes('алат')) return '🥗';
+    if (lowerName.includes('есерт')) return '🍰';
+    if (lowerName.includes('автрак')) return '🍳';
+    if (lowerName.includes('ыпечк') || lowerName.includes('леб')) return '🍞';
+    return '🍽️';
 }
 
 const FALLBACK_DESCRIPTIONS = {
@@ -20,25 +21,6 @@ const FALLBACK_DESCRIPTIONS = {
     "десерты": "Сладкие шедевры для любого случая",
     "выпечка": "Пироги, булочки и другая выпечка",
 };
-
-let cachedCategories = null;
-let loadFailed = false;
-
-function renderCategoriesGrid() {
-    const grid = document.getElementById("categories-grid");
-    if (!grid) return;
-
-    if (loadFailed) {
-        grid.innerHTML = `<p style="color:#c0392b;">${t("categories.loadError")}</p>`;
-        return;
-    }
-
-    if (!cachedCategories) return;
-
-    grid.innerHTML = cachedCategories.length
-        ? cachedCategories.map(renderCategoryCard).join("")
-        : `<p style="color:#8A7B72;">${t("categories.empty")}</p>`;
-}
 
 function renderCategoryCard(category) {
     const icon = getCategoryIcon(category.name);
@@ -67,14 +49,14 @@ async function loadCategories() {
         if (!response.ok) throw new Error(`Ошибка ${response.status}`);
         const categories = await response.json();
         categories.sort((a, b) => a.name.localeCompare(b.name));
-        cachedCategories = categories;
-        loadFailed = false;
+
+        grid.innerHTML = categories.length
+            ? categories.map(renderCategoryCard).join("")
+            : `<p style="color:#8A7B72;">Категорий пока нет.</p>`;
     } catch (error) {
         console.error("Ошибка загрузки категорий:", error);
-        loadFailed = true;
+        grid.innerHTML = `<p style="color:#c0392b;">Не удалось загрузить категории.</p>`;
     }
-    renderCategoriesGrid();
 }
 
-onLanguageChange(renderCategoriesGrid);
 document.addEventListener("DOMContentLoaded", loadCategories);

@@ -35,8 +35,8 @@ function renderHomeCategories() {
 function renderHomeRecipes() {
     const container = document.getElementById("home-recipe-container");
     if (!container) return;
-    bindFavoriteButtons(container);
     container.innerHTML = cachedRecipes.map((recipe) => renderRecipeCard(recipe)).join("");
+    bindFavoriteButtons(container);
 }
 
 async function loadHomeCategories() {
