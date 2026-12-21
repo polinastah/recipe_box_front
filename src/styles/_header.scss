@@ -100,6 +100,9 @@
   }
 
   &__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     flex-shrink: 0;
   }
 
@@ -114,6 +117,36 @@
     @media (max-width: 480px) {
       padding: 8px 16px;
       font-size: 13px;
+    }
+  }
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+
+  &__btn {
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid #E8DED5;
+    background: #FFFFFF;
+    color: #8A7B72;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: #E8613C;
+      color: #E8613C;
+    }
+
+    &--active {
+      background: #E8613C;
+      border-color: #E8613C;
+      color: #FFFFFF;
     }
   }
 }

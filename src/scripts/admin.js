@@ -3,6 +3,7 @@ import { apiFetch } from "./api.js";
 const messageEl = document.getElementById("admin-message");
 const statsEl = document.getElementById("admin-stats");
 const usersBody = document.getElementById("admin-users-body");
+const ROLE_LABELS = { 1: "Гость", 2: "Пользователь", 3: "Администратор" };
 
 function showMessage(text, isError = false) {
     if (!messageEl) return;

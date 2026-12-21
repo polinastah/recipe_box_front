@@ -1,5 +1,6 @@
 import { API_URL } from "./config.js";
 const SUPPORT_EMAIL = "recipes.support@gmail.com";
+import { initI18n, setLang, getLang, SUPPORTED_LANGS, onLanguageChange } from "./i18n.js";
 
 const DEFAULT_AVATAR =
     'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%238A7B72"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>';
@@ -280,6 +281,53 @@ document.addEventListener('click', (e) => {
         openLegalModal('terms');
     }
 });
+
+function initLanguageSwitcher() {
+    const actions = document.querySelector(".header__actions");
+    if (!actions) return;
+
+    // Если переключатель ещё не создан — создаём
+    let switcher = document.getElementById("lang-switcher");
+    if (!switcher) {
+        switcher = document.createElement("div");
+        switcher.id = "lang-switcher";
+        switcher.className = "lang-switcher";
+        switcher.innerHTML = SUPPORTED_LANGS.map((lang) => {
+            const label = lang.toUpperCase();
+            return `<button type="button" class="lang-switcher__btn" data-lang="${lang}">${label}</button>`;
+        }).join("");
+        actions.appendChild(switcher); // или append — куда хочешь (слева от кнопки Войти/профиля)
+    }
+
+    switcher.addEventListener("click", (e) => {
+        const btn = e.target.closest(".lang-switcher__btn");
+        if (!btn) return;
+        setLang(btn.dataset.lang);
+    });
+
+    // обновляем активную кнопку при смене языка
+    onLanguageChange(() => {
+        document.querySelectorAll(".lang-switcher__btn").forEach((btn) => {
+            btn.classList.toggle("lang-switcher__btn--active", btn.dataset.lang === getLang());
+        });
+    });
+
+    // подсветить текущий
+    document.querySelectorAll(".lang-switcher__btn").forEach((btn) => {
+        btn.classList.toggle("lang-switcher__btn--active", btn.dataset.lang === getLang());
+    });
+}
+
+async function bootstrapI18n() {
+    await initI18n(); // применит переводы и синхронизирует язык с бэком
+    initLanguageSwitcher();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootstrapI18n);
+} else {
+    bootstrapI18n();
+}
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', loadHeaderUserInfo);
